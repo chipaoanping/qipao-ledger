@@ -2203,6 +2203,12 @@ function prEnsureDraft(){
 function prNewMonth(){ const ym=PR.ym, prev=prPrevRows(ym), rows={}, order=[];
   prCfg().filter(e=>e.active!==false).forEach(e=>{ rows[e.id]=prRowFrom(e,prev[e.id]); order.push(e.id); });
   PR.draft={ym,exists:false,rows,order}; PR.dirty=true; }
+function prPrevDoc(ym){ for(let i=1;i<=6;i++){ const k=ymShift(ym,-i), d=prDoc(k); if(d&&d.rows&&Object.keys(d.rows).length) return {ym:k,d}; } return null; }
+function prCopyPrev(){ const ym=PR.ym, pv=prPrevDoc(ym); if(!pv) return false; const rows={};
+  const order=(pv.d.order||Object.keys(pv.d.rows)).filter(id=>pv.d.rows[id]);
+  order.forEach(id=>{ const r=JSON.parse(JSON.stringify(pv.d.rows[id])); delete r.paid; delete r.paidAt; delete r.paidBy; delete r.gross; delete r.net;
+    if(!Array.isArray(r.allows)) r.allows=+r.allow?[{label:'補貼',amt:+r.allow}]:[]; rows[id]=r; });
+  PR.draft={ym,exists:!!(PR.draft&&PR.draft.exists),rows,order}; PR.dirty=true; PR.confirm=null; return pv.ym; }
 const prIn=(id,k,v,ph,w)=>`<span class="din pr-in${w?' '+w:''}"><input data-pr="${id}" data-k="${k}" type="number" inputmode="numeric" value="${esc(v??'')}" placeholder="${ph||0}"><small>元</small></span>`;
 function prCardHTML(id,r){
   const paid=r.paid, g=prGross(r), n=prNet(r);
@@ -2257,11 +2263,11 @@ function drawPay(){
   $('#main').innerHTML=`<div class="sheet-top"><div class="st-l"><div><div class="st-name">薪資 <small>正職・時薪人員</small></div><div class="st-state">每月薪資計算、發放紀錄與薪資單</div></div></div></div>
     <div class="cr-month"><button class="btn" data-prym="-1" aria-label="上個月">‹</button><b>${y} 年 ${m} 月</b><button class="btn" data-prym="1" aria-label="下個月">›</button></div>
     ${dr?`<div class="panel pr-top"><div class="pr-tot"><span>${m} 月實發合計</span><b class="num">${fmt(tot)}</b><small>元・${ids.length} 人・已發放 ${paidN}／${ids.length}</small></div>
-        <div class="pr-save">${PR.dirty?'<span class="pr-dirty">● 尚未儲存</span>':dr.exists?'<span class="hint">✓ 已儲存</span>':''}<button class="btn primary" data-prsave="1" ${PR.dirty?'':'disabled'}>${dr.exists?'儲存修改':'建立薪資表'}</button>${PR.dirty&&dr.exists?'<button class="btn" data-prundo="1">放棄修改</button>':''}${!dr.exists?'<button class="btn" data-prundo="1">取消</button>':''}</div></div>
+        <div class="pr-save">${PR.dirty?'<span class="pr-dirty">● 尚未儲存</span>':dr.exists?'<span class="hint">✓ 已儲存</span>':''}${prPrevDoc(ym)?`<button class="btn${PR.confirm==='copy'?' warn':''}" data-prcopy="1">${PR.confirm==='copy'?'確定用上月覆蓋？':'複製上月'}</button>`:''}<button class="btn primary" data-prsave="1" ${PR.dirty?'':'disabled'}>${dr.exists?'儲存修改':'建立薪資表'}</button>${PR.dirty&&dr.exists?'<button class="btn" data-prundo="1">放棄修改</button>':''}${!dr.exists?'<button class="btn" data-prundo="1">取消</button>':''}</div></div>
       <div class="pr-list">${ids.map(id=>prCardHTML(id,dr.rows[id])).join('')}</div>
       ${missing.length?`<div class="pr-miss">${missing.map(e=>`<button class="btn" data-pradd="${e.id}">＋ 加入 ${esc(e.name)}</button>`).join('')}</div>`:''}
       <p class="hint">儲存後，實發金額會自動帶到「營業分析 → 師資・人事」與旗跑支出的「人事薪資」（那個月沒有手動填時）。</p>`
-    :`<div class="panel emptyb"><p>${m} 月還沒有薪資表。</p>${prCfg().length?`<button class="btn primary" data-prnew="1">建立 ${m} 月薪資表</button><p class="hint">會帶入每個人的底薪、全勤、職務津貼和勞健保，補貼和其他項目再自己填。</p>`:'<p class="hint">請先在下方「人員與預設薪資」新增人員。</p>'}</div>`}
+    :`<div class="panel emptyb"><p>${m} 月還沒有薪資表。</p>${prCfg().length?`<button class="btn primary" data-prnew="1">建立 ${m} 月薪資表</button>${prPrevDoc(ym)?`<button class="btn" data-prcopy="1">複製 ${+prPrevDoc(ym).ym.slice(5)} 月薪資表</button>`:''}<p class="hint">會帶入每個人的底薪、全勤、職務津貼和勞健保，補貼和其他項目再自己填。</p>`:'<p class="hint">請先在下方「人員與預設薪資」新增人員。</p>'}</div>`}
     ${prRefHTML()}
     ${prCfgHTML()}`;
 }
@@ -2306,6 +2312,7 @@ function bindPay(){
     const leave=()=>!PR.dirty||!PR.draft||!PR.draft.exists&&!PR.dirty||confirm('這個月的修改還沒儲存，確定要離開嗎？');
     if(d.prym){ if(PR.dirty&&!leave()) return; PR.ym=ymShift(PR.ym,+d.prym); PR.draft=null; PR.dirty=false; PR.confirm=null; drawPay(); }
     else if(d.prnew){ prNewMonth(); drawPay(); }
+    else if(d.prcopy){ if(PR.draft&&PR.confirm!=='copy'){ PR.confirm='copy'; drawPay(); return; } const k=prCopyPrev(); drawPay(); if(k) toast(`已複製 ${+k.slice(5)} 月的薪資表，確認後記得儲存`); }
     else if(d.prsave) prSave();
     else if(d.prundo){ PR.draft=null; PR.dirty=false; drawPay(); }
     else if(d.prtype){ const [id,v]=d.prtype.split('|'); PR.draft.rows[id].type=v; PR.dirty=true; drawPay(); }
@@ -3503,7 +3510,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1796360168', last=0, shown=false;
+  var BUILD='1796364977', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
