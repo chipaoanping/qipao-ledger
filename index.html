@@ -2162,8 +2162,7 @@ function crewStmtHTML(k){
     ${brs.map(sec).join('')}
     <div class="st-sum"><div class="st-sl">${brs.map(b=>`<span>${BNM(b)} <b class="num">${fmt(a[b].fin)}</b></span>`).join('<span class="st-mute">＋</span>')}<span>共出勤 <b>${a.days}</b> 天</span></div>
       <div class="st-tot"><span>${brs.length>1?'兩館合計應付':'本月應付合計'}</span><b class="num">NT$ ${fmt(a.fin)}</b></div></div>
-    <div class="st-foot"><div class="st-pay">${paid?`<span class="st-stamp">已付款</span><span>${esc(String(pd.at||'').slice(0,10).replace(/-/g,'/'))} 結清・${esc(pd.by||'')}</span>`:pd?`<span>已先付 ${fmt(+pd.amt)} 元，尚差 ${fmt(a.fin-(+pd.amt))} 元</span>`:'<span>尚未付款</span>'}</div>
-      <div class="st-sign"><div>${esc(a.role)}師確認簽名</div><div>店家確認</div></div>
+    <div class="st-foot"><div class="st-pay">${paid?`<span class="st-stamp">已付款</span><span>${esc(String(pd.at||'').slice(0,10).replace(/-/g,'/'))} 結清・${esc(pd.by||'')}</span>`:pd?`<span>已先付 ${fmt(+pd.amt)} 元，尚差 ${fmt(a.fin-(+pd.amt))} 元</span>`:''}</div>
       <p class="st-note">如對明細有疑問，請於收到對帳單後 3 日內告知，謝謝您這個月的辛苦 🙏</p></div>
   </div>`;
 }
@@ -2411,7 +2410,7 @@ function renderLogin(){
   const today=todayStr();
   let body;
   if(!FB.auth){ body=`<h2>尚未完成設定</h2><p class="hint">這個網頁還沒有填入 Firebase 設定。</p>`; }
-  else if(!P.loaded){ body=`<h2>讀取中…</h2><p class="hint">正在連線</p>`; }
+  else if(!P.loaded){ body=`<h2>讀取中…</h2><p class="hint">正在連線資料庫，若一直停在這裡，請確認網路後按右上角重新整理</p>`; }
   else if(!P.staff){
     body=`<h2>第一次使用：建立${esc(BOSS)}的帳號</h2><p class="hint">${esc(BOSS)}是老闆帳號，可以管理人員、現金結算和匯入資料。</p>
       <form class="lg-pw" id="setupForm" autocomplete="off">
@@ -2460,6 +2459,9 @@ async function submitPw(setup){
   A.busy=true; A.err=''; renderLogin();
   try{
     if(setup){
+      const chk=await FB.fs.doc('public/staff').get({source:'server'}).catch(()=>null);
+      if(!chk) return fail('連不上資料庫，請確認網路後重新整理');
+      if(chk.exists){ P.staff=chk.data(); P.loaded=true; A.busy=false; return fail('已經有帳號了，請重新整理後選擇名字登入'); }
       const em=emailOf(BOSS,1);
       await FB.auth.createUserWithEmailAndPassword(em,p1).catch(async e=>{ if(e.code==='auth/email-already-in-use') return FB.auth.signInWithEmailAndPassword(em,p1); throw e; });
       await FB.fs.doc('public/staff').set({people:[{name:BOSS,v:1}],emails:[em],bossEmail:em,createdAt:new Date().toISOString()});
@@ -3492,7 +3494,7 @@ render();
   FB.app=firebase.initializeApp(cfg); FB.auth=firebase.auth(); FB.fs=firebase.firestore();
   try{ FB.fs.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
   FB.fs.doc('public/pwset').onSnapshot(d=>{ P.pwset=d.exists?d.data():{}; if(!FB.auth.currentUser&&A.name) renderLogin(); },()=>{ P.pwset={}; });
-  FB.fs.doc('public/staff').onSnapshot(d=>{ P.staff=d.exists?d.data():null; P.loaded=true; if(FB.auth.currentUser) applyAuth(); else render(); },e=>{ P.loaded=true; A.err='讀不到人員名單：'+(e&&e.code||''); render(); });
+  FB.fs.doc('public/staff').onSnapshot({includeMetadataChanges:true},d=>{ if(!d.exists&&d.metadata&&d.metadata.fromCache){ if(!P.staff){ P.loaded=false; render(); } return; } P.staff=d.exists?d.data():null; P.loaded=true; if(FB.auth.currentUser) applyAuth(); else render(); },e=>{ P.loaded=true; A.err='讀不到人員名單：'+(e&&e.code||''); render(); });
   FB.auth.onAuthStateChanged(()=>applyAuth());
 })();
 </script>
@@ -3501,7 +3503,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1793699155', last=0, shown=false;
+  var BUILD='1796360168', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
