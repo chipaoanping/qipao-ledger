@@ -2296,8 +2296,8 @@ function prSlipHTML(id){
     <div class="ps-cols"><div><div class="ps-h">應發項目</div><table class="st-tab ps-tab">${plus.map(x=>line(...x)).join('')}${adds.map(x=>line(...x)).join('')}${line('應發合計',r.gross+sum(adds.map(x=>x[1])),'ps-t')}</table></div>
       <div><div class="ps-h">應扣項目</div><table class="st-tab ps-tab">${minus.length?minus.map(x=>line(...x)).join(''):'<tr><td class="st-mute">無</td><td></td></tr>'}${line('應扣合計',sum(minus.map(x=>x[1])),'ps-t')}</table></div></div>
     <div class="st-sum"><div class="st-sl">${r.note?`<span>備註：${esc(r.note)}</span>`:''}</div><div class="st-tot"><span>實發金額</span><b class="num">NT$ ${fmt(r.net)}</b></div></div>
-    <div class="st-foot"><div class="st-pay">${r.paid?`<span class="st-stamp">已發放</span><span>${esc(String(r.paid.at||'').slice(0,10).replace(/-/g,'/'))}・${esc(r.paid.by||'')}</span>`:'<span>尚未發放</span>'}</div>
-      <div class="st-sign"><div>員工簽收</div><div>店家確認</div></div><p class="st-note">薪資單內容請妥善保管，如有疑問請於 3 日內提出。</p></div></div>`;
+    <div class="st-foot"><div class="st-pay">${r.paid?`<span class="st-stamp">已發放</span><span>${esc(String(r.paid.at||'').slice(0,10).replace(/-/g,'/'))}・${esc(r.paid.by||'')}</span>`:''}</div>
+      <p class="st-note">薪資單內容請妥善保管，如有疑問請於 3 日內提出。</p></div></div>`;
 }
 function bindPay(){
   const main=$('#main');
@@ -3510,7 +3510,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1796364977', last=0, shown=false;
+  var BUILD='1796366078', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
