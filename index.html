@@ -937,7 +937,8 @@ a.hcard,a.hcard *{text-decoration:none;color:inherit}a.hcard .hc-go{color:var(--
 .chip:disabled{opacity:.5;cursor:default}
 @media (max-width:560px){.hs-g{gap:8px}.hs-c{padding:10px 11px}.hs-rev{font-size:22px}.hstats{padding:14px}}
 .pr-xh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.pr-xh b{font-weight:600;color:var(--ink-2)}.pr-xh span{color:var(--ink-3);font-size:12.5px}
-.pr-prev{font-size:12px;color:var(--ink-3)}.pr-ref summary{cursor:pointer;font-weight:700}.pr-ref .rk-t{margin-top:12px}.pr-reft{overflow-x:auto}.pr-reft table{table-layout:fixed;min-width:680px;width:100%}.pr-reft th:nth-child(7),.pr-reft td:nth-child(7){width:30%;white-space:normal}.pr-reft td,.pr-reft th{font-size:13px;padding:6px 8px;white-space:nowrap}.pr-reft .num{text-align:right}
+.pr-prev{font-size:12px;color:var(--ink-3)}.pr-ref summary{cursor:pointer;font-weight:700}.pr-ref .rk-t{margin-top:12px}
+.pr-cur-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pr-cur-t td{border-top:2px solid var(--rule)}.pr-reft{overflow-x:auto}.pr-reft table{table-layout:fixed;min-width:680px;width:100%}.pr-reft th:nth-child(7),.pr-reft td:nth-child(7){width:30%;white-space:normal}.pr-reft td,.pr-reft th{font-size:13px;padding:6px 8px;white-space:nowrap}.pr-reft .num{text-align:right}
 .pr-miss{display:flex;flex-wrap:wrap;gap:8px}
 .pr-cfg summary{cursor:pointer;font-weight:700}.pr-cfgl{display:grid;gap:10px;margin-top:10px}
 .pr-ce{display:grid;grid-template-columns:minmax(80px,1fr) 80px repeat(4,minmax(70px,1fr)) auto;gap:8px;align-items:end}.pr-ce.off{opacity:.5}.pr-ce label{display:grid;gap:3px;min-width:0}.pr-ce label span{font-size:11.5px;color:var(--ink-3)}.pr-ce .tin{padding:8px 10px;min-width:0;width:100%;box-sizing:border-box}
@@ -2243,14 +2244,24 @@ function prCfgHTML(){
       <button class="btn" data-peact="${i}">${e.active===false?'恢復':'停用'}</button></div>`).join('')}</div>
     <div class="pr-cfgf"><button class="btn" data-peadd="1">＋ 新增人員</button>${PR.cfgDraft?'<button class="btn primary" data-pesave="1">儲存人員設定</button><button class="btn" data-pecancel="1">取消</button>':''}</div></details>`;
 }
+function prCells(r,net){ return `${r.type==='時薪'?`<td class="num" colspan="3">時薪 ${fmt(+r.rate||0)} × ${esc(r.hours||0)}h</td>`:`<td class="num">${fmt(+r.base||0)}</td><td class="num">${r.fullOn===false?'—':fmt(+r.full||0)}</td><td class="num">${fmt(+r.duty||0)}</td>`}<td class="num">−${fmt(+r.ins||0)}</td><td class="num">${fmt(prAllow(r))}</td><td>${(r.extras||[]).filter(x=>x.label||+x.amt).map(x=>`${esc(x.label||'其他')} ${x.amt<0?'−':'+'}${fmt(Math.abs(+x.amt||0))}`).join('、')||'<span class="hint">—</span>'}</td><td class="num"><b>${fmt(net)}</b></td>`; }
+function prCurHTML(){
+  const ym=PR.ym, [y,m]=ym.split('-').map(Number), dr=PR.draft&&PR.draft.ym===ym?PR.draft:null, d=dr||prDoc(ym);
+  if(!d||!d.rows) return '<div id="prCur"></div>'; const ids=(d.order||Object.keys(d.rows)).filter(id=>d.rows[id]); if(!ids.length) return '<div id="prCur"></div>';
+  const live=!!(dr&&PR.dirty), net=r=>live?prNet(r):(r.net??prNet(r));
+  return `<div class="panel pr-ref pr-cur" id="prCur"><div class="pr-cur-h"><b>📋 ${m} 月薪資一覽</b>${live?'<span class="pr-dirty">編輯中・尚未儲存</span>':''}</div>
+    <div class="pr-reft"><table class="plain"><tr><th>姓名</th><th class="num">底薪</th><th class="num">全勤</th><th class="num">職務津貼</th><th class="num">勞健保</th><th class="num">補貼</th><th>其他</th><th class="num">實發</th></tr>
+    ${ids.map(id=>`<tr><td>${esc(d.rows[id].name||'')}</td>${prCells(d.rows[id],net(d.rows[id]))}</tr>`).join('')}
+    <tr class="pr-cur-t"><td colspan="7"><b>合計</b></td><td class="num"><b>${fmt(sum(ids.map(id=>net(d.rows[id]))))}</b></td></tr></table></div></div>`;
+}
 function prRefHTML(){
-  const ym=PR.ym, months=[], dr=PR.draft&&PR.draft.ym===ym?PR.draft:null; for(let i=0;i<12&&months.length<6;i++){ const k=ymShift(ym,-i); const d=i===0&&dr?{rows:dr.rows,order:dr.order,live:PR.dirty}:prDoc(k); if(d&&d.rows&&Object.keys(d.rows).length) months.push([k,d]); }
+  const ym=PR.ym, months=[]; for(let i=1;i<13&&months.length<6;i++){ const k=ymShift(ym,-i); const d=prDoc(k); if(d&&d.rows&&Object.keys(d.rows).length) months.push([k,d]); }
   if(!months.length) return '';
   const ids=[]; months.forEach(([,d])=>(d.order||Object.keys(d.rows)).forEach(id=>{ if(!ids.includes(id)) ids.push(id); }));
   return `<details class="panel pr-ref" ${PR.showRef?'open':''} id="prRef"><summary>💡 薪水參考（近 ${months.length} 個月）</summary>
     ${ids.map(id=>{ const name=(months.find(([,d])=>d.rows[id])||[,{rows:{}}])[1].rows[id].name;
       return `<div class="rk-t">${esc(name)}</div><div class="pr-reft"><table class="plain"><tr><th>月份</th><th class="num">底薪</th><th class="num">全勤</th><th class="num">職務津貼</th><th class="num">勞健保</th><th class="num">補貼</th><th>其他</th><th class="num">實發</th></tr>
-      ${months.filter(([,d])=>d.rows[id]).map(([k,d])=>{ const r=d.rows[id]; return `<tr${d.live?' class="pr-live"':''}><td>${+k.slice(5)} 月${d.live?'<small class="hint">（編輯中）</small>':''}</td>${r.type==='時薪'?`<td class="num" colspan="3">時薪 ${fmt(+r.rate||0)} × ${esc(r.hours||0)}h</td>`:`<td class="num">${fmt(+r.base||0)}</td><td class="num">${r.fullOn===false?'—':fmt(+r.full||0)}</td><td class="num">${fmt(+r.duty||0)}</td>`}<td class="num">−${fmt(+r.ins||0)}</td><td class="num">${fmt(prAllow(r))}</td><td>${(r.extras||[]).map(x=>`${esc(x.label)} ${x.amt<0?'−':'+'}${fmt(Math.abs(+x.amt||0))}`).join('、')||'<span class="hint">—</span>'}</td><td class="num"><b>${fmt(d.live?prNet(r):(r.net??prNet(r)))}</b></td></tr>`; }).join('')}</table></div>`; }).join('')}
+      ${months.filter(([,d])=>d.rows[id]).map(([k,d])=>{ const r=d.rows[id]; return `<tr><td>${+k.slice(5)} 月</td>${r.type==='時薪'?`<td class="num" colspan="3">時薪 ${fmt(+r.rate||0)} × ${esc(r.hours||0)}h</td>`:`<td class="num">${fmt(+r.base||0)}</td><td class="num">${r.fullOn===false?'—':fmt(+r.full||0)}</td><td class="num">${fmt(+r.duty||0)}</td>`}<td class="num">−${fmt(+r.ins||0)}</td><td class="num">${fmt(prAllow(r))}</td><td>${(r.extras||[]).map(x=>`${esc(x.label)} ${x.amt<0?'−':'+'}${fmt(Math.abs(+x.amt||0))}`).join('、')||'<span class="hint">—</span>'}</td><td class="num"><b>${fmt(r.net??prNet(r))}</b></td></tr>`; }).join('')}</table></div>`; }).join('')}
     <p class="hint">建立新月份時會沿用上個月的底薪、全勤、職務津貼和勞健保；補貼與其他項目每月不同，可以參考上表再填。</p></details>`;
 }
 function drawPay(){
@@ -2268,10 +2279,11 @@ function drawPay(){
       ${missing.length?`<div class="pr-miss">${missing.map(e=>`<button class="btn" data-pradd="${e.id}">＋ 加入 ${esc(e.name)}</button>`).join('')}</div>`:''}
       <p class="hint">儲存後，實發金額會自動帶到「營業分析 → 師資・人事」與旗跑支出的「人事薪資」（那個月沒有手動填時）。</p>`
     :`<div class="panel emptyb"><p>${m} 月還沒有薪資表。</p>${prCfg().length?`<button class="btn primary" data-prnew="1">建立 ${m} 月薪資表</button>${prPrevDoc(ym)?`<button class="btn" data-prcopy="1">複製 ${+prPrevDoc(ym).ym.slice(5)} 月薪資表</button>`:''}<p class="hint">會帶入每個人的底薪、全勤、職務津貼和勞健保，補貼和其他項目再自己填。</p>`:'<p class="hint">請先在下方「人員與預設薪資」新增人員。</p>'}</div>`}
+    ${prCurHTML()}
     ${prRefHTML()}
     ${prCfgHTML()}`;
 }
-function prRecalc(id){ const r=PR.draft.rows[id]; clearTimeout(prRecalc.t); prRecalc.t=setTimeout(()=>{ const el=$('#prRef'); if(el){ PR.showRef=el.open; el.outerHTML=prRefHTML(); } },400); const n=$('#prNet-'+id); if(n) n.innerHTML=`實發 <b>${fmt(prNet(r))}</b>`; const s=$('#prSum-'+id); if(s) s.textContent=`應發 ${fmt(prGross(r))}・扣勞健保 ${fmt(+r.ins||0)}・補貼 ${fmt(prAllow(r))}・其他 ${fmt(sum((r.extras||[]).map(x=>+x.amt||0)))}`;
+function prRecalc(id){ const r=PR.draft.rows[id]; clearTimeout(prRecalc.t); prRecalc.t=setTimeout(()=>{ const el=$('#prCur'); if(el) el.outerHTML=prCurHTML(); },400); const n=$('#prNet-'+id); if(n) n.innerHTML=`實發 <b>${fmt(prNet(r))}</b>`; const s=$('#prSum-'+id); if(s) s.textContent=`應發 ${fmt(prGross(r))}・扣勞健保 ${fmt(+r.ins||0)}・補貼 ${fmt(prAllow(r))}・其他 ${fmt(sum((r.extras||[]).map(x=>+x.amt||0)))}`;
   const al=$('#prAl-'+id); if(al) al.textContent=`合計 ${fmt(prAllow(r))} 元`;
   const tt=$('.pr-tot b'); if(tt) tt.textContent=fmt(sum(PR.draft.order.filter(i=>PR.draft.rows[i]).map(i=>prNet(PR.draft.rows[i]))));
   if(!PR.dirty){ PR.dirty=true; const sv=$('.pr-save'); if(sv){ const b=sv.querySelector('[data-prsave]'); if(b) b.disabled=false; if(!sv.querySelector('.pr-dirty')) sv.insertAdjacentHTML('afterbegin','<span class="pr-dirty">● 尚未儲存</span>'); const ok=sv.querySelector('.hint'); if(ok) ok.remove(); } } }
@@ -3510,7 +3522,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1796366334', last=0, shown=false;
+  var BUILD='1796366741', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
