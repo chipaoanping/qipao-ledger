@@ -2119,6 +2119,19 @@ function drawCrew(){
 }
 const crewPayOf=ym=>(((S.crewpay||{})[`all-${ym}`]||{}).people)||{};
 const BNM=x=>x==='qp'?'旗跑':'旗時';
+/* 結算後加入當月支出（寫成實際支出紀錄，同來源會先清掉再寫） */
+const expSrcOf=(b,ym,src)=>{ const [y,m]=ym.split('-').map(Number); return (((S.docs||{})[didY(b,y,m)]||{}).exp||[]).filter(e=>e.src===src); };
+async function expReplace(b,ym,src,entries){
+  const [y,m]=ym.split('-').map(Number), id=didY(b,y,m), base=S.docs[id]||{}, o={...base,branch:b,year:y,month:m};
+  o.exp=(base.exp||[]).filter(e=>e.src!==src).concat(entries.map((e,i)=>({id:`${src}-${ym}-${i}-${Date.now().toString(36)}`,date:'',...e,src}))); o.updatedAt=new Date().toISOString();
+  await S.db.doc('months/'+id).set(o); S.docs[id]=o; }
+const lastDay=ym=>{ const [y,m]=ym.split('-').map(Number); return `${ym}-${pad(new Date(y,m,0).getDate())}`; };
+function crewExpRows(ym,b){ return Object.values(crewPeople(b,ym)).filter(p=>p.fin).map(p=>({cat:'外包造型・攝影',item:`${p.person}（${p.role}師）`,amt:Math.round(p.fin),date:lastDay(ym),note:`造型・攝影結算・${p.days} 天`})); }
+function crewExpState(ym){ const want=sum(['qp','yl'].map(b=>sum(crewExpRows(ym,b).map(e=>e.amt)))), have=sum(['qp','yl'].map(b=>sum(expSrcOf(b,ym,'crew').map(e=>+e.amt||0)))); return {want,have,done:have>0&&have===want}; }
+async function crewToExp(ym){ try{ for(const b of ['qp','yl']) await expReplace(b,ym,'crew',crewExpRows(ym,b)); toast(`已加入 ${+ym.slice(5)} 月支出（兩館分開記）`); drawCrew(); }catch(e){ toast('加入失敗，請稍後再試'); } }
+function payExpRows(ym){ const d=prDoc(ym); if(!d||!d.rows) return []; return (d.order||Object.keys(d.rows)).filter(id=>d.rows[id]).map(id=>d.rows[id]).filter(r=>+(r.net??prNet(r))).map(r=>({cat:'人事薪資',item:`${r.name||'—'}（${r.type==='時薪'?'時薪':'正職'}）`,amt:Math.round(+(r.net??prNet(r))),date:r.paid&&r.paid.at?String(r.paid.at).slice(0,10):lastDay(ym),note:'薪資表'})); }
+function payExpState(ym){ const want=sum(payExpRows(ym).map(e=>e.amt)), have=sum(expSrcOf('qp',ym,'payroll').map(e=>+e.amt||0)); return {want,have,done:have>0&&have===want}; }
+async function payToExp(ym){ try{ await expReplace('qp',ym,'payroll',payExpRows(ym)); toast(`已加入旗跑 ${+ym.slice(5)} 月支出`); drawPay(); }catch(e){ toast('加入失敗，請稍後再試'); } }
 function crewSettleHTML(ym,all,pay){
   const [y,m]=ym.split('-').map(Number), ppl=Object.values(all).sort((a,c)=>c.fin-a.fin), tot=sum(ppl.map(p=>p.fin)), paidTot=sum(ppl.map(p=>pay[p.key]?+pay[p.key].amt||0:0));
   return `<div class="cr-set"><div class="cr-set-h"><b>${y} 年 ${m} 月師資結算・兩館合併</b><span class="num">已結清 ${fmt(paidTot)}／應付 ${fmt(tot)}・未結清 <em>${fmt(tot-paidTot)}</em></span></div>
@@ -2128,7 +2141,7 @@ function crewSettleHTML(ym,all,pay){
       <div class="cr-sr-s">${pd?`<span class="${same?'ok':'warn'}">${same?'✓ 已結清':`⚠ 結清 ${fmt(+pd.amt)} 後金額有變動，差 ${fmt(p.fin-(+pd.amt))}`}</span><small>${esc(String(pd.at||'').slice(5,10).replace('-','/'))}・${esc(pd.by||'')}</small>`:'<span class="hint">未結清</span>'}</div>
       <div class="cr-sr-b"><button class="btn" data-crstmt="${esc(p.key)}">對帳單</button>${same?`<button class="btn" data-crunpay="${esc(p.key)}">取消結清</button>`:`<button class="btn primary" data-crpay="${esc(p.key)}">${pd?'重新結清':'結清'}</button>`}</div>
     </div>`;}).join('')}
-    <div class="cr-set-f">${ppl.some(p=>!pay[p.key]||+pay[p.key].amt!==p.fin)?`<button class="btn primary" data-crpayall="1">全部結清（${fmt(tot-sum(ppl.filter(p=>pay[p.key]&&+pay[p.key].amt===p.fin).map(p=>p.fin)))} 元）</button>`:'<span class="ok">✓ 這個月兩館已經全部結清</span>'}<span class="hint">兩館金額合併付款，對帳單一人一張、內含兩館明細。結清只是記錄已付款，不會改動結案單。</span></div></div>`;
+    <div class="cr-set-f">${ppl.some(p=>!pay[p.key]||+pay[p.key].amt!==p.fin)?`<button class="btn primary" data-crpayall="1">全部結清（${fmt(tot-sum(ppl.filter(p=>pay[p.key]&&+pay[p.key].amt===p.fin).map(p=>p.fin)))} 元）</button>`:'<span class="ok">✓ 這個月兩館已經全部結清</span>'}${(()=>{ const x=crewExpState(ym); return x.want?(x.done?`<span class="ok">✓ 已加入 ${m} 月支出（${fmt(x.have)} 元）</span>`:`<button class="btn" data-crexp="${ym}">${x.have?`更新 ${m} 月支出（原 ${fmt(x.have)} → ${fmt(x.want)}）`:`加入 ${m} 月支出（${fmt(x.want)} 元）`}</button>`):''; })()}<span class="hint">兩館金額合併付款，對帳單一人一張、內含兩館明細。結清只是記錄已付款，不會改動結案單。加入支出時兩館分開記。</span></div></div>`;
 }
 function crewPeople(b=CR.branch,ym=CR.ym){ const list=crewDocs(b,ym), by={};
   list.forEach(d=>{const k=d.role+'|'+(crewName(d.person)||'—'); (by[k]??={key:k,role:d.role,person:crewName(d.person)||'—',days:0,fin:0,jobs:0,sheets:[]}); by[k].days++; by[k].fin+=crewSettle(d); by[k].jobs+=(d.rows||[]).filter(r=>r.item||r.customer).length; by[k].sheets.push(d);}); return by; }
@@ -2274,7 +2287,7 @@ function drawPay(){
   $('#main').innerHTML=`<div class="sheet-top"><div class="st-l"><div><div class="st-name">薪資 <small>正職・時薪人員</small></div><div class="st-state">每月薪資計算、發放紀錄與薪資單</div></div></div></div>
     <div class="cr-month"><button class="btn" data-prym="-1" aria-label="上個月">‹</button><b>${y} 年 ${m} 月</b><button class="btn" data-prym="1" aria-label="下個月">›</button></div>
     ${dr?`<div class="panel pr-top"><div class="pr-tot"><span>${m} 月實發合計</span><b class="num">${fmt(tot)}</b><small>元・${ids.length} 人・已發放 ${paidN}／${ids.length}</small></div>
-        <div class="pr-save">${PR.dirty?'<span class="pr-dirty">● 尚未儲存</span>':dr.exists?'<span class="hint">✓ 已儲存</span>':''}${prPrevDoc(ym)?`<button class="btn${PR.confirm==='copy'?' warn':''}" data-prcopy="1">${PR.confirm==='copy'?'確定用上月覆蓋？':'複製上月'}</button>`:''}<button class="btn primary" data-prsave="1" ${PR.dirty?'':'disabled'}>${dr.exists?'儲存修改':'建立薪資表'}</button>${PR.dirty&&dr.exists?'<button class="btn" data-prundo="1">放棄修改</button>':''}${!dr.exists?'<button class="btn" data-prundo="1">取消</button>':''}</div></div>
+        <div class="pr-save">${PR.dirty?'<span class="pr-dirty">● 尚未儲存</span>':dr.exists?'<span class="hint">✓ 已儲存</span>':''}${prPrevDoc(ym)?`<button class="btn${PR.confirm==='copy'?' warn':''}" data-prcopy="1">${PR.confirm==='copy'?'確定用上月覆蓋？':'複製上月'}</button>`:''}<button class="btn primary" data-prsave="1" ${PR.dirty?'':'disabled'}>${dr.exists?'儲存修改':'建立薪資表'}</button>${PR.dirty&&dr.exists?'<button class="btn" data-prundo="1">放棄修改</button>':''}${!dr.exists?'<button class="btn" data-prundo="1">取消</button>':''}${dr.exists&&!PR.dirty?(()=>{ const x=payExpState(ym); return x.want?(x.done?`<span class="ok">✓ 已加入支出</span>`:`<button class="btn" data-prexp="${ym}">${x.have?`更新 ${m} 月支出`:`加入 ${m} 月支出`}（${fmt(x.want)}）</button>`):''; })():''}</div></div>
       <div class="pr-list">${ids.map(id=>prCardHTML(id,dr.rows[id])).join('')}</div>
       ${missing.length?`<div class="pr-miss">${missing.map(e=>`<button class="btn" data-pradd="${e.id}">＋ 加入 ${esc(e.name)}</button>`).join('')}</div>`:''}
       <p class="hint">儲存後，實發金額會自動帶到「營業分析 → 師資・人事」與旗跑支出的「人事薪資」（那個月沒有手動填時）。</p>`
@@ -2324,6 +2337,7 @@ function bindPay(){
     const leave=()=>!PR.dirty||!PR.draft||!PR.draft.exists&&!PR.dirty||confirm('這個月的修改還沒儲存，確定要離開嗎？');
     if(d.prym){ if(PR.dirty&&!leave()) return; PR.ym=ymShift(PR.ym,+d.prym); PR.draft=null; PR.dirty=false; PR.confirm=null; drawPay(); }
     else if(d.prnew){ prNewMonth(); drawPay(); }
+    else if(d.prexp){ payToExp(d.prexp); }
     else if(d.prcopy){ if(PR.draft&&PR.confirm!=='copy'){ PR.confirm='copy'; drawPay(); return; } const k=prCopyPrev(); drawPay(); if(k) toast(`已複製 ${+k.slice(5)} 月的薪資表，確認後記得儲存`); }
     else if(d.prsave) prSave();
     else if(d.prundo){ PR.draft=null; PR.dirty=false; drawPay(); }
@@ -2367,6 +2381,7 @@ function bindCrew(){
     if(t.dataset.crsettle){ CR.settle=!CR.settle; drawCrew(); return; }
     if(t.dataset.crpay){ crewPay([t.dataset.crpay]); return; }
     if(t.dataset.crunpay){ crewPay([t.dataset.crunpay],true); return; }
+    if(t.dataset.crexp){ crewToExp(t.dataset.crexp); return; }
     if(t.dataset.crpayall){ crewPay(Object.keys(crewPeople())); return; }
     if(t.dataset.crcopy){ crewCopy(t.dataset.crcopy); return; }
     if(t.dataset.crstmt){ crewStmt(t.dataset.crstmt); return; }
@@ -3524,7 +3539,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1796373756', last=0, shown=false;
+  var BUILD='1796375693', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
