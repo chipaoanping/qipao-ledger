@@ -2244,13 +2244,13 @@ function prCfgHTML(){
     <div class="pr-cfgf"><button class="btn" data-peadd="1">＋ 新增人員</button>${PR.cfgDraft?'<button class="btn primary" data-pesave="1">儲存人員設定</button><button class="btn" data-pecancel="1">取消</button>':''}</div></details>`;
 }
 function prRefHTML(){
-  const ym=PR.ym, months=[]; for(let i=0;i<12&&months.length<6;i++){ const k=ymShift(ym,-i); const d=prDoc(k); if(d&&d.rows&&(i>0||!PR.draft||PR.draft.exists)) months.push([k,d]); }
+  const ym=PR.ym, months=[], dr=PR.draft&&PR.draft.ym===ym?PR.draft:null; for(let i=0;i<12&&months.length<6;i++){ const k=ymShift(ym,-i); const d=i===0&&dr?{rows:dr.rows,order:dr.order,live:PR.dirty}:prDoc(k); if(d&&d.rows&&Object.keys(d.rows).length) months.push([k,d]); }
   if(!months.length) return '';
   const ids=[]; months.forEach(([,d])=>(d.order||Object.keys(d.rows)).forEach(id=>{ if(!ids.includes(id)) ids.push(id); }));
   return `<details class="panel pr-ref" ${PR.showRef?'open':''} id="prRef"><summary>💡 薪水參考（近 ${months.length} 個月）</summary>
     ${ids.map(id=>{ const name=(months.find(([,d])=>d.rows[id])||[,{rows:{}}])[1].rows[id].name;
       return `<div class="rk-t">${esc(name)}</div><div class="pr-reft"><table class="plain"><tr><th>月份</th><th class="num">底薪</th><th class="num">全勤</th><th class="num">職務津貼</th><th class="num">勞健保</th><th class="num">補貼</th><th>其他</th><th class="num">實發</th></tr>
-      ${months.filter(([,d])=>d.rows[id]).map(([k,d])=>{ const r=d.rows[id]; return `<tr><td>${+k.slice(5)} 月</td>${r.type==='時薪'?`<td class="num" colspan="3">時薪 ${fmt(+r.rate||0)} × ${esc(r.hours||0)}h</td>`:`<td class="num">${fmt(+r.base||0)}</td><td class="num">${r.fullOn===false?'—':fmt(+r.full||0)}</td><td class="num">${fmt(+r.duty||0)}</td>`}<td class="num">−${fmt(+r.ins||0)}</td><td class="num">${fmt(prAllow(r))}</td><td>${(r.extras||[]).map(x=>`${esc(x.label)} ${x.amt<0?'−':'+'}${fmt(Math.abs(+x.amt||0))}`).join('、')||'<span class="hint">—</span>'}</td><td class="num"><b>${fmt(r.net??prNet(r))}</b></td></tr>`; }).join('')}</table></div>`; }).join('')}
+      ${months.filter(([,d])=>d.rows[id]).map(([k,d])=>{ const r=d.rows[id]; return `<tr${d.live?' class="pr-live"':''}><td>${+k.slice(5)} 月${d.live?'<small class="hint">（編輯中）</small>':''}</td>${r.type==='時薪'?`<td class="num" colspan="3">時薪 ${fmt(+r.rate||0)} × ${esc(r.hours||0)}h</td>`:`<td class="num">${fmt(+r.base||0)}</td><td class="num">${r.fullOn===false?'—':fmt(+r.full||0)}</td><td class="num">${fmt(+r.duty||0)}</td>`}<td class="num">−${fmt(+r.ins||0)}</td><td class="num">${fmt(prAllow(r))}</td><td>${(r.extras||[]).map(x=>`${esc(x.label)} ${x.amt<0?'−':'+'}${fmt(Math.abs(+x.amt||0))}`).join('、')||'<span class="hint">—</span>'}</td><td class="num"><b>${fmt(d.live?prNet(r):(r.net??prNet(r)))}</b></td></tr>`; }).join('')}</table></div>`; }).join('')}
     <p class="hint">建立新月份時會沿用上個月的底薪、全勤、職務津貼和勞健保；補貼與其他項目每月不同，可以參考上表再填。</p></details>`;
 }
 function drawPay(){
@@ -2271,7 +2271,7 @@ function drawPay(){
     ${prRefHTML()}
     ${prCfgHTML()}`;
 }
-function prRecalc(id){ const r=PR.draft.rows[id]; const n=$('#prNet-'+id); if(n) n.innerHTML=`實發 <b>${fmt(prNet(r))}</b>`; const s=$('#prSum-'+id); if(s) s.textContent=`應發 ${fmt(prGross(r))}・扣勞健保 ${fmt(+r.ins||0)}・補貼 ${fmt(prAllow(r))}・其他 ${fmt(sum((r.extras||[]).map(x=>+x.amt||0)))}`;
+function prRecalc(id){ const r=PR.draft.rows[id]; clearTimeout(prRecalc.t); prRecalc.t=setTimeout(()=>{ const el=$('#prRef'); if(el){ PR.showRef=el.open; el.outerHTML=prRefHTML(); } },400); const n=$('#prNet-'+id); if(n) n.innerHTML=`實發 <b>${fmt(prNet(r))}</b>`; const s=$('#prSum-'+id); if(s) s.textContent=`應發 ${fmt(prGross(r))}・扣勞健保 ${fmt(+r.ins||0)}・補貼 ${fmt(prAllow(r))}・其他 ${fmt(sum((r.extras||[]).map(x=>+x.amt||0)))}`;
   const al=$('#prAl-'+id); if(al) al.textContent=`合計 ${fmt(prAllow(r))} 元`;
   const tt=$('.pr-tot b'); if(tt) tt.textContent=fmt(sum(PR.draft.order.filter(i=>PR.draft.rows[i]).map(i=>prNet(PR.draft.rows[i]))));
   if(!PR.dirty){ PR.dirty=true; const sv=$('.pr-save'); if(sv){ const b=sv.querySelector('[data-prsave]'); if(b) b.disabled=false; if(!sv.querySelector('.pr-dirty')) sv.insertAdjacentHTML('afterbegin','<span class="pr-dirty">● 尚未儲存</span>'); const ok=sv.querySelector('.hint'); if(ok) ok.remove(); } } }
@@ -3510,7 +3510,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1796366078', last=0, shown=false;
+  var BUILD='1796366334', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
