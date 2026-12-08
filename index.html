@@ -1120,7 +1120,7 @@ const pad=m=>String(m).padStart(2,'0');
 const didY=(b,y,m)=>`${b}-${y}-${pad(m)}`;
 const did=(b,m)=>didY(b,YEAR,m);
 const doc=(b,m)=>S.docs[did(b,m)];
-const listOfRaw=(b,m,k,y=YEAR)=>((S.docs[didY(b,y,m)]||{})[k])||[];
+const listOfRaw=(b,m,k,y=YEAR)=>{ const v=(S.docs[didY(b,y,m)]||{})[k]; return Array.isArray(v)?v:(v&&Array.isArray(v.items)?v.items:[]); };
 /* 每日結帳自動帶入：那個月沒有手動營收／顧客紀錄時，用每日結帳的資料計算（不會存進資料庫） */
 const AUTO={};
 function dailyOf(b,y,m){ const ym=`${y}-${pad(m)}`; return Object.values(S.allDaily||{}).filter(d=>d&&d.branch===b&&String(d.date||'').startsWith(ym)); }
@@ -2570,7 +2570,7 @@ async function importData(file){
     const j=JSON.parse(await file.text()); const cols=isBoss()?['months','daily','misc','settle','crewlog','crewpay','payroll']:['months','daily','misc','crewlog','crewpay','payroll'];
     const ops=[]; for(const c of cols) for(const [id,d] of Object.entries(j[c]||{})) ops.push([c,id,d]);
     const mm=Object.entries(j.monthsMerge||{});
-    if(mm.length){ for(const [id,d] of mm){ if(!/^(qp|yl)-\d{4}-\d{2}$/.test(id)) continue; const ref=FB.fs.doc('months/'+id), cur=await ref.get(), cd=cur.exists?cur.data():null, nd={...d,updatedAt:new Date().toISOString()}, bd=cd?(typeof cd.__json==='string'?fsDec(cd):cd):{}; for(const k of Object.keys(nd)){ const v=nd[k]; if(v&&!Array.isArray(v)&&Array.isArray(v.items)&&v.replaceCat){ nd[k]=(Array.isArray(bd[k])?bd[k]:[]).filter(e=>e.cat!==v.replaceCat).concat(v.items); } } if(cd&&typeof cd.__json==='string') await ref.set(fsEnc({...fsDec(cd),...nd})); else await ref.set(fsEnc(nd),{merge:true}); }
+    if(mm.length){ for(const [id,d] of mm){ if(!/^(qp|yl)-\d{4}-\d{2}$/.test(id)) continue; const ref=FB.fs.doc('months/'+id), cur=await ref.get(), cd=cur.exists?cur.data():null, nd={...d,updatedAt:new Date().toISOString()}, bd=cd?(typeof cd.__json==='string'?fsDec(cd):cd):{}; for(const k of Object.keys(nd)){ const v=nd[k]; if(v&&!Array.isArray(v)&&Array.isArray(v.items)&&v.replaceCat){ const old=Array.isArray(bd[k])?bd[k]:(bd[k]&&Array.isArray(bd[k].items)?bd[k].items:[]); nd[k]=old.filter(e=>e.cat!==v.replaceCat).concat(v.items); } } if(cd&&typeof cd.__json==='string') await ref.set(fsEnc({...fsDec(cd),...nd})); else await ref.set(fsEnc(nd),{merge:true}); }
       set(`已更新 ${mm.map(([id,d])=>`${id.startsWith('qp')?'旗跑':'旗時'} ${+id.slice(-2)} 月（${Object.keys(d).filter(k=>Array.isArray(d[k])||(d[k]&&Array.isArray(d[k].items))).map(k=>({rev:'營收',qty:'銷售數量',exp:'支出',cust:'顧客',plat:'旅遊平台訂單'+(d[k].replaceCat?'・'+d[k].replaceCat:'')}[k]||k)).join('、')}）`).join('；')}，其他資料沒有變動`); toast('匯入完成'); if(!ops.length) return; }
     const sm=Object.entries(j.status||{}); let sn=0;
     for(const [id,v] of sm){ const m=id.match(/^(qp|yl)-(\d{4}-\d{2}-\d{2})$/); if(!m) continue; const ref=FB.fs.doc('daily/'+id), cur=await ref.get();
@@ -3539,7 +3539,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1796717903', last=0, shown=false;
+  var BUILD='1796718401', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
