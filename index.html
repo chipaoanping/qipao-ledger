@@ -2813,7 +2813,7 @@ function weekGoalHTML(b,day){
   const w=weekGoalData(b,day); if(!w) return ''; const pct=Math.min(100,w.done/w.cfg.weekly*100), pct2=Math.min(100-pct,w.booked/w.cfg.weekly*100);
   const daysLeft=Math.max(0,Math.round((new Date(w.we+'T00:00:00')-new Date(day+'T00:00:00'))/864e5)+(w.todayOpen?1:0));
   const after=Math.max(0,w.left-w.booked);
-  return `<div class="wgoal" id="wgPanel" style="--bc:var(${B[b].color})"><div class="wg-h"><b>本週來客目標・以旗跑為主</b><span class="num">${md(w.ws)}–${md(w.we)}</span></div>
+  return `<div class="wgoal" id="wgPanel" style="--bc:var(${B[b].color})"><div class="wg-h"><b>每週來客紀錄</b><span class="num">${md(w.ws)}–${md(w.we)}</span></div>
     ${(()=>{ const y=weekPpl('yl',day); return `<div class="wg-both num"><span style="--bc:var(${B.qp.color})"><i></i>旗跑 本週 <b>${w.done}</b> 人<small>（目標 ${w.cfg.weekly}）</small></span><span style="--bc:var(${B.yl.color})"><i></i>旗時 本週 <b>${y.p}</b> 人<small>（營業 ${y.days} 天）</small></span></div>`; })()}
     <div class="wg-n num"><b>${w.done}</b><small>／${w.cfg.weekly} 人</small><em class="${w.left?'':'ok'}">${w.left?`還差 ${w.left} 人`:'✓ 已達標'}</em></div>
     <div class="wg-bar"><i style="width:${pct}%"></i><i class="wg-bk" style="width:${pct2}%"></i></div>
@@ -3542,7 +3542,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1797842560', last=0, shown=false;
+  var BUILD='1797863199', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
