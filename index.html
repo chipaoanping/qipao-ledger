@@ -53,7 +53,7 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .lv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px}.lv-legend span{display:inline-flex;align-items:center;gap:4px;color:var(--lc);font-weight:600}.lv-legend i{width:9px;height:9px;border-radius:2px;background:var(--lc)}.lv-legend small{color:var(--ink-3);font-weight:400}
 .lv-h3{font-size:14px;margin:14px 0 6px}.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lv-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;font-size:13.5px}.lv-list li .ibtn{margin-left:auto}.lv-list .ibtn.warn{color:#fff;background:var(--accent)}
 .lv-hist{margin:0 0 14px;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;display:grid;gap:8px;max-width:640px}.lv-hsel{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}.lv-hsel select{flex:1;min-width:0;max-width:360px}.lv-hrow{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--ink-2)}.lv-hrow b{color:var(--ink);font-size:15px}.lv-hrow small{flex-basis:100%}.lv-hl{flex-basis:100%;font-weight:600;color:var(--ink)}.lv-hist summary{cursor:pointer;font-weight:600;font-size:14px;margin-bottom:6px}.lv-hist table{width:100%;font-size:13px}.lv-hist th,.lv-hist td.num,.lv-hist td.num small{white-space:nowrap}.lv-hist td{vertical-align:top}.lv-hist tr.cur td{background:color-mix(in srgb,var(--jade) 10%,transparent);font-weight:600}
-.lv-gap{padding:12px 16px}.lv-gap summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.lv-tag{font-size:11.5px;background:color-mix(in srgb,var(--wine) 12%,transparent);color:var(--wine);border-radius:999px;padding:2px 10px}.lv-gt{margin-left:auto;font-size:13px;color:var(--ink-2)}.lv-gt b{color:var(--accent);font-size:15px}.lv-gw{overflow-x:auto;margin-top:10px}.lv-gy{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px}.lv-gm td,.lv-gm th{padding:5px 8px}.lv-gm b{color:var(--accent)}.lv-gsum small{display:block;font-size:11px;color:var(--jade);margin:0}.lv-gtab{width:100%;font-size:13.5px}.lv-gtab th{text-align:left;white-space:nowrap;color:var(--ink-2)}.lv-gtab td{white-space:nowrap}.lv-gtab small{color:var(--ink-3);margin-left:4px}.lv-gsum th,.lv-gsum td{border-top:2px solid var(--rule)}.lv-gsum b{color:var(--accent);font-size:16px}
+.lv-gbtn{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px}.lv-gbtn span{font-size:12.5px;color:var(--accent);font-weight:600}.lv-gdlg{width:min(640px,100%)}.lv-gap{padding:0}.lv-gap summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.lv-tag{font-size:11.5px;background:color-mix(in srgb,var(--wine) 12%,transparent);color:var(--wine);border-radius:999px;padding:2px 10px}.lv-gt{margin-left:auto;font-size:13px;color:var(--ink-2)}.lv-gt b{color:var(--accent);font-size:15px}.lv-gw{overflow-x:auto;margin-top:10px}.lv-gy{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px}.lv-gm td,.lv-gm th{padding:5px 8px}.lv-gm b{color:var(--accent)}.lv-gsum small{display:block;font-size:11px;color:var(--jade);margin:0}.lv-gtab{width:100%;font-size:13.5px}.lv-gtab th{text-align:left;white-space:nowrap;color:var(--ink-2)}.lv-gtab td{white-space:nowrap}.lv-gtab small{color:var(--ink-3);margin-left:4px}.lv-gsum th,.lv-gsum td{border-top:2px solid var(--rule)}.lv-gsum b{color:var(--accent);font-size:16px}
 .lv-set table{width:100%}.lv-set td:first-child{white-space:nowrap}.lv-set .lv-in{width:76px!important;max-width:76px;text-align:right;padding:6px 8px}
 .lv-dt{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lv-half{display:flex;gap:6px;align-items:center;font-size:14px}
 .lv-d.red b{color:var(--accent)}.lv-d.red{background:color-mix(in srgb,var(--accent) 5%,var(--paper))}.lv-hol{display:block;font-size:10px;font-weight:500;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-redline{font-size:13px;color:var(--ink-2);margin:0 0 10px}.lv-redline b{color:var(--accent)}.lv-redline .warn{font-style:normal;color:var(--accent)}
@@ -3126,7 +3126,8 @@ function lvGapHTML(){ const ppl=lvPeople().filter(n=>lvGap(n)); if(!ppl.length) 
   const years=[...new Set(ppl.flatMap(n=>Object.keys(G[n].byYear)))].sort(), yr=years.includes(LV.gy)?LV.gy:years[years.length-1];
   const inPt=(g,ym)=>g.pt.some(([a,b])=>ym>=a&&ym<=b), mos=lvMonths(`${yr}-01`,`${yr}-12`);
   const cell=(g,ym)=>{ if(ym<g.start||ym>g.until) return '<td class="hint">—</td>'; if(inPt(g,ym)) return '<td class="hint">兼職</td>'; const d=lvWeekend(ym)-g.base; return `<td class="num">${d?`<b>+${d}</b>`:'0'}</td>`; };
-  return `<details class="panel lv-gap"${LV.gopen?' open':''}><summary><b>新制追溯補假天數</b><span class="lv-tag">不含特休年假</span><span class="lv-gt">${ppl.map(n=>`${sn(n)} <b>${G[n].total}</b> 天`).join('・')}</span></summary>
+  if(!LV.gbody) return `<button type="button" class="btn lv-gbtn" data-lvgap="1">📋 新制追溯補假天數<span>${ppl.map(n=>`${sn(n)} ${G[n].total} 天`).join('・')}</span></button>`;
+  return `<div class="lv-gap"><div class="bk-dh"><b>新制追溯補假天數</b><span class="lv-tag">不含特休年假</span><button class="ibtn" data-lvgx="1" aria-label="關閉" style="margin-left:auto">✕</button></div>
     <div class="lv-gw"><table class="plain lv-gtab"><tr><th>項目</th>${ppl.map(n=>`<th>${sn(n)}</th>`).join('')}</tr>
     ${row('到職時間',g=>ymS(g.start))}${row('計算截止',g=>ymS(g.until))}${row('任職期間',g=>`約 ${g.all} 個月`)}
     ${row('兼職（PT）',g=>g.pt.length?g.pt.map(([a,b])=>`${ymS(a)}～${b.slice(5)}`).join('、'):'—')}${row('正職期間',g=>`約 ${g.ft} 個月`)}
@@ -3136,7 +3137,9 @@ function lvGapHTML(){ const ppl=lvPeople().filter(n=>lvGap(n)); if(!ppl.length) 
     <div class="lv-gw"><table class="plain lv-gtab lv-gm"><tr><th>月份</th><th class="num">週六日</th>${ppl.map(n=>`<th class="num">${sn(n)}</th>`).join('')}</tr>
     ${mos.map(ym=>`<tr><th>${+ym.slice(5)} 月</th><td class="num">${lvWeekend(ym)}</td>${ppl.map(n=>cell(G[n],ym)).join('')}</tr>`).join('')}
     <tr class="lv-gsum"><th>${yr} 合計</th><td></td>${ppl.map(n=>`<td class="num"><b>${G[n].byYear[yr]?G[n].byYear[yr].d:0}</b> 天</td>`).join('')}</tr></table></div></div>
-    <p class="hint">每月差額＝當月週六日天數 − 原本月休 ${G[ppl[0]].base} 天（國定假日原本就有補假，新舊制都休到，所以不重複算）。追溯天數已加進每個人的「補假餘額」，之後記「補假」就會扣掉。</p></details>`; }
+    <p class="hint">每月差額＝當月週六日天數 − 原本月休 ${G[ppl[0]].base} 天（國定假日原本就有補假，新舊制都休到，所以不重複算）。追溯天數已加進每個人的「補假餘額」，之後記「補假」就會扣掉。</p></div>`; }
+function lvGapOpen(){ document.querySelectorAll('.lv-gov').forEach(x=>x.remove()); LV.gbody=true; const h=lvGapHTML(); LV.gbody=false;
+  const v=document.createElement('div'); v.className='bk-ov lv-gov'; v.innerHTML=`<div class="bk-dlg lv-gdlg" role="dialog" aria-modal="true" style="--bc:var(--wine)">${h}</div>`; document.body.appendChild(v); }
 function lvForm(date){
   const ppl=lvPeople(), me=ppl.includes(lvMe())?lvMe():(crewOK()?(LV.who||ppl[0]||''):lvMe());
   const F=LV.form={names:[me].filter(Boolean),type:'月休',dates:[date||todayStr()],half:false};
@@ -3172,6 +3175,8 @@ async function lvCfgSave(name,path,val){
   try{ await S.db.doc('leave/cfg').set(cfg); S.leave={...(S.leave||{}),cfg}; toast('已儲存'); }catch(e){ toast('儲存失敗'); }
 }
 document.addEventListener('click',async ev=>{
+  const g=ev.target.closest('[data-lvgap],[data-lvgx]'); if(g){ if(g.dataset.lvgap) lvGapOpen(); else document.querySelectorAll('.lv-gov').forEach(x=>x.remove()); return; }
+  if(ev.target.classList&&ev.target.classList.contains('lv-gov')){ ev.target.remove(); return; }
   const t=ev.target.closest('[data-lvnew],[data-lvym],[data-lvwho],[data-lvday],[data-lvdel],[data-lvx],[data-lvn],[data-lvt],[data-lvadd],[data-lvdr],[data-lvsave]');
   if(!t){ if(ev.target.classList&&ev.target.classList.contains('lv-ov')) ev.target.remove(); return; }
   const d=t.dataset, F=LV.form;
@@ -3191,7 +3196,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('change',ev=>{ const t=ev.target; if(!t.dataset) return;
   if(t.dataset.lvdi!=null&&LV.form){ LV.form.dates[+t.dataset.lvdi]=t.value; }
   else if(t.dataset.lvper){ LV.per=t.value; drawLeave(); }
-  else if(t.dataset.lvgy){ LV.gy=t.value; LV.gopen=true; drawLeave(); }
+  else if(t.dataset.lvgy){ LV.gy=t.value; lvGapOpen(); }
   else if(t.dataset.lvcfg){ const [n,...p]=t.dataset.lvcfg.split('|'); lvCfgSave(n,p,t.value); } });
 function renderHome(){
   subCash();
@@ -3728,7 +3733,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798097686', last=0, shown=false;
+  var BUILD='1798097878', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
