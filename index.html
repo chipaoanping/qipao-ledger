@@ -52,7 +52,7 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .lv-c{display:inline-block;font-size:11px;line-height:1.5;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--lc) 16%,transparent);color:var(--lc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px}.lv-legend span{display:inline-flex;align-items:center;gap:4px;color:var(--lc);font-weight:600}.lv-legend i{width:9px;height:9px;border-radius:2px;background:var(--lc)}.lv-legend small{color:var(--ink-3);font-weight:400}
 .lv-h3{font-size:14px;margin:14px 0 6px}.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lv-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;font-size:13.5px}.lv-list li .ibtn{margin-left:auto}.lv-list .ibtn.warn{color:#fff;background:var(--accent)}
-.lv-hist{margin:0 0 14px}.lv-hist summary{cursor:pointer;font-weight:600;font-size:14px;margin-bottom:6px}.lv-hist table{width:100%;font-size:13px}.lv-hist th,.lv-hist td.num,.lv-hist td.num small{white-space:nowrap}.lv-hist td{vertical-align:top}.lv-hist tr.cur td{background:color-mix(in srgb,var(--jade) 10%,transparent);font-weight:600}
+.lv-hist{margin:0 0 14px;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;display:grid;gap:8px;max-width:640px}.lv-hsel{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}.lv-hsel select{flex:1;min-width:0;max-width:360px}.lv-hrow{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--ink-2)}.lv-hrow b{color:var(--ink);font-size:15px}.lv-hrow small{flex-basis:100%}.lv-hl{flex-basis:100%;font-weight:600;color:var(--ink)}.lv-hist summary{cursor:pointer;font-weight:600;font-size:14px;margin-bottom:6px}.lv-hist table{width:100%;font-size:13px}.lv-hist th,.lv-hist td.num,.lv-hist td.num small{white-space:nowrap}.lv-hist td{vertical-align:top}.lv-hist tr.cur td{background:color-mix(in srgb,var(--jade) 10%,transparent);font-weight:600}
 .lv-set table{width:100%}.lv-set td:first-child{white-space:nowrap}.lv-set .lv-in{width:76px!important;max-width:76px;text-align:right;padding:6px 8px}
 .lv-dt{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lv-half{display:flex;gap:6px;align-items:center;font-size:14px}
 .lv-d.red b{color:var(--accent)}.lv-d.red{background:color-mix(in srgb,var(--accent) 5%,var(--paper))}.lv-hol{display:block;font-size:10px;font-weight:500;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-redline{font-size:13px;color:var(--ink-2);margin:0 0 10px}.lv-redline b{color:var(--accent)}.lv-redline .warn{font-style:normal;color:var(--accent)}
@@ -3029,7 +3029,7 @@ document.addEventListener('click',async ev=>{
 },true);
 document.addEventListener('toggle',ev=>{ if(ev.target.classList&&ev.target.classList.contains('td-done')) TD.showDone=ev.target.open; },true);
 /* ===== 員工休假紀錄 ===== */
-const LV={ym:'',who:'',form:null,tab:'cal'};
+const LV={ym:'',who:'',form:null,tab:'cal',per:''};
 /* 台灣國定假日（行政院人事行政總處，來源：Google 台灣節慶假日日曆）；週六日另外算 */
 const TW_HOL={"2026-01-01":"開國紀念日","2026-02-14":"農曆春節假日","2026-02-15":"農曆春節假日","2026-02-16":"農曆除夕","2026-02-17":"農曆春節","2026-02-18":"農曆春節假日","2026-02-19":"農曆春節假日","2026-02-20":"農曆春節假日","2026-02-21":"農曆春節假日","2026-02-22":"農曆春節假日","2026-02-27":"和平紀念日補假","2026-02-28":"和平紀念日","2026-04-03":"兒童節補假","2026-04-04":"兒童節","2026-04-05":"清明節","2026-04-06":"清明節","2026-05-01":"勞動節","2026-06-19":"端午節","2026-09-25":"中秋節","2026-09-28":"教師節","2026-10-09":"國慶日補假","2026-10-10":"國慶日","2026-10-26":"台灣光復節補假","2026-12-25":"行憲紀念日","2027-01-01":"開國紀念日","2027-02-04":"農曆春節假日","2027-02-05":"農曆除夕","2027-02-06":"農曆春節","2027-02-07":"農曆春節假日","2027-02-08":"農曆春節假日","2027-02-09":"農曆春節補假","2027-02-10":"農曆春節假日補假","2027-02-28":"和平紀念日","2027-03-01":"和平紀念日補假","2027-04-04":"兒童節","2027-04-05":"清明節","2027-04-06":"兒童節補假","2027-04-30":"勞動節補假","2027-05-01":"勞動節","2027-06-09":"端午節","2027-09-15":"中秋節","2027-10-10":"國慶日","2027-10-11":"國慶日補假","2027-10-25":"台灣光復節","2027-12-24":"行憲紀念日補假","2027-12-25":"行憲紀念日","2027-12-31":"開國紀念日補假"};
 const lvHolYears=[...new Set(Object.keys(TW_HOL).map(d=>d.slice(0,4)))];
@@ -3079,7 +3079,9 @@ function drawLeave(){
         <div class="lv-row"><span>${s.annualLabel}</span><b class="num">已休 ${lvN(s.annualUsed)}／${lvN(s.annualAll)} 天</b><em>${s.annualAll?`剩 ${lvN(s.annualAll-s.annualUsed)} 天`:'<span class="hint">未設定天數</span>'}</em></div>
         <div class="lv-row"><span>補假餘額</span><b class="num">${lvN(s.comp)} 天</b><em class="hint">累積 ${lvN(s.earned)}・已補 ${lvN(s.used)}</em></div>
         ${s.other?`<div class="lv-row"><span>${m} 月事病假</span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}</div>`; }).join('')}</div>
-    ${who&&lvPeriods(who).length?`<details class="lv-hist" open><summary>${esc(who)} 年假紀錄（依到職週年）</summary><table class="plain"><tr><th>期間</th><th class="num">年假</th><th class="num">已休</th><th class="num">剩餘</th><th>備註</th></tr>${lvPeriods(who).slice().reverse().map(p=>{ const u=lvPeriodUsed(who,p), all=(+p.days||0)+(+p.carry||0), out=(+p.paid||0)+(+p.deferred||0); return `<tr${p===lvPeriodOf(who,todayStr())?' class="cur"':''}><td>${lvYM2(p.from)}–${lvYM2(p.to)}${p.label?`<br><small class="hint">${esc(p.label)}</small>`:''}</td><td class="num">${lvN(+p.days||0)}${+p.carry?`<br><small class="hint">＋遞延 ${lvN(+p.carry)}</small>`:''}</td><td class="num">${lvN(u)}</td><td class="num">${lvN(all-u-out)}${+p.paid?`<br><small class="hint">折現 ${lvN(+p.paid)}</small>`:''}${+p.deferred?`<br><small class="hint">遞延 ${lvN(+p.deferred)}</small>`:''}</td><td><small>${esc(p.note||'')}</small></td></tr>`; }).join('')}</table></details>`:''}
+    ${who&&lvPeriods(who).length?(()=>{ const ps=lvPeriods(who).slice().reverse(), cur=lvPeriodOf(who,todayStr()), p=ps.find(x=>x.from===LV.per)||cur||ps[0], u=lvPeriodUsed(who,p), all=(+p.days||0)+(+p.carry||0), left=all-u-(+p.paid||0)-(+p.deferred||0);
+      return `<div class="lv-hist"><label class="lv-hsel"><span>年假紀錄</span><select class="tin" data-lvper="1">${ps.map(x=>`<option value="${x.from}"${x===p?' selected':''}>${lvYM2(x.from)}–${lvYM2(x.to)}${x===cur?'（目前）':''}</option>`).join('')}</select></label>
+        <div class="lv-hrow num">${p.label?`<span class="lv-hl">${esc(p.label)}</span>`:''}<span>年假 <b>${lvN(+p.days||0)}</b>${+p.carry?`＋遞延 ${lvN(+p.carry)}`:''} 天</span><span>已休 <b>${lvN(u)}</b> 天</span><span>剩餘 <b>${lvN(left)}</b> 天${+p.paid?`（折現 ${lvN(+p.paid)}）`:''}${+p.deferred?`（遞延 ${lvN(+p.deferred)}）`:''}</span>${p.note?`<small class="hint">${esc(p.note)}</small>`:''}</div></div>`; })():''}
     <div class="lv-cal"><div class="lv-w">一</div><div class="lv-w">二</div><div class="lv-w">三</div><div class="lv-w">四</div><div class="lv-w">五</div><div class="lv-w">六</div><div class="lv-w">日</div>${cal}</div>
     <div class="lv-legend">${LV_TYPES.map(([t,c,h])=>`<span style="--lc:var(--${c})"><i></i>${t}<small>${h}</small></span>`).join('')}</div>
     <h3 class="lv-h3">${m} 月明細（${list.length} 筆）</h3>
@@ -3141,7 +3143,7 @@ document.addEventListener('click',async ev=>{
   const d=t.dataset, F=LV.form;
   if(d.lvnew) lvForm();
   else if(d.lvym){ LV.ym=d.lvym; drawLeave(); }
-  else if(d.lvwho!=null){ LV.who=d.lvwho; drawLeave(); }
+  else if(d.lvwho!=null){ LV.who=d.lvwho; LV.per=''; drawLeave(); }
   else if(d.lvday) lvForm(d.lvday);
   else if(d.lvdel){ if(!t.dataset.armed){ t.dataset.armed='1'; t.textContent='確定刪除？'; t.classList.add('warn'); return; }
     try{ await S.db.doc('leave/'+d.lvdel).delete(); const o={...S.leave}; delete o[d.lvdel]; S.leave=o; drawLeave(); toast('已刪除'); }catch(e){ toast('刪除失敗'); } }
@@ -3154,6 +3156,7 @@ document.addEventListener('click',async ev=>{
 },true);
 document.addEventListener('change',ev=>{ const t=ev.target; if(!t.dataset) return;
   if(t.dataset.lvdi!=null&&LV.form){ LV.form.dates[+t.dataset.lvdi]=t.value; }
+  else if(t.dataset.lvper){ LV.per=t.value; drawLeave(); }
   else if(t.dataset.lvcfg){ const [n,...p]=t.dataset.lvcfg.split('|'); lvCfgSave(n,p,t.value); } });
 function renderHome(){
   subCash();
@@ -3690,7 +3693,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798093522', last=0, shown=false;
+  var BUILD='1798093795', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
