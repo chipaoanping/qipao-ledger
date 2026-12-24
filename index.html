@@ -42,7 +42,7 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .pushbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.pushbox .hint{flex:1;min-width:200px}
 .adm-bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.adm-bk .tin{flex:1;min-width:200px}.adm-bk .fl{font-weight:600;font-size:13px}
 .adm-data label.btn{cursor:pointer}
-.lv-calhead{margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--rule)}.lv-calhead .lv-nav{margin:0 0 6px}.lv-page .ph h2{margin-right:auto}.lv-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.lv-nav b{font-size:16px}
+.lv-calhead{margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--rule)}.lv-calhead .lv-nav{margin:0 0 6px}:root{--lv-mon:#3f8a5a;--lv-ann:#3a6fc4;--lv-comp:#d9a514}.lv-page .ph h2{margin-right:auto}.lv-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.lv-nav b{font-size:16px}
 .lv-who{margin-bottom:12px}
 .lv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin-bottom:14px}
 .lv-card{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);display:grid;gap:4px}
@@ -57,7 +57,7 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .lv-gbtn{display:inline-flex;align-items:center;gap:10px;margin:0 0 12px}.lv-gbtn span{font-size:12.5px;color:var(--accent);font-weight:600}.lv-gdlg{width:min(640px,100%)}.lv-gap{padding:0}.lv-gap summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.lv-tag{font-size:11.5px;background:color-mix(in srgb,var(--wine) 12%,transparent);color:var(--wine);border-radius:999px;padding:2px 10px}.lv-gt{margin-left:auto;font-size:13px;color:var(--ink-2)}.lv-gt b{color:var(--accent);font-size:15px}.lv-gw{overflow-x:auto;margin-top:10px}.lv-gy{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px}.lv-gm td,.lv-gm th{padding:5px 8px}.lv-gm b{color:var(--accent)}.lv-gsum small{display:block;font-size:11px;color:var(--jade);margin:0}.lv-gtab{width:100%;font-size:13.5px}.lv-gtab th{text-align:left;white-space:nowrap;color:var(--ink-2)}.lv-gtab td{white-space:nowrap}.lv-gtab small{color:var(--ink-3);margin-left:4px}.lv-gsum th,.lv-gsum td{border-top:2px solid var(--rule)}.lv-gsum b{color:var(--accent);font-size:16px}
 .lv-set table{width:100%}.lv-set td:first-child{white-space:nowrap}.lv-set .lv-in{width:76px!important;max-width:76px;text-align:right;padding:6px 8px}
 .lv-dt{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lv-half{display:flex;gap:6px;align-items:center;font-size:14px}
-.lv-d.red b{color:var(--accent)}.lv-d.red{background:color-mix(in srgb,var(--accent) 5%,var(--paper))}.lv-hol{display:block;font-size:10px;font-weight:500;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-redline{font-size:13px;color:var(--ink-2);margin:0 0 10px}.lv-redline b{color:var(--accent)}.lv-redline .warn{font-style:normal;color:var(--accent)}
+.lv-d.red b{color:var(--accent)}.lv-d.red{background:color-mix(in srgb,var(--accent) 5%,var(--paper))}.lv-d.hol{background:color-mix(in srgb,#d0342c 14%,var(--paper));border:2px solid #d0342c}.lv-d.hol b{color:#d0342c;font-size:13px}.lv-hol{display:block;font-size:10px;font-weight:700;color:#fff;background:#d0342c;border-radius:5px;padding:1px 4px;line-height:1.2;word-break:break-all;max-width:100%;margin:2px 0}@media(max-width:600px){.lv-hol{font-size:9px;padding:1px 2px}}.lv-d.has{background:color-mix(in srgb,var(--lbg) 28%,var(--paper));border-color:color-mix(in srgb,var(--lbg) 60%,var(--paper))}.lv-d.hol.has{border-color:#d0342c}.lv-redline{font-size:13px;color:var(--ink-2);margin:0 0 10px}.lv-redline b{color:var(--accent)}.lv-redline .warn{font-style:normal;color:var(--accent)}
 @media (max-width:560px){.lv-d{min-height:52px;padding:3px}.lv-c{font-size:10px;padding:0 2px}.lv-ct{display:none}}
 </style>
 </head>
@@ -3039,7 +3039,7 @@ const TW_HOL={"2026-01-01":"開國紀念日","2026-02-14":"農曆春節假日","
 const lvHolYears=[...new Set(Object.keys(TW_HOL).map(d=>d.slice(0,4)))];
 const lvIsRed=ds=>{ const w=new Date(ds+'T00:00:00').getDay(); return w===0||w===6||!!TW_HOL[ds]; };
 const lvRedDays=ym=>{ const [y,m]=ym.split('-').map(Number), n=new Date(y,m,0).getDate(), out=[]; for(let d=1;d<=n;d++){ const ds=`${ym}-${pad(d)}`; if(lvIsRed(ds)) out.push(ds); } return out; };
-const LV_TYPES=[['月休','jade','每月應休的例休日'],['年假','accent','特休'],['補假','mustard','用掉補休'],['加班換補休','wine','排休日上班，之後可補休（+天數）'],['事病假','ink-3','事假、病假等']];
+const LV_TYPES=[['月休','lv-mon','每月應休的例休日'],['年假','lv-ann','特休'],['補假','lv-comp','用掉補休'],['加班換補休','wine','排休日上班，之後可補休（+天數）'],['事病假','ink-3','事假、病假等']];
 const lvColor=t=>(LV_TYPES.find(x=>x[0]===t)||[])[1]||'ink-3';
 const lvAll=()=>Object.entries(S.leave||{}).filter(([id,d])=>id!=='cfg'&&d&&d.name&&d.date).map(([id,d])=>({id,...d}));
 const lvCfg=()=>((S.leave||{}).cfg||{}).people||{};
@@ -3080,7 +3080,8 @@ function drawLeave(){
   const first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate(), today=todayStr();
   let cal=''; for(let i=0;i<(first+6)%7;i++) cal+='<div class="lv-d lv-x"></div>';
   for(let d=1;d<=days;d++){ const ds=`${ym}-${pad(d)}`, rs=list.filter(r=>r.date===ds);
-    const red=lvIsRed(ds); cal+=`<div class="lv-d${ds===today?' today':''}${red?' red':''}" data-lvday="${ds}"><b>${d}${TW_HOL[ds]?`<small class="lv-hol">${esc(TW_HOL[ds])}</small>`:''}</b>${rs.map(r=>`<span class="lv-c" title="${esc(r.name)} ${esc(r.type)}" style="--lc:var(--${lvColor(r.type)})">${esc(r.name.slice(0,2))}<span class="lv-ct"> ${esc(r.type==='加班換補休'?'+補休':r.type)}</span>${+r.days===0.5?'½':''}</span>`).join('')}</div>`; }
+    const red=lvIsRed(ds), hol=TW_HOL[ds], ts=[...new Set(rs.map(r=>lvColor(r.type)))], bg=ts.length===1?`--lbg:var(--${ts[0]})`:ts.length>1?`--lbg:var(--${ts[0]});background:linear-gradient(135deg,${ts.map((c,i)=>`color-mix(in srgb,var(--${c}) 30%,var(--paper)) ${i*100/ts.length}% ${(i+1)*100/ts.length}%`).join(',')})`:'';
+    cal+=`<div class="lv-d${ds===today?' today':''}${red?' red':''}${hol?' hol':''}${ts.length?' has':''}" style="${bg}" data-lvday="${ds}"><b>${d}</b>${hol?`<span class="lv-hol">${esc(hol)}</span>`:''}${rs.map(r=>`<span class="lv-c" title="${esc(r.name)} ${esc(r.type)}" style="--lc:var(--${lvColor(r.type)})">${esc(r.name.slice(0,2))}<span class="lv-ct"> ${esc(r.type==='加班換補休'?'+補休':r.type)}</span>${+r.days===0.5?'½':''}</span>`).join('')}</div>`; }
   $('#main').innerHTML=`<section class="panel lv-page"><div class="ph"><h2>員工休假紀錄</h2><button class="btn primary" data-lvnew="1">＋ 新增休假</button></div>
     <div class="chips lv-who"><button class="chip${!who?' on':''}" data-lvwho="">全部</button>${ppl.map(n=>`<button class="chip${who===n?' on':''}" data-lvwho="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     ${lvGapHTML()}
@@ -3743,7 +3744,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798098949', last=0, shown=false;
+  var BUILD='1798100478', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
