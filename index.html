@@ -44,9 +44,9 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .adm-data label.btn{cursor:pointer}
 .lv-page .ph h2{margin-right:auto}.lv-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.lv-nav b{font-size:16px}
 .lv-who{margin-bottom:12px}
-.lv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.lv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin-bottom:14px}
 .lv-card{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);display:grid;gap:4px}
-.lv-cn{font-weight:700;font-size:15px}.lv-row{display:grid;grid-template-columns:minmax(5.5em,auto) auto 1fr;gap:8px;align-items:baseline;font-size:13px}.lv-row span{color:var(--ink-3)}.lv-row em{font-style:normal;text-align:right;font-size:12px;color:var(--ink-3)}.lv-row em.warn{color:var(--accent);font-weight:600}.lv-row em.ok{color:var(--jade)}
+.lv-cn{font-weight:700;font-size:15px}.lv-row{display:grid;grid-template-columns:7.6em 1fr auto;gap:10px;align-items:center;font-size:13px;padding:6px 0;border-top:1px dashed var(--rule)}.lv-row span{color:var(--ink-2);font-weight:600;line-height:1.25}.lv-row span small{display:block;font-weight:400;font-size:11px;color:var(--ink-3);white-space:nowrap}.lv-row b{font-size:15px;white-space:nowrap}.lv-row em{font-style:normal;text-align:right;font-size:12px;color:var(--ink-3);white-space:nowrap}.lv-row em.warn{color:var(--accent);font-weight:600}.lv-row em.ok{color:var(--jade);font-weight:600}
 .lv-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.lv-w{text-align:center;font-size:12px;color:var(--ink-3)}
 .lv-d{min-height:64px;border:1px solid var(--rule);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:2px;cursor:pointer;background:var(--paper);min-width:0}.lv-d.lv-x{border:0;background:none;cursor:default}.lv-d b{font-size:12px;color:var(--ink-2)}.lv-d.today{outline:2px solid var(--wine)}
 .lv-c{display:inline-block;font-size:11px;line-height:1.5;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--lc) 16%,transparent);color:var(--lc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -3063,7 +3063,7 @@ function lvStats(name,ym){
   const monthOff=d(r=>r.type==='月休'&&r.date.startsWith(ym)), red=lvRedDays(ym).length, need=(c.monthOff!=null&&c.monthOff!=='')?+c.monthOff:red;
   const per=lvPeriodOf(name,ym===todayStr().slice(0,7)?todayStr():`${ym}-15`);
   const annualUsed=per?lvPeriodUsed(name,per):d(r=>r.type==='年假'&&r.date.startsWith(y)), annualAll=per?(+per.days||0)+(+per.carry||0)-(+per.paid||0)-(+per.deferred||0)-(+per.missing||0):+((c.annual||{})[y]??0);
-  const annualLabel=per?`年假 ${lvYM2(per.from)}–${lvYM2(per.to)}`:`${y} 年假`;
+  const annualLabel=per?`年假<small>${lvYM2(per.from)}–${lvYM2(per.to)}</small>`:`年假<small>${y} 年</small>`;
   const earned=d(r=>r.type==='加班換補休'), used=d(r=>r.type==='補假');
   const other=d(r=>r.type==='事病假'&&r.date.startsWith(ym));
   return {monthOff,need,red,custom:need!==red,annualUsed,annualAll,annualLabel,per,earned,used,comp:earned-used,other};
@@ -3083,10 +3083,10 @@ function drawLeave(){
     <div class="chips lv-who"><button class="chip${!who?' on':''}" data-lvwho="">全部</button>${ppl.map(n=>`<button class="chip${who===n?' on':''}" data-lvwho="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="lv-cards">${(who?[who]:ppl).map(n=>{ const s=lvStats(n,ym), left=Math.max(0,s.need-s.monthOff);
       return `<div class="lv-card"><div class="lv-cn">${esc(n)}</div>
-        <div class="lv-row"><span>${m} 月月休</span><b class="num">${lvN(s.monthOff)}／${lvN(s.need)} 天${s.custom?'<small class="hint">（自訂）</small>':''}</b>${left?`<em class="warn">還需休 ${lvN(left)} 天</em>`:'<em class="ok">✓ 已休足</em>'}</div>
-        <div class="lv-row"><span>${s.annualLabel}</span><b class="num">已休 ${lvN(s.annualUsed)}／${lvN(s.annualAll)} 天</b><em>${s.annualAll?`剩 ${lvN(s.annualAll-s.annualUsed)} 天`:'<span class="hint">未設定天數</span>'}</em></div>
-        <div class="lv-row"><span>補假餘額</span><b class="num">${lvN(s.comp)} 天</b><em class="hint">累積 ${lvN(s.earned)}・已補 ${lvN(s.used)}</em></div>
-        ${s.other?`<div class="lv-row"><span>${m} 月事病假</span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}</div>`; }).join('')}</div>
+        <div class="lv-row"><span>月休<small>${m} 月</small></span><b class="num">${lvN(s.monthOff)}／${lvN(s.need)} 天${s.custom?'<small class="hint">（自訂）</small>':''}</b>${left?`<em class="warn">還需休 ${lvN(left)} 天</em>`:'<em class="ok">✓ 已休足</em>'}</div>
+        <div class="lv-row"><span>${s.annualLabel}</span><b class="num">${lvN(s.annualUsed)}／${lvN(s.annualAll)} 天</b>${s.annualAll?`<em class="${s.annualAll-s.annualUsed>0?'':'ok'}">剩 ${lvN(s.annualAll-s.annualUsed)} 天</em>`:'<em class="hint">未設定</em>'}</div>
+        <div class="lv-row"><span>補假<small>餘額</small></span><b class="num">${lvN(s.comp)} 天</b><em class="hint">累積 ${lvN(s.earned)}・已補 ${lvN(s.used)}</em></div>
+        ${s.other?`<div class="lv-row"><span>事病假<small>${m} 月</small></span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}</div>`; }).join('')}</div>
     ${who&&lvPeriods(who).length?(()=>{ const ps=lvPeriods(who).slice().reverse(), cur=lvPeriodOf(who,todayStr()), p=ps.find(x=>x.from===LV.per)||cur||ps[0], u=lvPeriodUsed(who,p), all=(+p.days||0)+(+p.carry||0), left=all-u-(+p.paid||0)-(+p.deferred||0)-(+p.missing||0);
       return `<div class="lv-hist">${(lvCfg()[who]||{}).hire?`<div class="hint">到職日 ${esc((lvCfg()[who]||{}).hire)}・依勞基法週年制計算</div>`:''}<label class="lv-hsel"><span>年假紀錄</span><select class="tin" data-lvper="1">${ps.map(x=>`<option value="${x.from}"${x===p?' selected':''}>${lvYM2(x.from)}–${lvYM2(x.to)}${x===cur?'（目前）':''}</option>`).join('')}</select></label>
         <div class="lv-hrow num">${p.label?`<span class="lv-hl">${esc(p.label)}</span>`:''}<span>年假 <b>${lvN(+p.days||0)}</b>${+p.carry?`＋遞延 ${lvN(+p.carry)}`:''} 天</span><span>已休 <b>${lvN(u)}</b> 天</span><span>剩餘 <b>${lvN(left)}</b> 天${+p.paid?`（折現 ${lvN(+p.paid)}）`:''}${+p.deferred?`（遞延 ${lvN(+p.deferred)}）`:''}${+p.missing?`（紀錄缺漏 ${lvN(+p.missing)}）`:''}</span>${p.note?`<small class="hint">${esc(p.note)}</small>`:''}</div></div>`; })():''}
@@ -3701,7 +3701,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798094186', last=0, shown=false;
+  var BUILD='1798094396', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
