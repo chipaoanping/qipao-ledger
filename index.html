@@ -54,6 +54,7 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .lv-h3{font-size:14px;margin:14px 0 6px}.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lv-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;font-size:13.5px}.lv-list li .ibtn{margin-left:auto}.lv-list .ibtn.warn{color:#fff;background:var(--accent)}
 .lv-set table{width:100%}.lv-set td:first-child{white-space:nowrap}.lv-set .lv-in{width:76px!important;max-width:76px;text-align:right;padding:6px 8px}
 .lv-dt{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lv-half{display:flex;gap:6px;align-items:center;font-size:14px}
+.lv-d.red b{color:var(--accent)}.lv-d.red{background:color-mix(in srgb,var(--accent) 5%,var(--paper))}.lv-hol{display:block;font-size:10px;font-weight:500;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-redline{font-size:13px;color:var(--ink-2);margin:0 0 10px}.lv-redline b{color:var(--accent)}.lv-redline .warn{font-style:normal;color:var(--accent)}
 @media (max-width:560px){.lv-d{min-height:52px;padding:3px}.lv-c{font-size:10px;padding:0 2px}.lv-ct{display:none}}
 </style>
 </head>
@@ -3024,6 +3025,11 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('toggle',ev=>{ if(ev.target.classList&&ev.target.classList.contains('td-done')) TD.showDone=ev.target.open; },true);
 /* ===== 員工休假紀錄 ===== */
 const LV={ym:'',who:'',form:null,tab:'cal'};
+/* 台灣國定假日（行政院人事行政總處，來源：Google 台灣節慶假日日曆）；週六日另外算 */
+const TW_HOL={"2026-01-01":"開國紀念日","2026-02-14":"農曆春節假日","2026-02-15":"農曆春節假日","2026-02-16":"農曆除夕","2026-02-17":"農曆春節","2026-02-18":"農曆春節假日","2026-02-19":"農曆春節假日","2026-02-20":"農曆春節假日","2026-02-21":"農曆春節假日","2026-02-22":"農曆春節假日","2026-02-27":"和平紀念日補假","2026-02-28":"和平紀念日","2026-04-03":"兒童節補假","2026-04-04":"兒童節","2026-04-05":"清明節","2026-04-06":"清明節","2026-05-01":"勞動節","2026-06-19":"端午節","2026-09-25":"中秋節","2026-09-28":"教師節","2026-10-09":"國慶日補假","2026-10-10":"國慶日","2026-10-26":"台灣光復節補假","2026-12-25":"行憲紀念日","2027-01-01":"開國紀念日","2027-02-04":"農曆春節假日","2027-02-05":"農曆除夕","2027-02-06":"農曆春節","2027-02-07":"農曆春節假日","2027-02-08":"農曆春節假日","2027-02-09":"農曆春節補假","2027-02-10":"農曆春節假日補假","2027-02-28":"和平紀念日","2027-03-01":"和平紀念日補假","2027-04-04":"兒童節","2027-04-05":"清明節","2027-04-06":"兒童節補假","2027-04-30":"勞動節補假","2027-05-01":"勞動節","2027-06-09":"端午節","2027-09-15":"中秋節","2027-10-10":"國慶日","2027-10-11":"國慶日補假","2027-10-25":"台灣光復節","2027-12-24":"行憲紀念日補假","2027-12-25":"行憲紀念日","2027-12-31":"開國紀念日補假"};
+const lvHolYears=[...new Set(Object.keys(TW_HOL).map(d=>d.slice(0,4)))];
+const lvIsRed=ds=>{ const w=new Date(ds+'T00:00:00').getDay(); return w===0||w===6||!!TW_HOL[ds]; };
+const lvRedDays=ym=>{ const [y,m]=ym.split('-').map(Number), n=new Date(y,m,0).getDate(), out=[]; for(let d=1;d<=n;d++){ const ds=`${ym}-${pad(d)}`; if(lvIsRed(ds)) out.push(ds); } return out; };
 const LV_TYPES=[['月休','jade','每月應休的例休日'],['年假','accent','特休'],['補假','mustard','用掉補休'],['加班換補休','wine','排休日上班，之後可補休（+天數）'],['事病假','ink-3','事假、病假等']];
 const lvColor=t=>(LV_TYPES.find(x=>x[0]===t)||[])[1]||'ink-3';
 const lvAll=()=>Object.entries(S.leave||{}).filter(([id,d])=>id!=='cfg'&&d&&d.name&&d.date).map(([id,d])=>({id,...d}));
@@ -3035,11 +3041,11 @@ const lvShift=(ym,n)=>{ let [y,m]=ym.split('-').map(Number); m+=n; while(m<1){m+
 function lvStats(name,ym){
   const all=lvAll().filter(r=>r.name===name), y=ym.slice(0,4), c=lvCfg()[name]||{};
   const d=(f)=>all.filter(f).reduce((s,r)=>s+(+r.days||1),0);
-  const monthOff=d(r=>r.type==='月休'&&r.date.startsWith(ym)), need=+c.monthOff||8;
+  const monthOff=d(r=>r.type==='月休'&&r.date.startsWith(ym)), red=lvRedDays(ym).length, need=(c.monthOff!=null&&c.monthOff!=='')?+c.monthOff:red;
   const annualUsed=d(r=>r.type==='年假'&&r.date.startsWith(y)), annualAll=+((c.annual||{})[y]??0);
   const earned=d(r=>r.type==='加班換補休'), used=d(r=>r.type==='補假');
   const other=d(r=>r.type==='事病假'&&r.date.startsWith(ym));
-  return {monthOff,need,annualUsed,annualAll,earned,used,comp:earned-used,other};
+  return {monthOff,need,red,custom:need!==red,annualUsed,annualAll,earned,used,comp:earned-used,other};
 }
 const lvN=v=>String(Math.round(v*10)/10);
 function drawLeave(){
@@ -3049,13 +3055,14 @@ function drawLeave(){
   const first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate(), today=todayStr();
   let cal=''; for(let i=0;i<(first+6)%7;i++) cal+='<div class="lv-d lv-x"></div>';
   for(let d=1;d<=days;d++){ const ds=`${ym}-${pad(d)}`, rs=list.filter(r=>r.date===ds);
-    cal+=`<div class="lv-d${ds===today?' today':''}" data-lvday="${ds}"><b>${d}</b>${rs.map(r=>`<span class="lv-c" title="${esc(r.name)} ${esc(r.type)}" style="--lc:var(--${lvColor(r.type)})">${esc(r.name.slice(0,2))}<span class="lv-ct"> ${esc(r.type==='加班換補休'?'+補休':r.type)}</span>${+r.days===0.5?'½':''}</span>`).join('')}</div>`; }
+    const red=lvIsRed(ds); cal+=`<div class="lv-d${ds===today?' today':''}${red?' red':''}" data-lvday="${ds}"><b>${d}${TW_HOL[ds]?`<small class="lv-hol">${esc(TW_HOL[ds])}</small>`:''}</b>${rs.map(r=>`<span class="lv-c" title="${esc(r.name)} ${esc(r.type)}" style="--lc:var(--${lvColor(r.type)})">${esc(r.name.slice(0,2))}<span class="lv-ct"> ${esc(r.type==='加班換補休'?'+補休':r.type)}</span>${+r.days===0.5?'½':''}</span>`).join('')}</div>`; }
   $('#main').innerHTML=`<section class="panel lv-page"><div class="ph"><h2>員工休假紀錄</h2><button class="btn primary" data-lvnew="1">＋ 新增休假</button></div>
     <div class="lv-nav"><button class="btn" data-lvym="${lvShift(ym,-1)}">‹</button><b>${y} 年 ${m} 月</b><button class="btn" data-lvym="${lvShift(ym,1)}">›</button>${ym!==today.slice(0,7)?`<button class="btn" data-lvym="${today.slice(0,7)}">本月</button>`:''}</div>
+    <p class="lv-redline">${m} 月紅字休假日共 <b>${lvRedDays(ym).length}</b> 天（週六日 ${lvRedDays(ym).filter(ds=>!TW_HOL[ds]).length} 天＋國定假日 ${lvRedDays(ym).filter(ds=>TW_HOL[ds]).length} 天）${lvRedDays(ym).filter(ds=>TW_HOL[ds]).length?`：${lvRedDays(ym).filter(ds=>TW_HOL[ds]).map(ds=>`${md(ds)} ${esc(TW_HOL[ds])}`).join('、')}`:''}，每人這個月應休 ${lvRedDays(ym).length} 天。${lvHolYears.includes(String(y))?'':'<em class="warn">這一年的國定假日還沒建檔，目前只算週六日。</em>'}</p>
     <div class="chips lv-who"><button class="chip${!who?' on':''}" data-lvwho="">全部</button>${ppl.map(n=>`<button class="chip${who===n?' on':''}" data-lvwho="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="lv-cards">${(who?[who]:ppl).map(n=>{ const s=lvStats(n,ym), left=Math.max(0,s.need-s.monthOff);
       return `<div class="lv-card"><div class="lv-cn">${esc(n)}</div>
-        <div class="lv-row"><span>${m} 月月休</span><b class="num">${lvN(s.monthOff)}／${lvN(s.need)} 天</b>${left?`<em class="warn">還需休 ${lvN(left)} 天</em>`:'<em class="ok">✓ 已休足</em>'}</div>
+        <div class="lv-row"><span>${m} 月月休</span><b class="num">${lvN(s.monthOff)}／${lvN(s.need)} 天${s.custom?'<small class="hint">（自訂）</small>':''}</b>${left?`<em class="warn">還需休 ${lvN(left)} 天</em>`:'<em class="ok">✓ 已休足</em>'}</div>
         <div class="lv-row"><span>${y} 年假</span><b class="num">已休 ${lvN(s.annualUsed)}／${lvN(s.annualAll)} 天</b><em>${s.annualAll?`剩 ${lvN(s.annualAll-s.annualUsed)} 天`:'<span class="hint">未設定天數</span>'}</em></div>
         <div class="lv-row"><span>補假餘額</span><b class="num">${lvN(s.comp)} 天</b><em class="hint">累積 ${lvN(s.earned)}・已補 ${lvN(s.used)}</em></div>
         ${s.other?`<div class="lv-row"><span>${m} 月事病假</span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}</div>`; }).join('')}</div>
@@ -3065,9 +3072,9 @@ function drawLeave(){
     ${list.length?`<ul class="lv-list">${list.map(r=>`<li><span class="lv-c" style="--lc:var(--${lvColor(r.type)})">${esc(r.type)}</span><b>${md(r.date)}（${wk(r.date)}）</b><span>${esc(r.name)}${+r.days===0.5?'・半天':''}</span><small class="hint">${esc(r.note||'')}${r.by&&r.by!==r.name?`・${esc(r.by)} 記錄`:''}</small>${lvCan(r.name)?`<button class="ibtn" data-lvdel="${r.id}">刪除</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">這個月還沒有休假紀錄，點日曆上的日期或「＋ 新增休假」來記。</p>'}
   </section>
   ${crewOK()?`<section class="panel lv-set"><div class="ph"><h2>休假設定</h2><span class="hint">只有${esc(BOSS)}和郁雯能改</span></div>
-    <table class="plain"><tr><th>員工</th><th class="num">每月應休（天）</th><th class="num">${y} 年年假（天）</th></tr>
-    ${ppl.map(n=>{ const c=lvCfg()[n]||{}; return `<tr><td>${esc(n)}</td><td class="num"><input class="tin lv-in" type="number" min="0" step="0.5" inputmode="decimal" data-lvcfg="${esc(n)}|monthOff" value="${c.monthOff??8}"></td><td class="num"><input class="tin lv-in" type="number" min="0" step="0.5" inputmode="decimal" data-lvcfg="${esc(n)}|annual|${y}" value="${(c.annual||{})[y]??''}" placeholder="0"></td></tr>`; }).join('')}</table>
-    <p class="hint">改完自動儲存。年假天數按年份分開記，換年時再填新的一年。補假不用設定：記「加班換補休」就會累積，記「補假」就會扣掉。</p></section>`:''}`;
+    <table class="plain"><tr><th>員工</th><th class="num">每月應休（天）<br><small class="hint">空白＝依紅字</small></th><th class="num">${y} 年年假（天）</th></tr>
+    ${ppl.map(n=>{ const c=lvCfg()[n]||{}; return `<tr><td>${esc(n)}</td><td class="num"><input class="tin lv-in" type="number" min="0" step="0.5" inputmode="decimal" data-lvcfg="${esc(n)}|monthOff" value="${c.monthOff??''}" placeholder="${lvRedDays(ym).length}"></td><td class="num"><input class="tin lv-in" type="number" min="0" step="0.5" inputmode="decimal" data-lvcfg="${esc(n)}|annual|${y}" value="${(c.annual||{})[y]??''}" placeholder="0"></td></tr>`; }).join('')}</table>
+    <p class="hint">每月應休預設照當月紅字休假日（週六日＋國定假日）自動算，有特殊排班的員工才需要填。改完自動儲存。年假天數按年份分開記，換年時再填新的一年。補假不用設定：記「加班換補休」就會累積，記「補假」就會扣掉。</p></section>`:''}`;
 }
 function lvForm(date){
   const ppl=lvPeople(), me=ppl.includes(W.name)?W.name:(crewOK()?(LV.who||ppl[0]||''):W.name);
@@ -3100,7 +3107,7 @@ async function lvSave(){
 async function lvCfgSave(name,path,val){
   const cfg=JSON.parse(JSON.stringify((S.leave||{}).cfg||{people:{}})); cfg.people=cfg.people||{}; const p=cfg.people[name]=cfg.people[name]||{};
   const v=val===''?null:Math.max(0,+val);
-  if(path[0]==='monthOff') p.monthOff=v??8; else { p.annual=p.annual||{}; if(v==null) delete p.annual[path[1]]; else p.annual[path[1]]=v; }
+  if(path[0]==='monthOff'){ if(v==null) delete p.monthOff; else p.monthOff=v; } else { p.annual=p.annual||{}; if(v==null) delete p.annual[path[1]]; else p.annual[path[1]]=v; }
   try{ await S.db.doc('leave/cfg').set(cfg); S.leave={...(S.leave||{}),cfg}; toast('已儲存'); }catch(e){ toast('儲存失敗'); }
 }
 document.addEventListener('click',async ev=>{
@@ -3658,7 +3665,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798089433', last=0, shown=false;
+  var BUILD='1798089642', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
