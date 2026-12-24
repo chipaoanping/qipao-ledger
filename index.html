@@ -3099,8 +3099,8 @@ async function lvSeed(){
   try{ const nc=JSON.parse(JSON.stringify(cfg)); nc.people=nc.people||{};
     for(const sd of todo){ for(const [nm,p] of Object.entries(sd.data.people||{})) nc.people[nm]={...(nc.people[nm]||{}),...p};
       for(const [id,d] of Object.entries(sd.data.records||{})) if(!(S.leave||{})[id]) await S.db.doc('leave/'+id).set(d); }
-    nc.seeded=[...done,...todo.map(x=>x.key)]; await S.db.doc('leave/cfg').set(nc); }
-  catch(e){ console.warn('lvSeed',e); } finally{ lvSeeding=false; } }
+    nc.seeded=[...done,...todo.map(x=>x.key)]; await S.db.doc('leave/cfg').set(nc); S.leave={...(S.leave||{}),cfg:nc}; toast('已寫入李礎兒歷年年假'); if(S.mode==='leave') drawLeave(); }
+  catch(e){ console.warn('lvSeed',e); toast('歷年年假寫入失敗：'+(e.code||e.message||e)); } finally{ lvSeeding=false; } }
 function lvForm(date){
   const ppl=lvPeople(), me=ppl.includes(lvMe())?lvMe():(crewOK()?(LV.who||ppl[0]||''):lvMe());
   const F=LV.form={names:[me].filter(Boolean),type:'月休',dates:[date||todayStr()],half:false};
@@ -3690,7 +3690,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798092972', last=0, shown=false;
+  var BUILD='1798093207', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
