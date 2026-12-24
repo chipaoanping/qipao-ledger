@@ -42,6 +42,19 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .pushbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.pushbox .hint{flex:1;min-width:200px}
 .adm-bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.adm-bk .tin{flex:1;min-width:200px}.adm-bk .fl{font-weight:600;font-size:13px}
 .adm-data label.btn{cursor:pointer}
+.lv-page .ph h2{margin-right:auto}.lv-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.lv-nav b{font-size:16px}
+.lv-who{margin-bottom:12px}
+.lv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.lv-card{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);display:grid;gap:4px}
+.lv-cn{font-weight:700;font-size:15px}.lv-row{display:grid;grid-template-columns:5.5em auto 1fr;gap:8px;align-items:baseline;font-size:13px}.lv-row span{color:var(--ink-3)}.lv-row em{font-style:normal;text-align:right;font-size:12px;color:var(--ink-3)}.lv-row em.warn{color:var(--accent);font-weight:600}.lv-row em.ok{color:var(--jade)}
+.lv-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.lv-w{text-align:center;font-size:12px;color:var(--ink-3)}
+.lv-d{min-height:64px;border:1px solid var(--rule);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:2px;cursor:pointer;background:var(--paper);min-width:0}.lv-d.lv-x{border:0;background:none;cursor:default}.lv-d b{font-size:12px;color:var(--ink-2)}.lv-d.today{outline:2px solid var(--wine)}
+.lv-c{display:inline-block;font-size:11px;line-height:1.5;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--lc) 16%,transparent);color:var(--lc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px}.lv-legend span{display:inline-flex;align-items:center;gap:4px;color:var(--lc);font-weight:600}.lv-legend i{width:9px;height:9px;border-radius:2px;background:var(--lc)}.lv-legend small{color:var(--ink-3);font-weight:400}
+.lv-h3{font-size:14px;margin:14px 0 6px}.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lv-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;font-size:13.5px}.lv-list li .ibtn{margin-left:auto}.lv-list .ibtn.warn{color:#fff;background:var(--accent)}
+.lv-set table{width:100%}.lv-set td:first-child{white-space:nowrap}.lv-set .lv-in{width:76px!important;max-width:76px;text-align:right;padding:6px 8px}
+.lv-dt{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lv-half{display:flex;gap:6px;align-items:center;font-size:14px}
+@media (max-width:560px){.lv-d{min-height:52px;padding:3px}.lv-c{font-size:10px;padding:0 2px}.lv-ct{display:none}}
 </style>
 </head>
 <body>
@@ -1012,7 +1025,7 @@ a.hcard,a.hcard *{text-decoration:none;color:inherit}a.hcard .hc-go{color:var(--
       <div class="eyebrow">南風俱樂部 ・ 經營管理</div>
       <h1>旗跑・旗時 收支總覽</h1>
     </div>
-    <div class="hright"><div class="seg mode" role="group" aria-label="頁面" id="modeSeg"><button data-mode="home">首頁</button><button data-mode="daily">每日結帳</button><button data-mode="spend">當日支出</button><button data-mode="ledger">營業分析</button><button data-mode="cash" class="boss-only">現金結算</button><button data-mode="booking">預約</button><button data-mode="todo">交辦</button><button data-mode="crew" hidden>造型・攝影</button><button data-mode="payroll" hidden>薪資</button></div><span class="who" id="who" hidden></span><button class="reload-btn" id="reloadBtn" type="button" aria-label="重新整理" title="重新整理（載入最新版本）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><span class="status" id="status"><i></i><span>連線中…</span></span></div>
+    <div class="hright"><div class="seg mode" role="group" aria-label="頁面" id="modeSeg"><button data-mode="home">首頁</button><button data-mode="daily">每日結帳</button><button data-mode="spend">當日支出</button><button data-mode="ledger">營業分析</button><button data-mode="cash" class="boss-only">現金結算</button><button data-mode="booking">預約</button><button data-mode="todo">交辦</button><button data-mode="leave">休假</button><button data-mode="crew" hidden>造型・攝影</button><button data-mode="payroll" hidden>薪資</button></div><span class="who" id="who" hidden></span><button class="reload-btn" id="reloadBtn" type="button" aria-label="重新整理" title="重新整理（載入最新版本）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><span class="status" id="status"><i></i><span>連線中…</span></span></div>
   </header>
 
   <div class="controls">
@@ -2854,7 +2867,7 @@ function dutyLineHTML(b,d){
 }
 function dutyPanelHTML(){
   if(!W.name) return ''; const d=todayStr();
-  return `<div class="panel du-panel" id="duPanel"><div class="ph"><h2>今日值班</h2><span class="hint num">${+d.slice(5,7)}/${+d.slice(8)}（${wk(d)}）・點一下可修改</span></div>
+  return `<div class="panel du-panel" id="duPanel"><div class="ph"><h2>今日值班</h2><span class="hint num">${+d.slice(5,7)}/${+d.slice(8)}（${wk(d)}）・點一下可修改</span><button class="btn" data-home="leave" style="margin-left:auto">休假紀錄 →</button></div>
     <div class="du-g">${['qp','yl'].map(b=>`<div class="du-c" style="--bc:var(${B[b].color})"><div class="hs-n"><i></i>${b==='qp'?'旗跑':'旗時'}<small>${esc(B[b].name.replace(/^.*・/,''))}</small></div>${dutyLineHTML(b,d)}</div>`).join('')}</div></div>`;
 }
 function dutyForm(b){
@@ -3009,6 +3022,107 @@ document.addEventListener('click',async ev=>{
     try{ await S.db.doc('todos/'+ds.tddel).delete(); delete S.todos[ds.tddel]; tdClose(); toast('已刪除'); }catch(e){ toast('刪除失敗'); } }
 },true);
 document.addEventListener('toggle',ev=>{ if(ev.target.classList&&ev.target.classList.contains('td-done')) TD.showDone=ev.target.open; },true);
+/* ===== 員工休假紀錄 ===== */
+const LV={ym:'',who:'',form:null,tab:'cal'};
+const LV_TYPES=[['月休','jade','每月應休的例休日'],['年假','accent','特休'],['補假','mustard','用掉補休'],['加班換補休','wine','排休日上班，之後可補休（+天數）'],['事病假','ink-3','事假、病假等']];
+const lvColor=t=>(LV_TYPES.find(x=>x[0]===t)||[])[1]||'ink-3';
+const lvAll=()=>Object.entries(S.leave||{}).filter(([id,d])=>id!=='cfg'&&d&&d.name&&d.date).map(([id,d])=>({id,...d}));
+const lvCfg=()=>((S.leave||{}).cfg||{}).people||{};
+const lvPeople=()=>{ const e=(typeof prCfg==='function'?prCfg():[]).filter(x=>x&&x.name&&x.active!==false).map(x=>x.name); const s=e.length?e:staffList().filter(n=>n!==BOSS); return [...new Set(s.concat(Object.keys(lvCfg())))]; };
+const lvCan=n=>crewOK()||n===W.name;
+const lvYM=()=>LV.ym||todayStr().slice(0,7);
+const lvShift=(ym,n)=>{ let [y,m]=ym.split('-').map(Number); m+=n; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return `${y}-${pad(m)}`; };
+function lvStats(name,ym){
+  const all=lvAll().filter(r=>r.name===name), y=ym.slice(0,4), c=lvCfg()[name]||{};
+  const d=(f)=>all.filter(f).reduce((s,r)=>s+(+r.days||1),0);
+  const monthOff=d(r=>r.type==='月休'&&r.date.startsWith(ym)), need=+c.monthOff||8;
+  const annualUsed=d(r=>r.type==='年假'&&r.date.startsWith(y)), annualAll=+((c.annual||{})[y]??0);
+  const earned=d(r=>r.type==='加班換補休'), used=d(r=>r.type==='補假');
+  const other=d(r=>r.type==='事病假'&&r.date.startsWith(ym));
+  return {monthOff,need,annualUsed,annualAll,earned,used,comp:earned-used,other};
+}
+const lvN=v=>String(Math.round(v*10)/10);
+function drawLeave(){
+  if(!W.name){ renderLogin(); return; }
+  const ym=lvYM(), [y,m]=ym.split('-').map(Number), ppl=lvPeople(), who=LV.who;
+  const list=lvAll().filter(r=>r.date.startsWith(ym)&&(!who||r.name===who)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name<b.name?-1:1);
+  const first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate(), today=todayStr();
+  let cal=''; for(let i=0;i<(first+6)%7;i++) cal+='<div class="lv-d lv-x"></div>';
+  for(let d=1;d<=days;d++){ const ds=`${ym}-${pad(d)}`, rs=list.filter(r=>r.date===ds);
+    cal+=`<div class="lv-d${ds===today?' today':''}" data-lvday="${ds}"><b>${d}</b>${rs.map(r=>`<span class="lv-c" title="${esc(r.name)} ${esc(r.type)}" style="--lc:var(--${lvColor(r.type)})">${esc(r.name.slice(0,2))}<span class="lv-ct"> ${esc(r.type==='加班換補休'?'+補休':r.type)}</span>${+r.days===0.5?'½':''}</span>`).join('')}</div>`; }
+  $('#main').innerHTML=`<section class="panel lv-page"><div class="ph"><h2>員工休假紀錄</h2><button class="btn primary" data-lvnew="1">＋ 新增休假</button></div>
+    <div class="lv-nav"><button class="btn" data-lvym="${lvShift(ym,-1)}">‹</button><b>${y} 年 ${m} 月</b><button class="btn" data-lvym="${lvShift(ym,1)}">›</button>${ym!==today.slice(0,7)?`<button class="btn" data-lvym="${today.slice(0,7)}">本月</button>`:''}</div>
+    <div class="chips lv-who"><button class="chip${!who?' on':''}" data-lvwho="">全部</button>${ppl.map(n=>`<button class="chip${who===n?' on':''}" data-lvwho="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <div class="lv-cards">${(who?[who]:ppl).map(n=>{ const s=lvStats(n,ym), left=Math.max(0,s.need-s.monthOff);
+      return `<div class="lv-card"><div class="lv-cn">${esc(n)}</div>
+        <div class="lv-row"><span>${m} 月月休</span><b class="num">${lvN(s.monthOff)}／${lvN(s.need)} 天</b>${left?`<em class="warn">還需休 ${lvN(left)} 天</em>`:'<em class="ok">✓ 已休足</em>'}</div>
+        <div class="lv-row"><span>${y} 年假</span><b class="num">已休 ${lvN(s.annualUsed)}／${lvN(s.annualAll)} 天</b><em>${s.annualAll?`剩 ${lvN(s.annualAll-s.annualUsed)} 天`:'<span class="hint">未設定天數</span>'}</em></div>
+        <div class="lv-row"><span>補假餘額</span><b class="num">${lvN(s.comp)} 天</b><em class="hint">累積 ${lvN(s.earned)}・已補 ${lvN(s.used)}</em></div>
+        ${s.other?`<div class="lv-row"><span>${m} 月事病假</span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}</div>`; }).join('')}</div>
+    <div class="lv-cal"><div class="lv-w">一</div><div class="lv-w">二</div><div class="lv-w">三</div><div class="lv-w">四</div><div class="lv-w">五</div><div class="lv-w">六</div><div class="lv-w">日</div>${cal}</div>
+    <div class="lv-legend">${LV_TYPES.map(([t,c,h])=>`<span style="--lc:var(--${c})"><i></i>${t}<small>${h}</small></span>`).join('')}</div>
+    <h3 class="lv-h3">${m} 月明細（${list.length} 筆）</h3>
+    ${list.length?`<ul class="lv-list">${list.map(r=>`<li><span class="lv-c" style="--lc:var(--${lvColor(r.type)})">${esc(r.type)}</span><b>${md(r.date)}（${wk(r.date)}）</b><span>${esc(r.name)}${+r.days===0.5?'・半天':''}</span><small class="hint">${esc(r.note||'')}${r.by&&r.by!==r.name?`・${esc(r.by)} 記錄`:''}</small>${lvCan(r.name)?`<button class="ibtn" data-lvdel="${r.id}">刪除</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">這個月還沒有休假紀錄，點日曆上的日期或「＋ 新增休假」來記。</p>'}
+  </section>
+  ${crewOK()?`<section class="panel lv-set"><div class="ph"><h2>休假設定</h2><span class="hint">只有${esc(BOSS)}和郁雯能改</span></div>
+    <table class="plain"><tr><th>員工</th><th class="num">每月應休（天）</th><th class="num">${y} 年年假（天）</th></tr>
+    ${ppl.map(n=>{ const c=lvCfg()[n]||{}; return `<tr><td>${esc(n)}</td><td class="num"><input class="tin lv-in" type="number" min="0" step="0.5" inputmode="decimal" data-lvcfg="${esc(n)}|monthOff" value="${c.monthOff??8}"></td><td class="num"><input class="tin lv-in" type="number" min="0" step="0.5" inputmode="decimal" data-lvcfg="${esc(n)}|annual|${y}" value="${(c.annual||{})[y]??''}" placeholder="0"></td></tr>`; }).join('')}</table>
+    <p class="hint">改完自動儲存。年假天數按年份分開記，換年時再填新的一年。補假不用設定：記「加班換補休」就會累積，記「補假」就會扣掉。</p></section>`:''}`;
+}
+function lvForm(date){
+  const ppl=lvPeople(), me=ppl.includes(W.name)?W.name:(crewOK()?(LV.who||ppl[0]||''):W.name);
+  const F=LV.form={names:[me].filter(Boolean),type:'月休',dates:[date||todayStr()],half:false};
+  const v=document.createElement('div'); v.className='bk-ov lv-ov';
+  v.innerHTML=`<div class="bk-dlg" role="dialog" aria-modal="true" style="--bc:var(--wine)"><div class="bk-dh"><b>新增休假</b><button class="ibtn" data-lvx="1" aria-label="關閉">✕</button></div>
+    <div class="gf"><span class="fl">員工${crewOK()?'<em>可複選</em>':''}</span><div class="chips">${(crewOK()?ppl:[me]).map(n=>`<button type="button" class="chip${F.names.includes(n)?' on':''}" data-lvn="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
+    <div class="gf"><span class="fl">假別</span><div class="chips">${LV_TYPES.map(([t])=>`<button type="button" class="chip${F.type===t?' on':''}" data-lvt="${t}">${t}</button>`).join('')}</div><span class="hint" id="lvTh">${LV_TYPES[0][2]}</span></div>
+    <div class="gf"><span class="fl">日期<em>可加好幾天</em></span><div id="lvDates"></div><button type="button" class="btn" data-lvadd="1">＋ 再加一天</button></div>
+    <label class="lv-half"><input type="checkbox" id="lvHalf"> 半天</label>
+    <label class="gf"><span class="fl">備註<em>可不填</em></span><input class="tin" id="lvNote" maxlength="60" placeholder="例：12/25 上班換的補休"></label>
+    <p class="sp-err" id="lvErr"></p>
+    <div class="td-act"><button type="button" class="btn" data-lvx="1">取消</button><button type="button" class="btn primary" data-lvsave="1">儲存</button></div></div>`;
+  document.body.appendChild(v); lvDatesDraw();
+}
+function lvDatesDraw(){ const F=LV.form, el=$('#lvDates'); if(!el) return;
+  el.innerHTML=F.dates.map((d,i)=>`<div class="lv-dt"><input class="tin" type="date" data-lvdi="${i}" value="${d}">${F.dates.length>1?`<button type="button" class="ibtn" data-lvdr="${i}">✕</button>`:''}</div>`).join(''); }
+async function lvSave(){
+  const F=LV.form, err=$('#lvErr'); if(!F||!S.db) return;
+  const dates=[...new Set(F.dates.filter(Boolean))];
+  if(!F.names.length){ err.textContent='請選員工'; return; } if(!dates.length){ err.textContent='請選日期'; return; }
+  const note=$('#lvNote').value.trim(), days=$('#lvHalf').checked?0.5:1, now=new Date().toISOString(), adds={};
+  for(const n of F.names) for(const d of dates){ const dup=lvAll().find(r=>r.name===n&&r.date===d&&r.type===F.type); if(dup) continue;
+    adds['lv'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)]={name:n,date:d,type:F.type,days,note,by:W.name||'',at:now}; }
+  try{ for(const [id,o] of Object.entries(adds)) await S.db.doc('leave/'+id).set(o);
+    S.leave={...(S.leave||{}),...adds}; document.querySelectorAll('.lv-ov').forEach(x=>x.remove()); LV.form=null; LV.ym=dates[0].slice(0,7); drawLeave();
+    toast(Object.keys(adds).length?`已記錄 ${Object.keys(adds).length} 筆`:'這些日期已經記過了'); }
+  catch(e){ err.textContent='儲存失敗：'+(e.code||e.message||e); }
+}
+async function lvCfgSave(name,path,val){
+  const cfg=JSON.parse(JSON.stringify((S.leave||{}).cfg||{people:{}})); cfg.people=cfg.people||{}; const p=cfg.people[name]=cfg.people[name]||{};
+  const v=val===''?null:Math.max(0,+val);
+  if(path[0]==='monthOff') p.monthOff=v??8; else { p.annual=p.annual||{}; if(v==null) delete p.annual[path[1]]; else p.annual[path[1]]=v; }
+  try{ await S.db.doc('leave/cfg').set(cfg); S.leave={...(S.leave||{}),cfg}; toast('已儲存'); }catch(e){ toast('儲存失敗'); }
+}
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('[data-lvnew],[data-lvym],[data-lvwho],[data-lvday],[data-lvdel],[data-lvx],[data-lvn],[data-lvt],[data-lvadd],[data-lvdr],[data-lvsave]');
+  if(!t){ if(ev.target.classList&&ev.target.classList.contains('lv-ov')) ev.target.remove(); return; }
+  const d=t.dataset, F=LV.form;
+  if(d.lvnew) lvForm();
+  else if(d.lvym){ LV.ym=d.lvym; drawLeave(); }
+  else if(d.lvwho!=null){ LV.who=d.lvwho; drawLeave(); }
+  else if(d.lvday) lvForm(d.lvday);
+  else if(d.lvdel){ if(!t.dataset.armed){ t.dataset.armed='1'; t.textContent='確定刪除？'; t.classList.add('warn'); return; }
+    try{ await S.db.doc('leave/'+d.lvdel).delete(); const o={...S.leave}; delete o[d.lvdel]; S.leave=o; drawLeave(); toast('已刪除'); }catch(e){ toast('刪除失敗'); } }
+  else if(d.lvx){ document.querySelectorAll('.lv-ov').forEach(x=>x.remove()); LV.form=null; }
+  else if(d.lvn!=null&&F){ F.names=F.names.includes(d.lvn)?F.names.filter(x=>x!==d.lvn):F.names.concat([d.lvn]); t.classList.toggle('on',F.names.includes(d.lvn)); }
+  else if(d.lvt&&F){ F.type=d.lvt; document.querySelectorAll('[data-lvt]').forEach(c=>c.classList.toggle('on',c.dataset.lvt===d.lvt)); const h=$('#lvTh'); if(h) h.textContent=(LV_TYPES.find(x=>x[0]===d.lvt)||[])[2]||''; }
+  else if(d.lvadd&&F){ const last=F.dates[F.dates.length-1]||todayStr(); F.dates.push(addDays(last,1)); lvDatesDraw(); }
+  else if(d.lvdr!=null&&F){ F.dates.splice(+d.lvdr,1); lvDatesDraw(); }
+  else if(d.lvsave) lvSave();
+},true);
+document.addEventListener('change',ev=>{ const t=ev.target; if(!t.dataset) return;
+  if(t.dataset.lvdi!=null&&LV.form){ LV.form.dates[+t.dataset.lvdi]=t.value; }
+  else if(t.dataset.lvcfg){ const [n,...p]=t.dataset.lvcfg.split('|'); lvCfgSave(n,p,t.value); } });
 function renderHome(){
   subCash();
   if(!W.name){ renderLogin(); return; }
@@ -3210,7 +3324,7 @@ function bindSpend(){
     const t=ev.target.closest('button'); if(!t) return;
     if(t.dataset.sgopay){ S.mode='payroll'; PR.ym=t.dataset.sgopay; PR.draft=null; PR.dirty=false; saveUI(); render(); scrollTo({top:0}); return; }
     if(t.dataset.sgocrew){ S.mode='crew'; if(t.dataset.sgocrew) CR.ym=t.dataset.sgocrew; CR.branch=SP.branch||CR.branch; saveUI(); render(); scrollTo({top:0}); return; }
-    if(S.mode==='home'&&t.dataset.home){ const k=t.dataset.home; if(k==='ledger'||k==='cash'||k==='crew'||k==='payroll'||k==='booking'||k==='todo'){S.mode=k;saveUI();render();scrollTo({top:0});} else openPick(k); return; }
+    if(S.mode==='home'&&t.dataset.home){ const k=t.dataset.home; if(k==='ledger'||k==='cash'||k==='crew'||k==='payroll'||k==='booking'||k==='todo'||k==='leave'){S.mode=k;saveUI();render();scrollTo({top:0});} else openPick(k); return; }
     if(S.mode!=='spend') return;
     if(t.dataset.sback) openPick('spend');
     else if(t.dataset.sshift) setSpendDay(addDays(SP.day,+t.dataset.sshift));
@@ -3367,6 +3481,7 @@ function render(){
   if(S.mode==='payroll'){ drawPay(); return; }
   if(S.mode==='booking'){ drawBooking(); return; }
   if(S.mode==='todo'){ drawTodo(); return; }
+  if(S.mode==='leave'){ drawLeave(); return; }
   if(S.mode==='cash'){ if(!S.loaded){ $('#main').innerHTML=`<div class="panel emptyb">正在讀取…</div>`; return; } drawCash(); return; }
   if(S.mode==='spend'){ if(!SP.branch){ S.mode='home'; return render(); } if(!S.loaded){ $('#main').innerHTML=`<div class="panel emptyb">正在讀取…</div>`; return; } drawSpend(); return; }
   if(daily&&!D.branch){ S.mode='home'; return render(); }
@@ -3486,7 +3601,7 @@ document.addEventListener('click',ev=>{
 function showLoadErr(){ let el=$('#loadErr'); if(!el){ el=document.createElement('div'); el.id='loadErr'; el.className='load-err'; document.querySelector('.wrap')?.insertBefore(el,$('#main')); }
   el.innerHTML=S.loadErr?`⚠️ 讀取資料失敗（${esc(S.loadErr)}）。${S.loadErr==='permission-denied'?'這個帳號目前沒有讀取權限，請找妃妃確認人員名單，或登出後重新登入。':'請檢查網路後重新整理頁面。'} <button class="btn" onclick="location.reload()">重新整理</button>`:''; el.hidden=!S.loadErr; }
 function stopData(){ subYongle(''); FB.unsubs.forEach(u=>{try{u()}catch(e){}}); FB.unsubs=[]; if(D.unsub){try{D.unsub()}catch(e){}} D.unsub=null; D.subMonth=null; if(C.unsub){try{C.unsub()}catch(e){}} C.unsub=null; C.subB=null;
-  S.db=null; S.docs={}; S.allDaily={}; S.loadErr=null; showLoadErr(); S.misc={}; S.settle={}; S.crewlog={}; S.crewpay={}; S.payroll={}; S.todos={}; S.duty={}; D.docs={}; C.daily={}; S.loaded=false; FB.dataOn=false; }
+  S.db=null; S.docs={}; S.allDaily={}; S.loadErr=null; showLoadErr(); S.misc={}; S.settle={}; S.crewlog={}; S.crewpay={}; S.payroll={}; S.todos={}; S.duty={}; S.leave={}; D.docs={}; C.daily={}; S.loaded=false; FB.dataOn=false; }
 function startData(){
   if(FB.dataOn) return; FB.dataOn=true; const db=FB.fs; S.db=db; S.canWrite=true;
   setTimeout(()=>{ if(FB.dataOn&&!S.loaded){ S.loadErr='讀取超過 15 秒'; showLoadErr(); } },15000);
@@ -3500,6 +3615,7 @@ function startData(){
   FB.unsubs.push(db.collection('daily').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.allDaily=o; if(S.mode==='ledger'&&S.sec==='cust'&&!S.editing&&!S.adding) render(); else if(S.mode==='home') renderHome(); },()=>{}));
   FB.unsubs.push(db.collection('settle').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.settle=o; if(S.mode==='cash') drawCash(); else if(S.mode==='spend') drawSpend(); else if(S.mode==='home') renderHome(); },()=>{}));
   FB.unsubs.push(db.collection('crewlog').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.crewlog=o; if((S.mode==='crew'||S.mode==='daily')&&!CR.editing) crewRedraw(); else if(S.mode==='home') renderHome(); },()=>{}));
+  FB.unsubs.push(db.collection('leave').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.leave=o; if(S.mode==='leave'&&!document.querySelector('.lv-ov')&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.lvcfg)) drawLeave(); },()=>{}));
   FB.unsubs.push(db.collection('todos').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.todos=o; tdRedraw(); },()=>{}));
   FB.unsubs.push(db.collection('duty').where('date','in',[todayStr(),addDays(todayStr(),1)]).onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.duty=o; if(S.mode==='home'&&!document.querySelector('.du-ov')) document.querySelectorAll('[data-duty]').forEach(el=>el.outerHTML=dutyLineHTML(el.dataset.duty,todayStr())); },()=>{}));
   FB.unsubs.push(db.collection('crewpay').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.crewpay=o; if(S.mode==='crew'&&!CR.editing) drawCrew(); },()=>{}));
@@ -3542,7 +3658,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1797863199', last=0, shown=false;
+  var BUILD='1798089433', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
