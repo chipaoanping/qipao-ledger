@@ -3126,8 +3126,8 @@ function lvGapHTML(){ const ppl=lvPeople().filter(n=>lvGap(n)); if(!ppl.length) 
   const years=[...new Set(ppl.flatMap(n=>Object.keys(G[n].byYear)))].sort(), yr=years.includes(LV.gy)?LV.gy:years[years.length-1];
   const inPt=(g,ym)=>g.pt.some(([a,b])=>ym>=a&&ym<=b), mos=lvMonths(`${yr}-01`,`${yr}-12`);
   const cell=(g,ym)=>{ if(ym<g.start||ym>g.until) return '<td class="hint">—</td>'; if(inPt(g,ym)) return '<td class="hint">兼職</td>'; const d=lvWeekend(ym)-g.base; return `<td class="num">${d?`<b>+${d}</b>`:'0'}</td>`; };
-  if(!LV.gbody) return `<button type="button" class="btn lv-gbtn" data-lvgap="1">📋 新制追溯補假天數<span>${ppl.map(n=>`${sn(n)} ${G[n].total} 天`).join('・')}</span></button>`;
-  return `<div class="lv-gap"><div class="bk-dh"><b>新制追溯補假天數</b><span class="lv-tag">不含特休年假</span><button class="ibtn" data-lvgx="1" aria-label="關閉" style="margin-left:auto">✕</button></div>
+  if(!LV.gbody) return `<button type="button" class="btn lv-gbtn" data-lvgap="1">📋 追溯補假天數<span>${ppl.map(n=>`${sn(n)} ${G[n].total} 天`).join('・')}</span></button>`;
+  return `<div class="lv-gap"><div class="bk-dh"><b>追溯補假天數</b><span class="lv-tag">不含特休年假</span><button class="ibtn" data-lvgx="1" aria-label="關閉" style="margin-left:auto">✕</button></div>
     <div class="lv-gw"><table class="plain lv-gtab"><tr><th>項目</th>${ppl.map(n=>`<th>${sn(n)}</th>`).join('')}</tr>
     ${row('到職時間',g=>ymS(g.start))}${row('計算截止',g=>ymS(g.until))}${row('任職期間',g=>`約 ${g.all} 個月`)}
     ${row('兼職（PT）',g=>g.pt.length?g.pt.map(([a,b])=>`${ymS(a)}～${b.slice(5)}`).join('、'):'—')}${row('正職期間',g=>`約 ${g.ft} 個月`)}
@@ -3733,7 +3733,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798097878', last=0, shown=false;
+  var BUILD='1798097980', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
