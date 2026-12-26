@@ -3091,7 +3091,7 @@ function drawLeave(){
         <div class="lv-row"><span>月休<small>${m} 月</small></span><b class="num">${lvN(s.monthOff)}／${lvN(s.need)} 天</b>${left?`<em class="warn">還需休 ${lvN(left)} 天</em>`:'<em class="ok">✓ 已休足</em>'}</div>
         <div class="lv-row"><span>${s.annualLabel}</span><b class="num">${lvN(s.annualUsed)}／${lvN(s.annualAll)} 天</b>${s.annualAll?`<em class="${s.annualAll-s.annualUsed>0?'':'ok'}">剩 ${lvN(s.annualAll-s.annualUsed)} 天</em>`:'<em class="hint">未設定</em>'}</div>
         <div class="lv-row"><span>補假<small>餘額</small></span><b class="num">${lvN(s.comp)} 天</b><em class="hint">${s.retro?`追溯 ${lvN(s.retro)}${s.earned-s.retro?`＋加班 ${lvN(s.earned-s.retro)}`:''}`:`累積 ${lvN(s.earned)}`}・已補 ${lvN(s.used)}</em></div>
-        ${s.other?`<div class="lv-row"><span>事病假<small>${m} 月</small></span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}${lvAnnualTip(n)}</div>`; }).join('')}</div>
+        ${s.other?`<div class="lv-row"><span>事病假<small>${m} 月</small></span><b class="num">${lvN(s.other)} 天</b><em></em></div>`:''}${lvMonthTip(n,ym)}${lvAnnualTip(n)}</div>`; }).join('')}</div>
     ${who&&lvPeriods(who).length?(()=>{ const ps=lvPeriods(who).slice().reverse(), cur=lvPeriodOf(who,todayStr()), p=ps.find(x=>x.from===LV.per)||cur||ps[0], u=lvPeriodUsed(who,p), all=(+p.days||0)+(+p.carry||0), left=all-u-(+p.paid||0)-(+p.deferred||0)-(+p.missing||0);
       return `<div class="lv-hist">${(lvCfg()[who]||{}).hire?`<div class="hint">到職日 ${esc((lvCfg()[who]||{}).hire)}・依勞基法週年制計算</div>`:''}<label class="lv-hsel"><span>年假紀錄</span><select class="tin" data-lvper="1">${ps.map(x=>`<option value="${x.from}"${x===p?' selected':''}>${lvYM2(x.from)}–${lvYM2(x.to)}${x===cur?'（目前）':''}</option>`).join('')}</select></label>
         <div class="lv-hrow num">${p.label?`<span class="lv-hl">${esc(p.label)}</span>`:''}<span>年假 <b>${lvN(+p.days||0)}</b>${+p.carry?`＋遞延 ${lvN(+p.carry)}`:''} 天</span><span>已休 <b>${lvN(u)}</b> 天</span><span>剩餘 <b>${lvN(left)}</b> 天${+p.paid?`（折現 ${lvN(+p.paid)}）`:''}${+p.deferred?`（遞延 ${lvN(+p.deferred)}）`:''}${+p.missing?`（紀錄缺漏 ${lvN(+p.missing)}）`:''}</span>${p.note?`<small class="hint">${esc(p.note)}</small>`:''}</div>${(()=>{ const td=todayStr(), rs=lvAll().filter(r=>r.name===who&&r.type==='年假'&&r.date>=p.from&&r.date<=p.to).sort((x,y)=>x.date<y.date?-1:1), fut=rs.filter(r=>r.date>td).length;
@@ -3131,6 +3131,11 @@ function lvGap(name){ const c=lvCfg()[name]||{}, g=c.gap; if(!g||!c.hire) return
   const inPt=ym=>pt.some(([a,b])=>ym>=a&&ym<=b), all=lvMonths(start,until), ft=all.filter(ym=>!inPt(ym)), base=+g.monthOff||8;
   const byYear={}; let total=0; ft.forEach(ym=>{ const d=lvWeekend(ym)-base; total+=d; const y=ym.slice(0,4); (byYear[y]??={m:0,d:0}); byYear[y].m++; byYear[y].d+=d; });
   return {start,until,all:all.length,ft:ft.length,pt,base,total,byYear}; }
+function lvMonthTip(name,ym){ const s=lvStats(name,ym), left=s.need-s.monthOff, td=todayStr(), cur=td.slice(0,7), m=+ym.slice(5,7);
+  if(left<=0||ym>cur) return '';
+  const end=new Date(+ym.slice(0,4),m,0), daysLeft=ym<cur?0:Math.round((end-new Date(td))/864e5)+1;
+  if(ym<cur) return `<div class="lv-tip warn">⚠️ ${m} 月月休少了 <b>${lvN(left)}</b> 天，低於政府公告紅字休假日 ${lvN(s.need)} 天<small>（請補排或改記補假）</small></div>`;
+  return `<div class="lv-tip${left>=daysLeft*0.5?' warn':''}">📅 ${m} 月月休還要排 <b>${lvN(left)}</b> 天<small>（不能少於政府公告紅字休假日 ${lvN(s.need)} 天，本月還剩 ${daysLeft} 天）</small></div>`; }
 function lvAnnualTip(name){ const p=lvPeriodOf(name,todayStr()); if(!p||p.from>todayStr()) return '';
   const all=(+p.days||0)+(+p.carry||0)-(+p.paid||0)-(+p.deferred||0)-(+p.missing||0), left=all-lvPeriodUsed(name,p); if(left<=0) return '<div class="lv-tip ok">✓ 這一年度的年假已經休完</div>';
   const days=Math.round((new Date(p.to+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/864e5), [y,m,d]=p.to.split('-').map(Number);
@@ -3750,7 +3755,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798271288', last=0, shown=false;
+  var BUILD='1798271389', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
