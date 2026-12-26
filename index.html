@@ -42,7 +42,7 @@ body::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
 .pushbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.pushbox .hint{flex:1;min-width:200px}
 .adm-bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.adm-bk .tin{flex:1;min-width:200px}.adm-bk .fl{font-weight:600;font-size:13px}
 .adm-data label.btn{cursor:pointer}
-.lv-calhead{margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--rule)}.lv-calhead .lv-nav{margin:0 0 6px}:root{--lv-p-cher:#3f8a5a;--lv-p-yu:#8a4fc4;--lv-mon:#3f8a5a;--lv-ann:#3a6fc4;--lv-comp:#d9a514}.lv-hdates{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}.lv-hdh{font-size:12px;color:var(--ink-3);margin-bottom:3px}.lv-hdh small{margin-left:2px}.lv-hdl{font-size:12px;color:var(--ink-3);line-height:1.6;font-variant-numeric:tabular-nums}.lv-hdl b{font-weight:600;color:var(--ink-2,#555);margin-right:6px}.lv-hdl .fut{color:var(--lv-ann);font-weight:600}.lv-d .lv-c.soft{background:color-mix(in srgb,var(--lc) 22%,transparent)!important;color:var(--lc)!important;display:block;margin-top:2px;border:1px solid color-mix(in srgb,var(--lc) 35%,transparent)}.lv-d .lv-c.solid{background:var(--lc)!important;color:#fff!important;display:block;margin-top:2px}.lv-pleg{display:flex;gap:14px;font-size:12px;margin:6px 0 0;color:var(--ink-3)}.lv-pleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.lv-page .ph h2{margin-right:auto}.lv-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.lv-nav b{font-size:16px}
+.lv-calhead{margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--rule)}.lv-calhead .lv-nav{margin:0 0 6px}:root{--lv-p-cher:#3f8a5a;--lv-p-yu:#8a4fc4;--lv-mon:#3f8a5a;--lv-ann:#3a6fc4;--lv-comp:#d9a514}.lv-hdates{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}.lv-hdh{font-size:12px;color:var(--ink-3);margin-bottom:3px}.lv-hdh small{margin-left:2px}.lv-hdl{font-size:12px;color:var(--ink-3);line-height:1.6;font-variant-numeric:tabular-nums}.lv-hdl b{font-weight:600;color:var(--ink-2,#555);margin-right:6px}.lv-hdl .fut{color:var(--lv-ann);font-weight:600}.lv-d .lv-c.soft{background:color-mix(in srgb,var(--lc) 22%,transparent)!important;color:var(--lc)!important;display:block;margin-top:2px;border:1px solid color-mix(in srgb,var(--lc) 35%,transparent)}.lv-d .lv-c.solid{background:var(--lc)!important;color:#fff!important;display:block;margin-top:2px}.lv-pleg{display:flex;gap:14px;font-size:12px;margin:6px 0 0;color:var(--ink-3)}.lv-pleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.lv-det{margin-top:14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}.lv-det>summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}.lv-det>summary::-webkit-details-marker{display:none}.lv-det>summary::after{content:'▾';color:var(--ink-3);transition:transform .2s}.lv-det[open]>summary::after{transform:rotate(180deg)}.lv-det>.lv-list,.lv-det>.hint{padding:0 12px 12px;margin:0}.lv-det .lv-list{gap:0}.lv-det .lv-list li{display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px;border:0!important;border-bottom:1px dashed var(--rule)!important;border-radius:0!important;padding:6px 2px!important;background:none!important;font-size:13px}.lv-det .lv-list li:last-child{border-bottom:0!important}.lv-det .lv-list li small.hint{display:none}.lv-det .lv-list li .ibtn{margin-left:auto;font-size:12px}.lv-page .ph h2{margin-right:auto}.lv-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.lv-nav b{font-size:16px}
 .lv-who{margin-bottom:12px}
 .lv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin-bottom:14px}
 .lv-card{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);display:grid;gap:4px}
@@ -3104,8 +3104,8 @@ function drawLeave(){
     <div class="lv-cal"><div class="lv-w">一</div><div class="lv-w">二</div><div class="lv-w">三</div><div class="lv-w">四</div><div class="lv-w">五</div><div class="lv-w">六</div><div class="lv-w">日</div>${cal}</div>
     <div class="lv-pleg">${Object.entries(LV_PC).map(([n,c])=>`<span><i style="background:var(--${c})"></i>${esc(n.length>=3?n.slice(1,2):n)}的休假</span>`).join('')}</div>
     <div class="lv-legend">${LV_TYPES.map(([t,c,h])=>`<span style="--lc:var(--${c})"><i></i>${t}<small>${h}</small></span>`).join('')}</div>
-    <h3 class="lv-h3">${m} 月明細（${list.length} 筆）</h3>
-    ${list.length?`<ul class="lv-list">${list.map(r=>`<li><span class="lv-c" style="--lc:var(--${lvColor(r.type)})">${esc(r.type)}</span><b>${md(r.date)}（${wk(r.date)}）</b><span>${esc(r.name)}${+r.days===0.5?'・半天':''}</span><small class="hint">${esc(r.note||'')}${r.by&&r.by!==r.name?`・${esc(r.by)} 記錄`:''}</small>${lvCan(r.name)?`<button class="ibtn" data-lvdel="${r.id}">刪除</button>`:''}</li>`).join('')}</ul>`:`<p class="hint">這個月還沒有休假紀錄${lvEdit()?'，點日曆上的日期或「＋ 新增休假」來記':''}。</p>`}
+    <details class="lv-det"${LV.det?' open':''}><summary>${m} 月明細（${list.length} 筆）</summary>
+    ${list.length?`<ul class="lv-list">${list.map(r=>`<li><span class="lv-c" style="--lc:var(--${lvColor(r.type)})">${esc(r.type)}</span><b>${md(r.date)}（${wk(r.date)}）</b><span>${esc(r.name)}${+r.days===0.5?'・半天':''}</span><small class="hint">${esc(r.note||'')}${r.by&&r.by!==r.name?`・${esc(r.by)} 記錄`:''}</small>${lvCan(r.name)?`<button class="ibtn" data-lvdel="${r.id}">刪除</button>`:''}</li>`).join('')}</ul>`:`<p class="hint">這個月還沒有休假紀錄${lvEdit()?'，點日曆上的日期或「＋ 新增休假」來記':''}。</p>`}</details>
   </section>
   ${lvEdit()?`<section class="panel lv-set"><div class="ph"><h2>休假設定</h2><span class="hint">只有礎兒能改</span></div>
     <table class="plain"><tr><th>員工</th><th class="num">每月應休（天）<br><small class="hint">空白＝依紅字</small></th><th class="num">年假（天）</th></tr>
@@ -3209,6 +3209,7 @@ document.addEventListener('click',async ev=>{
   else if(d.lvdr!=null&&F){ F.dates.splice(+d.lvdr,1); lvDatesDraw(); }
   else if(d.lvsave) lvSave();
 },true);
+document.addEventListener('toggle',ev=>{ if(ev.target.classList&&ev.target.classList.contains('lv-det')) LV.det=ev.target.open; },true);
 document.addEventListener('change',ev=>{ const t=ev.target; if(!t.dataset) return;
   if(t.dataset.lvdi!=null&&LV.form){ LV.form.dates[+t.dataset.lvdi]=t.value; }
   else if(t.dataset.lvper){ LV.per=t.value; drawLeave(); }
@@ -3749,7 +3750,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798270975', last=0, shown=false;
+  var BUILD='1798271046', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
