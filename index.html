@@ -2810,8 +2810,8 @@ const weekStart=d=>{ const x=new Date(d+'T00:00:00'); const w=(x.getDay()+6)%7; 
 /* 日曆上的預約算不算一組：系統預約、或標題寫了體驗／租／寫真／平台／幾女幾馬 */
 const bkIsGroup=e=>{ const t=(e.title||'')+' '+(e.item||''); if(/取衣|還衣|歸還|店休|公休|休館|圖鑑|拍攝作品|進貨/.test(t)) return false; return e.kind==='booking'||/體驗|租|寫真|klook|kkday|\d\s*[女馬男]/i.test(t); };
 const bkIsPhoto=e=>/寫真/.test((e.title||'')+' '+(e.item||''));
-function weekGoalData(b,day){
-  const cfg=goalCfg(b); if(!cfg.weekly) return null;
+function weekGoalData(b,day,cfgO){
+  const cfg=cfgO||goalCfg(b); if(!cfg.weekly) return null;
   const ws=weekStart(day), we=addDays(ws,6), docs={...(S.allDaily||{}),...D.docs};
   const key='wk-'+ws; bkFetch(key,ws,7,false);
   const evs=(((BK.cache[key]||{}).data||{}).events||[]).filter(e=>e.branch===b&&bkIsGroup(e));
@@ -2833,11 +2833,13 @@ function weekGoalData(b,day){
 function weekPpl(b,day){ const ws=weekStart(day), docs={...(S.allDaily||{}),...D.docs}; let p=0, days=0;
   for(let i=0;i<7;i++){ const d=addDays(ws,i); if(d>day) break; const doc=Object.values(docs).find(x=>x&&x.branch===b&&x.date===d); if(doc&&dStatusOf(doc)==='營業'){ p+=+doc.visitors||0; days++; } } return {p,days}; }
 function weekGoalHTML(b,day){
-  const w=weekGoalData(b,day); if(!w) return ''; const pct=Math.min(100,w.done/w.cfg.weekly*100), pct2=Math.min(100-pct,w.booked/w.cfg.weekly*100);
+  const q=weekGoalData('qp',day); if(!q) return ''; const y=weekGoalData('yl',day,q.cfg);
+  const w={...q,ppl:q.ppl+y.ppl,photo:q.photo+y.photo,done:q.done+y.done,upcoming:q.upcoming+y.upcoming,booked:q.booked+y.booked,todayOpen:q.todayOpen||y.todayOpen}; w.left=Math.max(0,w.cfg.weekly-w.done);
+  const pct=Math.min(100,w.done/w.cfg.weekly*100), pct2=Math.min(100-pct,w.booked/w.cfg.weekly*100);
   const daysLeft=Math.max(0,Math.round((new Date(w.we+'T00:00:00')-new Date(day+'T00:00:00'))/864e5)+(w.todayOpen?1:0));
   const after=Math.max(0,w.left-w.booked);
   return `<div class="wgoal" id="wgPanel" style="--bc:var(${B[b].color})"><div class="wg-h"><b>每週來客紀錄</b><span class="num">${md(w.ws)}–${md(w.we)}</span></div>
-    ${(()=>{ const y=weekPpl('yl',day); return `<div class="wg-both num"><span style="--bc:var(${B.qp.color})"><i></i>旗跑 本週 <b>${w.done}</b> 人<small>（目標 ${w.cfg.weekly}）</small></span><span style="--bc:var(${B.yl.color})"><i></i>旗時 本週 <b>${y.p}</b> 人<small>（營業 ${y.days} 天）</small></span></div>`; })()}
+    <div class="wg-both num"><span style="--bc:var(${B.qp.color})"><i></i>旗跑 <b>${q.done}</b> 人</span><span style="--bc:var(${B.yl.color})"><i></i>旗時 <b>${y.done}</b> 人</span><span><small>兩館合計，目標 ${w.cfg.weekly} 人</small></span></div>
     <div class="wg-n num"><b>${w.done}</b><small>／${w.cfg.weekly} 人</small><em class="${w.left?'':'ok'}">${w.left?`還差 ${w.left} 人`:'✓ 已達標'}</em></div>
     <div class="wg-bar"><i style="width:${pct}%"></i><i class="wg-bk" style="width:${pct2}%"></i></div>
     <div class="wg-s num">來客 ${w.ppl} 人${w.photo?`・其中寫真 ${w.photo} 組（每組算 ${w.cfg.photo} 人）`:''}${w.todayOpen?'・今天結帳後會加上今天的來客':''}</div>
@@ -3756,7 +3758,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798272771', last=0, shown=false;
+  var BUILD='1798272980', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
