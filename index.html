@@ -2641,8 +2641,8 @@ function pushHTML(){
   if(isIOS&&!isStandalone()) st='iPhone 要先把這個網頁「加入主畫面」，再從主畫面的圖示打開，才能開啟通知。';
   else if(!pushOK()) st='這支手機或瀏覽器不支援通知（iPhone 需 iOS 16.4 以上）。';
   else if(Notification.permission==='denied') st='通知被封鎖了，請到手機「設定 → 通知」找到這個 App 打開。';
-  else if(pushOn()){ st='✓ 這支手機已開啟提醒：有人交辦事項給你、交辦到期、每天 19:00 還沒結帳、明天有預約時會通知。'; btn='<button class="btn" data-pushoff="1">關閉通知</button>'+(isDataAdmin()?'<button class="btn" data-pushtest="1">傳一則測試</button>':''); }
-  else { st='開啟後，有人交辦事項給你、交辦到期、每天 19:00 還沒完成每日結帳、或明天有預約時，手機會跳出提醒。'; btn='<button class="btn primary" data-pushon="1">🔔 開啟這支手機的通知</button>'; }
+  else if(pushOn()){ st='✓ 這支手機已開啟提醒：有人交辦事項給你、交辦到期、每天 19:00 還沒結帳、明天有預約、明天有人休假時會通知。'; btn='<button class="btn" data-pushoff="1">關閉通知</button>'+(isDataAdmin()?'<button class="btn" data-pushtest="1">傳一則測試</button>':''); }
+  else { st='開啟後，有人交辦事項給你、交辦到期、每天 19:00 還沒完成每日結帳、明天有預約或有人休假時，手機會跳出提醒。'; btn='<button class="btn primary" data-pushon="1">🔔 開啟這支手機的通知</button>'; }
   return `<section class="panel"><div class="ph"><h2>手機通知</h2></div><div class="pushbox"><span class="hint">${st}</span>${btn}</div></section>`;
 }
 const pushDocId=t=>'t'+t.replace(/[^A-Za-z0-9_-]/g,'').slice(-60);
@@ -2678,7 +2678,7 @@ function pushMaybeAsk(){
   if(!iosWeb&&(!pushOK()||Notification.permission!=='default')) return;
   const v=document.createElement('div'); v.className='bk-ov push-ask';
   v.innerHTML=`<div class="bk-dlg pa-dlg" role="dialog" aria-modal="true"><div class="pa-ic">🔔</div><b class="pa-t">要開啟手機提醒嗎？</b>
-    <p class="pa-p">開啟後，每天 19:00 如果還沒完成每日結帳，或明天有預約，手機會跳出通知提醒你。</p>
+    <p class="pa-p">開啟後，每天 19:00 如果還沒完成每日結帳、明天有預約或有人休假，手機會跳出通知提醒你。</p>
     ${iosWeb?`<p class="pa-p pa-ios">iPhone 要先把這個網頁「加入主畫面」：點 Safari 下方的 <b>分享</b> → <b>加入主畫面</b>，再從主畫面的圖示打開，就能開啟通知。</p><div class="pa-b"><button class="btn primary" data-palater>我知道了</button></div>`
     :`<div class="pa-b"><button class="btn" data-palater>以後再說</button><button class="btn primary" data-payes>開啟通知</button></div>`}</div>`;
   document.body.appendChild(v);
@@ -3737,7 +3737,7 @@ function applyAuth(){
   renderWho(); startData();
   { const pp=personOf(n); if(pp&&P.pwset&&P.pwset[n]!==(pp.v||1)) FB.fs.doc('public/pwset').set({[n]:pp.v||1},{merge:true}).catch(()=>{}); }
   if(!was) setTimeout(()=>{ if(typeof mailMaybeAsk==='function') mailMaybeAsk(); },1500);
-  if(!was){ S.mode='home'; const go=new URLSearchParams(location.search).get('go'); if(go==='booking'||go==='todo') S.mode=go; if(go) history.replaceState(null,'',location.pathname); saveUI(); render(); if(go==='daily') setTimeout(()=>openPick('daily'),300); toast(`${n}，歡迎回來`); } else if(S.mode==='home') renderHome(); else if(S.mode==='cash') drawCash();
+  if(!was){ S.mode='home'; const go=new URLSearchParams(location.search).get('go'); if(go==='booking'||go==='todo'||go==='leave') S.mode=go; if(go) history.replaceState(null,'',location.pathname); saveUI(); render(); if(go==='daily') setTimeout(()=>openPick('daily'),300); toast(`${n}，歡迎回來`); } else if(S.mode==='home') renderHome(); else if(S.mode==='cash') drawCash();
 }
 render();
 (function(){
@@ -3755,7 +3755,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798271914', last=0, shown=false;
+  var BUILD='1798272121', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
