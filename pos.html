@@ -1031,7 +1031,7 @@ const t0=(ev,k)=>{ const b=ev.target.closest('button'); return !!(b&&b.dataset[k
 document.addEventListener('click',ev=>{
   if(ev.target.id==='pickBox'){ PICK=null; drawPick(); return; }
   if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; drawCo(); } return; }
-  if(t0(ev,'coopen')){ CO.open=true; BKP.open=false; drawCo(); return; }
+  if(t0(ev,'coopen')){ CO.open=true; BKP.open=!!BKP.url&&!C.cust.name&&!C.cust.phone; drawCo(); if(BKP.open) bkLoadToday(); return; }  /* 還沒填顧客：自動列出今日預約 */
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawCo(); if(BKP.open) bkLoadToday(); return; }
   { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; if(k.people&&+k.people>0) C.people=+k.people; } BKP.open=false; drawCo(); return; } }
   if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; drawCo(); } return; }
