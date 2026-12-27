@@ -995,7 +995,11 @@ function applyAuth(){
 /* 卡在讀取中：清掉這台 iPad 的 Firebase 暫存和網頁暫存，再重新載入（沒上傳的交易會先等它上傳） */
 async function fixCache(){
   const step=(f,ms)=>Promise.race([Promise.resolve().then(f).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
-  if(FB.fs){ if(navigator.onLine) await step(()=>FB.fs.waitForPendingWrites(),3000); await step(()=>FB.fs.terminate(),2000); await step(()=>FB.fs.clearPersistence(),3000); }
+  if(FB.fs){
+    /* 先確認沒有離線結帳、還沒上傳的交易；確認不了就問，免得把交易清掉 */
+    const synced=navigator.onLine&&await Promise.race([FB.fs.waitForPendingWrites().then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),5000))]);
+    if(!synced&&!confirm('沒辦法確認這台 iPad 上的交易都已經上傳。\n\n如果之前有在沒網路時結帳（出現「離線，連線後會自動上傳」），清除會讓那些交易不見。\n\n確定要清除嗎？')){ location.reload(); return; }
+    await step(()=>FB.fs.terminate(),2000); await step(()=>FB.fs.clearPersistence(),3000); }
   await step(()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))),2000);
   await step(()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))),2000);
   location.reload();
