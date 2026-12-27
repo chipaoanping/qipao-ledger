@@ -569,7 +569,7 @@ const P={staff:null,loaded:false};
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -649,7 +649,7 @@ function cartHTML(){
       <div class="cnt">人數${step('people',peopleOf(),1)}</div>
       <div class="cnt">外國旅客${step('foreign',C.foreign,0)}</div>
       <div class="cnt">回流客${step('returning',C.returning,0)}</div></div></div>
-    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">收款方式${C.split?'（可複選）':''}</span><button class="btn ghost" style="padding:2px 6px;font-size:14px" data-split="1">${C.split?'改回單一付款':'分開付款'}</button></div>
+    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">收款方式</span><span class="hint">${C.split?'分開付款・再按一次取消':'按兩個就分開付款'}</span></div>
       <div class="pays">${PAY.map(([k,n])=>`<button data-pay="${k}" aria-pressed="${C.split?C.sel.includes(k):C.pay===k}">${n}</button>`).join('')}</div>
       ${C.split?splitHTML():''}
       ${cash?`<div class="row2"><span class="lab" style="white-space:nowrap">收現金</span><input class="tin num" id="paidIn" type="number" inputmode="numeric" min="0" step="1" placeholder="${tot}" value="${esc(C.paid)}"></div>
@@ -922,8 +922,12 @@ document.addEventListener('click',ev=>{
   else if(d.add){ C.lines[d.add]=qtyOf(d.add)+1; drawCart(); }
   else if(d.qty){ C.lines[d.qty]=Math.max(0,qtyOf(d.qty)+(+d.d)); if(!C.lines[d.qty]) delete C.lines[d.qty]; if(C.people!=null&&C.people>cartQty()&&!cartQty()) C.people=null; drawCart(); }
   else if(d.cnt){ const k=d.cnt, cur=k==='people'?peopleOf():C[k]; C[k]=Math.max(k==='people'?1:0,cur+(+d.d)); drawCart(); }
-  else if(d.pay){ if(C.split){ const i=C.sel.indexOf(d.pay); if(i>=0){ C.sel.splice(i,1); delete C.amt[d.pay]; } else C.sel.push(d.pay); } else { C.pay=d.pay; if(d.pay!=='cash') C.paid=''; } drawCart(); }
-  else if(d.split){ C.split=!C.split; C.paid=''; C.amt={}; C.sel=C.split?[C.pay]:[]; if(!C.split) C.pay='cash'; drawCart(); }
+  else if(d.pay){ const k=d.pay;  /* 按一個＝單一付款；再按另一個＝分開付款；分開付款時再按一次取消那一個 */
+    if(C.auto){ C.auto=false; C.pay=k; }  /* 預設的現金還沒動過：第一下直接換 */
+    else if(!C.split){ if(k!==C.pay){ C.split=true; C.sel=[C.pay,k]; C.amt={}; } }
+    else { const i=C.sel.indexOf(k); if(i>=0){ C.sel.splice(i,1); delete C.amt[k]; } else C.sel.push(k);
+      if(C.sel.length===1){ C.split=false; C.pay=C.sel[0]; C.sel=[]; C.amt={}; } }
+    C.paid=''; drawCart(); }
   else if(d.paid){ C.paid=d.paid; drawCart(); }
   else if(d.clear){ C=newCart(); drawCart(); }
   else if(d.checkout) checkout();
