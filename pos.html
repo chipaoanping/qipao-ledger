@@ -249,6 +249,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="reg" aria-pressed="true">收銀</button>
     <button data-tab="today" aria-pressed="false">今日交易</button>
+    <button data-tab="menu" aria-pressed="false" hidden>品項管理</button>
     <button data-tab="set" aria-pressed="false">設定</button>
   </nav>
   <span class="net" id="net">連線中</span>
@@ -508,14 +509,14 @@ function vendItems(list,cat){
     return vs.length?vs.map(x=>({...one(base+'（'+x.name+'）',x.qty,(v.sku||'')+'|'+base+'|'+x.name),ylVar:x.name})):[one(base,v.qty,(v.sku||'')+'|'+base)]; });
 }
 const vendTokens=v=>{ const t={...(v.vendorTokens||{})}; if(v.sekaiToken&&!(SEKAI_CAT in t)) t[SEKAI_CAT]=v.sekaiToken; return Object.fromEntries(Object.entries(t).filter(([k,x])=>k&&x)); };
-function vendRefresh(){ buildItems(); if(PICK) drawPick(); if(T.tab==='reg'&&!DRAG.on){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='set'&&!ME.dirty) render(); }
+function vendRefresh(){ buildItems(); if(PICK) drawPick(); if(T.tab==='reg'&&!DRAG.on){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='menu'&&!ME.dirty) render(); }
 function subVendors(map){
   ylInit();
   Object.keys(VEND).forEach(cat=>{ if(map[cat]!==VEND[cat].token){ if(VEND[cat].unsub) VEND[cat].unsub(); delete VEND[cat]; } });
   Object.entries(map).forEach(([cat,token])=>{ if(VEND[cat]) return;
     const V=VEND[cat]={token,brand:'',items:[],err:'',unsub:null};
     try{ const app=firebase.apps.find(a=>a.name==='yongle')||firebase.initializeApp(YL_FB,'yongle');
-      V.unsub=firebase.firestore(app).doc('vendorViews/'+token).onSnapshot(d=>{ const x=d.exists?d.data():{}; V.brand=x.brand||''; V.items=d.exists?vendItems(x.items,cat):[]; V.err=d.exists?'':'找不到這個庫存連結'; vendRefresh(); },()=>{ V.err='讀不到永樂庫存'; if(T.tab==='set'&&!ME.dirty) render(); });
+      V.unsub=firebase.firestore(app).doc('vendorViews/'+token).onSnapshot(d=>{ const x=d.exists?d.data():{}; V.brand=x.brand||''; V.items=d.exists?vendItems(x.items,cat):[]; V.err=d.exists?'':'找不到這個庫存連結'; vendRefresh(); },()=>{ V.err='讀不到永樂庫存'; if(T.tab==='menu'&&!ME.dirty) render(); });
     }catch(e){ V.err='讀不到永樂庫存'; } });
   buildItems();
 }
@@ -525,8 +526,8 @@ function ylInit(){
   if(YLA.auth) return;
   try{ const app=firebase.apps.find(a=>a.name==='yongle')||firebase.initializeApp(YL_FB,'yongle'); YLA.auth=firebase.auth(app); YLA.fs=firebase.firestore(app);
     YLA.auth.onAuthStateChanged(u=>{ YLA.user=u||null; YLA.err=''; if(YLA.unsub){ YLA.unsub(); YLA.unsub=null; } YLA.items=[];
-      if(u) YLA.unsub=YLA.fs.collection('items').onSnapshot(q=>{ YLA.items=q.docs.map(d=>({id:d.id,...d.data()})); YLA.err=''; if(T.tab==='set'&&!ME.dirty) render(); },e=>{ YLA.err=e&&e.code==='permission-denied'?'這個帳號還不是永樂庫存的店員（請負責人核准）':'讀不到永樂庫存'; if(T.tab==='set'&&!ME.dirty) render(); });
-      if(T.tab==='set'&&!ME.dirty) render(); });
+      if(u) YLA.unsub=YLA.fs.collection('items').onSnapshot(q=>{ YLA.items=q.docs.map(d=>({id:d.id,...d.data()})); YLA.err=''; if(T.tab==='menu'&&!ME.dirty) render(); },e=>{ YLA.err=e&&e.code==='permission-denied'?'這個帳號還不是永樂庫存的店員（請負責人核准）':'讀不到永樂庫存'; if(T.tab==='menu'&&!ME.dirty) render(); });
+      if(T.tab==='menu'&&!ME.dirty) render(); });
   }catch(e){ YLA.err='連不到永樂庫存'; }
 }
 const ylReady=()=>!!(YLA.user&&!YLA.err);
@@ -638,10 +639,12 @@ function render(){
   $('#tabs').hidden=!W.name; $('#brTabs').hidden=!W.name;
   document.querySelectorAll('#brTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.br===BR)));
   $('#brName').textContent=`${B[BR].short}收銀`; $('#brSub').textContent=B[BR].name;
+  const mt=document.querySelector('#tabs [data-tab=menu]'); if(mt) mt.hidden=!(W.name&&canEdit()); if(T.tab==='menu'&&W.name&&!canEdit()) T.tab='reg';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===T.tab)));
   if(!W.name){ renderLogin(); return; }
   if(T.tab==='today') $('#main').innerHTML=todayHTML();
   else if(T.tab==='set') $('#main').innerHTML=setHTML();
+  else if(T.tab==='menu') $('#main').innerHTML=canEdit()?menuEditHTML()+(BR===VEND_BR?vendSetHTML():''):'<p class="empty">只有妃妃和郁雯可以改品項</p>';
   else { $('#main').innerHTML=`<div class="reg"><section class="panel menu">${menuHTML()}</section><aside class="panel cart" id="cart">${cartHTML()}</aside></div>`; }
 }
 const itemTile=i=>`<button class="item${i.id.startsWith('sk-')&&i.stock<=0?' out':''}" data-add="${i.id}">${i.img?`<span class="tile photo" style="background-image:url('${i.img}')"></span>`:`<span class="tile l${Math.min([...(i.mark||'')].length,3)}${TONES[i.tone]?' t-'+i.tone:''}">${esc(i.mark)}</span>`}<span class="nm">${esc(i.name)}</span><span class="pr num">$${fmt(i.price)}</span>${i.id.startsWith('sk-')?`<span class="stk">${i.stock>0?'庫存 '+i.stock:'庫存 0'}</span>`:''}${qtyOf(i.id)?`<span class="ct">${qtyOf(i.id)}</span>`:''}</button>`;
@@ -659,14 +662,14 @@ function drawPick(){ let el=$('#pickBox'); if(!PICK){ if(el) el.remove(); return
   if(!el){ document.body.insertAdjacentHTML('beforeend',`<div id="pickBox">${h}</div>`); } else el.innerHTML=h; }
 const drawCart=()=>{ const el=$('#cart'); if(el) el.innerHTML=cartHTML(); drawCo(); document.querySelectorAll('.item').forEach(b=>{ const q=b.dataset.pick!=null?pickQty(b.dataset.pick):qtyOf(b.dataset.add); const c=b.querySelector('.ct'); if(q&&!c) b.insertAdjacentHTML('beforeend',`<span class="ct">${q}</span>`); else if(c){ if(q) c.textContent=q; else c.remove(); } }); };
 function menuHTML(){
-  const ms=shownMenu(); if(!ms.some(c=>c.items.length)) return `<p class="empty">${esc(B[BR].name)}還沒有品項${canEdit()?'，請到「設定 → 品項管理」新增':'，請找妃妃到「設定」新增'}</p>`;
+  const ms=shownMenu(); if(!ms.some(c=>c.items.length)) return `<p class="empty">${esc(B[BR].name)}還沒有品項${canEdit()?'，請到上方「品項管理」新增':'，請找妃妃到「品項管理」新增'}</p>`;
   const names=[...ms.map(c=>c.cat),...(CATS_DEF[BR]||[]).filter(n=>!ms.some(c=>c.cat===n))];
   if(T.cat&&!names.includes(T.cat)) T.cat=null;
   const chips=names.length>1?`<nav class="catbar" aria-label="分類">${['',...names].map(n=>`<button class="chip" data-cat="${esc(n)}" aria-pressed="${(T.cat||'')===n}">${n?esc(n):'全部'}</button>`).join('')}</nav>`:'';
   const shown=T.cat?ms.filter(c=>c.cat===T.cat):ms.filter(c=>c.items.length);
   const hint=canEdit()?'<p class="hint drag-hint">長按品項可以拖曳調整順序，拖到左邊分類放開就會移過去，拖到下方垃圾桶可以刪除</p>':'';
   const wrap=h=>chips?`<div class="menu-side">${chips}<div class="menu-body">${hint}${h}</div></div>`:hint+h;
-  if(!shown.some(c=>c.items.length)) return wrap(`<p class="empty">「${esc(T.cat)}」還沒有品項${canEdit()?'，到「設定 → 品項管理」新增':''}</p>`);
+  if(!shown.some(c=>c.items.length)) return wrap(`<p class="empty">「${esc(T.cat)}」還沒有品項${canEdit()?'，到上方「品項管理」新增':''}</p>`);
   const subsOf=c=>{ const o=VORD[c.cat]||[], rk=n=>{ const k=o.indexOf(n); return k<0?1e6:k; }; return [...new Set(c.items.map(i=>i.sub||'').filter(Boolean))].sort((a,b)=>rk(a)-rk(b)); };
   /* 連到永樂庫存的分類：永樂庫存裡的每個分類是一格，點了跳出視窗選商品 */
   const block=c=>{ const plain=c.items.filter(i=>!i.sub), subs=subsOf(c);
@@ -831,7 +834,7 @@ function vendSetHTML(){
 }
 function setHTML(){
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button data-cfg="${k}" data-v="${v}" aria-pressed="${String(CFG[k])===String(v)}">${n}</button>`).join('')}</div>`;
-  return `${canEdit()?menuEditHTML():''}${canEdit()&&BR===VEND_BR?vendSetHTML():''}<section class="panel set">
+  return `<section class="panel set">
     <div><b>收據機設定</b><p class="hint" style="margin:4px 0 0">只存在這台 iPad 上。</p></div>
     <label><span class="fl">列印方式</span>${seg('printer',[['passprnt','Star PassPRNT App'],['browser','瀏覽器列印'],['off','不印收據']])}
       <span class="hint">收據機用線接 iPad 時，請先在 App Store 安裝 Star 的「PassPRNT」並在裡面選好收據機。</span></label>
@@ -846,9 +849,9 @@ function setHTML(){
     <div class="row2"><button class="btn danger" data-logout="1">登出這台 iPad</button></div></section>`;
 }
 
-/* ---------- 品項管理（妃妃和郁雯） ---------- */
+/* ---------- 品項管理（所有店員） ---------- */
 const MENU_EDITORS=['郁雯'];
-const canEdit=()=>W.admin||MENU_EDITORS.includes(W.name);
+const canEdit=()=>!!W.name;  /* 所有店員都能改品項 */
 const ME={b:null,draft:null,dirty:false,busy:false};
 const meDraft=()=>{ if(!ME.draft||ME.b!==BR){ ME.b=BR; const d=JSON.parse(JSON.stringify(menuOf())); (CATS_DEF[BR]||[]).forEach(n=>{ if(!d.some(c=>c.cat===n)) d.push({cat:n,items:[]}); }); ME.draft=d; ME.dirty=false; } return ME.draft; };
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -1086,7 +1089,7 @@ document.addEventListener('click',ev=>{
   else if(d.logout){ if(!confirm('登出這台 iPad？之後要再輸入一次密碼才能用。')) return; try{ localStorage.removeItem('pos.cashier'); }catch(e){} FB.auth&&FB.auth.signOut(); }
   else if(d.swap){ WHO.open=true; drawWho(); }
   else if(d.swapclose){ WHO.open=false; drawWho(); }
-  else if(d.swapto){ const n=d.swapto; WHO.open=false; drawWho(); if(n!==W.name){ if(T.tab==='set'&&ME.dirty&&!confirm('品項管理還沒儲存，換人會放棄修改，確定嗎？')) return; ME.draft=null; ME.dirty=false; setCashier(n); render(); toast(`換成 ${n} 收銀`); } }
+  else if(d.swapto){ const n=d.swapto; WHO.open=false; drawWho(); if(n!==W.name){ if(T.tab==='menu'&&ME.dirty&&!confirm('品項管理還沒儲存，換人會放棄修改，確定嗎？')) return; ME.draft=null; ME.dirty=false; setCashier(n); render(); toast(`換成 ${n} 收銀`); } }
   else if(d.login){ A.name=d.login; A.mode='login'; A.err=''; renderLogin(); }
   else if(d.lgback){ A.name=null; A.err=''; renderLogin(); }
   else if(d.reload){ location.reload(); }
@@ -1143,7 +1146,7 @@ setInterval(()=>{ if(W.name){ subOrders(); subMonth(); } },60000);  /* 過了午
 function subMenu(){
   if(FB.menuUnsub) return;
   FB.menuUnsub=FB.fs.doc('misc/posmenu').onSnapshot(d=>{ const v=d.exists?d.data():{}; MENUS={...JSON.parse(JSON.stringify(MENU_DEF)),...Object.fromEntries(Object.keys(B).filter(k=>Array.isArray(v[k])).map(k=>[k,v[k]]))}; VORD=v.vendOrder||{}; VFLAT={'日日野餐':true,...(v.vendFlat||{})}; seedMenu(v); subVendors(vendTokens(v)); buildItems();
-    if(T.tab==='reg'){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='set'&&!ME.dirty){ ME.draft=null; render(); } },()=>{});
+    if(T.tab==='reg'){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='menu'&&!ME.dirty){ ME.draft=null; render(); } },()=>{});
 }
 function applyAuth(){
   const u=FB.auth.currentUser;
