@@ -549,7 +549,7 @@ async function ylRecordSale(o,lines){
       const rate=Number(fresh.rate??it.rate??30), amount=l.amt, commission=Math.round(amount*rate/100);
       b.update(ref,upd);
       const mv=YLA.fs.collection('moves').doc(); ids.push(mv.id);
-      b.set(mv,{itemId:it.id,itemName:l.ylVar?`${it.name}（${l.ylVar}）`:it.name,variant:l.ylVar||'',sku:fresh.sku||it.sku||'',brand:it.brand||ylBrand(l.cat),type:'sale',qty:n,price:l.price,amount,rate,commission,payout:amount-commission,pay,fee:0,charged:amount,photoId:'',after,note:`POS 收銀 ${o.date} 第 ${o.seq} 筆`,by:YLA.user.uid,at:Date.now(),posOrder:o.id});
+      b.set(mv,{itemId:it.id,itemName:l.ylVar?`${it.name}（${l.ylVar}）`:it.name,variant:l.ylVar||'',sku:fresh.sku||it.sku||'',brand:it.brand||ylBrand(l.cat),type:'sale',qty:n,price:l.price,amount,rate,commission,payout:amount-commission,pay,fee:0,charged:amount,photoId:'',after,note:`POS 收銀 ${o.date} 第 ${mno(o)} 號`,by:YLA.user.uid,at:Date.now(),posOrder:o.id});
     }
     if(ids.length){ await b.commit(); FB.fs.doc('posorders/'+o.id).update({ylMoves:ids}).catch(()=>{}); if(T.orders[o.id]) T.orders[o.id].ylMoves=ids; }
     if(miss.length){ toast(`${miss.join('、')} 在永樂庫存找不到或庫存不夠，沒有扣，請到永樂庫存處理`,6000); FB.fs.doc('posorders/'+o.id).update({ylErr:'沒扣：'+miss.join('、')}).catch(()=>{}); }
@@ -618,7 +618,18 @@ const splitOK=()=>{ const a=splitAmts(); return C.sel.length>=2&&Object.values(a
 const payOK=()=>C.split?splitOK():(C.pay!=='cash'||!C.paid||+C.paid>=cartTotal());
 const dayOrders=()=>Object.values(T.orders).filter(o=>o.branch===BR).sort((a,b)=>a.seq-b.seq||(a.at<b.at?-1:1));
 const nextSeq=()=>Math.max(0,...dayOrders().map(o=>o.seq||0))+1;
-const recNo=o=>`${B[o.branch].prefix}${o.date.replace(/-/g,'').slice(2)}-${pad(o.seq).padStart(3,'0')}`;
+/* 訂單編號：每家店每個月從 1 開始，依結帳先後排（作廢的也佔一號） */
+const MO={orders:{},m:'',map:null,cnt:{}};
+function mnoMap(){
+  if(MO.map) return MO.map;
+  const all={...MO.orders,...T.orders}, m={}, by={};
+  Object.values(all).filter(o=>o.date&&o.date.slice(0,7)===MO.m).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:((a.seq||0)-(b.seq||0))||(a.at<b.at?-1:1))
+    .forEach(o=>{ by[o.branch]=(by[o.branch]||0)+1; m[o.id]=by[o.branch]; });
+  MO.cnt=by; return MO.map=m;
+}
+const mno=o=>(o.date&&o.date.slice(0,7)===MO.m&&mnoMap()[o.id])||o.mno||o.seq;
+const nextNo=()=>{ mnoMap(); return (MO.cnt[BR]||0)+1; };
+const recNo=o=>`${B[o.branch].prefix}${o.date.replace(/-/g,'').slice(2,6)}-${pad(mno(o)).padStart(3,'0')}`;
 
 /* ---------- 畫面 ---------- */
 function render(){
@@ -665,7 +676,7 @@ function menuHTML(){
 }
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
-  return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextSeq()} 筆</span>`}</div>
+  return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextNo()} 號</span>`}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><span class="num">${l.qty}</span><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
@@ -705,7 +716,7 @@ function coHTML(){
   const ls=cartLines(), tot=cartTotal(), cash=!C.split&&C.pay==='cash', ok=ls.length&&!C.busy&&payOK();
   const step=(k,v,min)=>`<div class="step"><button data-cnt="${k}" data-d="-1" aria-label="減少"${v<=min?' disabled':''}>−</button><span class="num">${v}</span><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div>`;
   return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="結帳">
-  <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・第 ${nextSeq()} 筆</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
+  <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・第 ${nextNo()} 號</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
   <div class="co-body">
     <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">× ${l.qty}</span></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
@@ -800,7 +811,7 @@ function todayHTML(){
     </section>
     ${dayCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
-      <div><div class="no num">#${o.seq}</div><div class="t num">${hm(o.at)}</div></div>
+      <div><div class="no num">#${mno(o)}</div><div class="t num">${hm(o.at)}</div></div>
       <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
       <div class="am num">$${fmt(o.total)}</div>
       <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
@@ -942,9 +953,9 @@ async function checkout(){
   const tot=cartTotal(), paid=!C.split&&C.pay==='cash'?(C.paid===''?tot:Math.round(+C.paid)):0;
   if(!payOK()){ toast(C.split?'分開付款的金額不對':'收的現金不夠'); return; }
   const pays=C.split?splitAmts():{[C.pay]:tot};
-  const now=new Date(), date=todayStr(), seq=nextSeq();
+  const now=new Date(), date=todayStr(), seq=nextSeq(), no=nextNo();
   const id=`${BR}-${date}-${pad(seq).padStart(3,'0')}-${Math.random().toString(36).slice(2,6)}`;
-  const o={id,branch:BR,date,month:date.slice(0,7),seq,at:now.toISOString(),
+  const o={id,branch:BR,date,month:date.slice(0,7),seq,mno:no,at:now.toISOString(),
     items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt})),
     total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.foreign,returning:C.returning,cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
     note:C.note.trim(),staff:W.name,by:W.uid,void:null};
@@ -953,16 +964,16 @@ async function checkout(){
   const w=FB.fs.doc('posorders/'+id).set(o);
   const r=await Promise.race([w.then(()=>'ok',e=>e),new Promise(res=>setTimeout(()=>res('later'),2500))]);
   if(r!=='ok'&&r!=='later'){ C.busy=false; drawCart(); toast(r&&r.code==='permission-denied'?'沒有寫入權限：Firebase 規則需要開放 posorders':'結帳失敗，請再試一次',4000); return; }
-  T.orders[id]=o; C=newCart(); CO.open=false; drawCo(); render();
+  T.orders[id]=o; MO.map=null; C=newCart(); CO.open=false; drawCo(); render();
   ylRecordSale(o,ls);
-  toast(`第 ${seq} 筆 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
+  toast(`第 ${no} 號 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
   if(CFG.auto) printReceipt(o);
 }
 async function voidOrder(id){
   const o=T.orders[id]; if(!o||o.void) return;
-  if(!confirm(`確定作廢第 ${o.seq} 筆 $${fmt(o.total)}？`)) return;
+  if(!confirm(`確定作廢第 ${mno(o)} 號 $${fmt(o.total)}？`)) return;
   const v={by:W.name,at:new Date().toISOString()};
-  try{ await FB.fs.doc('posorders/'+id).update({void:v}); o.void=v; render(); toast(`第 ${o.seq} 筆已作廢`); ylVoidSale(o); }
+  try{ await FB.fs.doc('posorders/'+id).update({void:v}); o.void=v; render(); toast(`第 ${mno(o)} 號已作廢`); ylVoidSale(o); }
   catch(e){ toast('作廢失敗'); }
 }
 
@@ -1116,11 +1127,19 @@ function subOrders(){
   const day=todayStr(); if(FB.day===day) return;
   if(FB.unsub) FB.unsub(); FB.day=day; T.orders={};
   FB.unsub=FB.fs.collection('posorders').where('date','==',day).onSnapshot(snap=>{
-    const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); T.orders=o; T.loaded=true;
+    const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); T.orders=o; T.loaded=true; MO.map=null;
     if(T.tab==='today') render(); else if(T.tab==='reg'&&!cartLines().length) drawCart();
   },e=>{ toast(e&&e.code==='permission-denied'?'沒有讀取交易的權限：Firebase 規則需要開放 posorders':'讀取交易失敗',4000); });
 }
-setInterval(()=>{ if(W.name) subOrders(); },60000);  /* 過了午夜自動換到新的一天 */
+function subMonth(){
+  const m=todayStr().slice(0,7); if(MO.m===m&&FB.mUnsub) return;
+  if(FB.mUnsub) FB.mUnsub(); MO.m=m; MO.orders={}; MO.map=null;
+  FB.mUnsub=FB.fs.collection('posorders').where('date','>=',m+'-01').where('date','<=',m+'-31').onSnapshot(snap=>{
+    const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); MO.orders=o; MO.map=null;
+    if(T.tab==='today') render(); else if(T.tab==='reg'&&!cartLines().length) drawCart();
+  },()=>{});
+}
+setInterval(()=>{ if(W.name){ subOrders(); subMonth(); } },60000);  /* 過了午夜自動換到新的一天 */
 function subMenu(){
   if(FB.menuUnsub) return;
   FB.menuUnsub=FB.fs.doc('misc/posmenu').onSnapshot(d=>{ const v=d.exists?d.data():{}; MENUS={...JSON.parse(JSON.stringify(MENU_DEF)),...Object.fromEntries(Object.keys(B).filter(k=>Array.isArray(v[k])).map(k=>[k,v[k]]))}; VORD=v.vendOrder||{}; VFLAT={'日日野餐':true,...(v.vendFlat||{})}; seedMenu(v); subVendors(vendTokens(v)); buildItems();
@@ -1133,7 +1152,7 @@ function applyAuth(){
   const n=nameOfEmail(u.email);
   if(!n){ FB.auth.signOut(); A.err='這個帳號已被移除或重設密碼，請重新選擇名字登入'; return; }
   let c=n; try{ const s=localStorage.getItem('pos.cashier'); if(s&&people().some(p=>p.name===s)) c=s; }catch(e){}
-  const was=W.name; W.acct=n; W.uid=u.uid; setCashier(c); subOrders(); subMenu(); subBooking(); if(!was) render(); else renderWho();
+  const was=W.name; W.acct=n; W.uid=u.uid; setCashier(c); subOrders(); subMonth(); subMenu(); subBooking(); if(!was) render(); else renderWho();
 }
 /* 卡在讀取中：清掉這台 iPad 的 Firebase 暫存和網頁暫存，再重新載入（沒上傳的交易會先等它上傳） */
 async function fixCache(){
