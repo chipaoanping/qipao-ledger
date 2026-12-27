@@ -766,7 +766,7 @@ function renderWho(){ const el=$('#who'); el.hidden=!W.name; el.innerHTML=W.name
 function renderLogin(){
   let body;
   if(!FB.auth) body=`<h2>尚未完成設定</h2><p class="hint">這個網頁還沒有填入 Firebase 設定。</p>`;
-  else if(!P.loaded) body=`<h2>讀取中…</h2>`;
+  else if(!P.loaded) body=`<h2>讀取中…</h2>${P.slow?`<p class="hint">連線很久沒有回應。請確認網路，或按下面的按鈕。</p><div class="row2" style="justify-content:center;gap:10px;margin-top:8px"><button class="btn" data-reload="1">重新載入</button><button class="btn primary" data-fixcache="1">清除這台的暫存再試</button></div>`:''}`;
   else if(A.name){ const n=A.name, first=A.mode==='set';
     body=`<h2>${esc(n)}，${first?'請設定密碼':'請輸入密碼'}</h2><p class="hint">和收支總覽用同一組帳號密碼</p>
     <form class="lg-pw" id="pwForm"><input type="text" name="username" value="${esc(n)}" autocomplete="username" hidden>
@@ -939,6 +939,8 @@ document.addEventListener('click',ev=>{
   else if(d.logout){ FB.auth&&FB.auth.signOut(); }
   else if(d.login){ A.name=d.login; A.mode='login'; A.err=''; renderLogin(); }
   else if(d.lgback){ A.name=null; A.err=''; renderLogin(); }
+  else if(d.reload){ location.reload(); }
+  else if(d.fixcache){ t.disabled=true; t.textContent='清除中…'; fixCache(); }
   else if(d.lgmode){ A.mode=d.lgmode; A.err=''; renderLogin(); }
 });
 document.addEventListener('input',ev=>{
@@ -990,6 +992,15 @@ function applyAuth(){
   if(!n){ FB.auth.signOut(); A.err='這個帳號已被移除或重設密碼，請重新選擇名字登入'; return; }
   const was=W.name; W.name=n; W.uid=u.uid; W.admin=!!(P.staff&&P.staff.bossEmail===u.email); subOrders(); subMenu(); if(!was) render(); else renderWho();
 }
+/* 卡在讀取中：清掉這台 iPad 的 Firebase 暫存和網頁暫存，再重新載入（沒上傳的交易會先等它上傳） */
+async function fixCache(){
+  const step=(f,ms)=>Promise.race([Promise.resolve().then(f).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+  if(FB.fs){ if(navigator.onLine) await step(()=>FB.fs.waitForPendingWrites(),3000); await step(()=>FB.fs.terminate(),2000); await step(()=>FB.fs.clearPersistence(),3000); }
+  await step(()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))),2000);
+  await step(()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))),2000);
+  location.reload();
+}
+setTimeout(()=>{ if(!P.loaded){ P.slow=true; if(!W.name) renderLogin(); } },8000);
 setNet();
 (function(){
   const cfg=window.FIREBASE_CONFIG;
