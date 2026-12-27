@@ -152,6 +152,15 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .sum b{font-size:20px}
 .sum .big b{font-family:var(--f-display);font-size:26px;color:var(--wine)}
 .orders{padding:4px 16px 8px}
+.dayclose{padding:16px}
+.dayclose .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dayclose h2{margin:0;font-size:18px}
+.dc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:end}
+.dc-grid .wide{grid-column:1/-1}
+.dc-grid label{display:grid;gap:4px}
+.dc-diff{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px}
+.dc-diff .neg{color:var(--neg);font-weight:700}.dc-diff .ok{color:#3a7a3a;font-weight:600}
+@media (max-width:560px){ .dc-grid{grid-template-columns:1fr} }
 .ord{display:grid;grid-template-columns:70px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)}
 .ord:last-child{border-bottom:0}
 .ord .no{font-weight:700}
@@ -674,7 +683,54 @@ function splitHTML(){
 function remHTML(){ const r=splitAmts()[C.sel[C.sel.length-1]]; return r>0?`$${fmt(r)}`:`<span style="color:var(--neg)">金額超過合計</span>`; }
 function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span class="hint">不填就當作收剛好</span>`; if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
 
+/* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
+const DC={cash:'',note:'',busy:false,doc:null,key:null,unsub:null};
+function subDayDoc(){ const k=BR+'-'+todayStr(); if(DC.key===k||!FB.fs) return; if(DC.unsub) DC.unsub(); DC.key=k; DC.doc=null; DC.cash=''; DC.note='';
+  DC.unsub=FB.fs.doc('daily/'+k).onSnapshot(d=>{ DC.doc=d.exists?d.data():null; if(T.tab==='today'&&!(document.activeElement&&document.activeElement.closest('.dayclose'))) render(); },()=>{}); }
+function daySum(){ const live=dayOrders().filter(o=>!o.void), pays={}; PAY.forEach(([k])=>{ pays[k]=sum(live.map(o=>paysOf(o)[k]||0)); });
+  return {n:live.length,revenue:sum(live.map(o=>o.total)),visitors:sum(live.map(o=>o.people||0)),foreign:sum(live.map(o=>o.foreign||0)),returning:sum(live.map(o=>o.returning||0)),pays}; }
+function dayCloseHTML(){
+  const s=daySum(), done=DC.doc&&DC.doc.closed, pos=done&&DC.doc.posClose, cashIn=DC.cash===''?null:Math.round(+DC.cash), diff=cashIn==null?null:cashIn-s.pays.cash;
+  const same=pos&&pos.revenue===s.revenue&&pos.n===s.n;
+  return `<section class="panel dayclose"><div class="ph"><h2>日結</h2><span class="hint">${done?(pos?`${esc(pos.by)} ${hm(pos.at)} 已日結${same?'':'・之後又有新交易或作廢，請再日結一次'}`:`收支總覽已經有今天的每日結帳（${esc(DC.doc.staff||'')}）`):'今天還沒日結'}</span></div>
+    <div class="dc-grid">
+      <label><span class="fl">現金點收</span><input class="tin num" id="dcCash" type="number" inputmode="numeric" min="0" placeholder="點完收銀台的現金填這裡" value="${esc(DC.cash)}"></label>
+      <div class="dc-diff"><span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${diff==null?'':`<span class="${diff?'neg':'ok'}">${diff?(diff>0?'多 ':'少 ')+'$'+fmt(Math.abs(diff)):'金額相符 ✓'}</span>`}</div>
+      <label class="wide"><span class="fl">備註</span><input class="tin" id="dcNote" maxlength="120" placeholder="例：找零金 $3,000 另放" value="${esc(DC.note)}"></label>
+    </div>
+    <div class="row2" style="justify-content:flex-end;gap:10px;margin-top:12px"><button class="btn" data-dcprint="1">印日結單</button><button class="btn primary" data-dayclose="1" ${DC.busy?'disabled':''}>${DC.busy?'處理中…':done?'重新日結':'完成日結'}</button></div>
+    <p class="hint" style="margin:8px 0 0">完成日結會把今天的營收、各收款方式和來客數寫進收支總覽的「每日結帳」，不會動到那裡的顧客紀錄、存款和押金。</p></section>`;
+}
+function dayCloseSlip(){ const s=daySum(), d=todayStr(), w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26, cashIn=DC.cash===''?null:Math.round(+DC.cash);
+  const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`, hr='<hr style="border:0;border-top:2px dashed #000;margin:8px 0">';
+  const voids=dayOrders().filter(o=>o.void);
+  return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
+    <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[BR].name)}</div><div style="text-align:center;margin:6px 0 2px">日　結</div>
+    <div style="font-size:.85em">${d}　列印 ${hm(new Date().toISOString())}　${esc(W.name||'')}</div>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('<b>營收</b>',`<b>$${fmt(s.revenue)}</b>`,'font-size:1.25em')}${row('交易筆數',s.n)}${voids.length?row('作廢',`${voids.length} 筆 $${fmt(sum(voids.map(o=>o.total)))}`):''}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${PAY.filter(([k])=>s.pays[k]).map(([k,n])=>row(n,`$${fmt(s.pays[k])}`)).join('')||row('收款','$0')}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('應有現金',`$${fmt(s.pays.cash)}`)}${cashIn==null?'':row('現金點收',`$${fmt(cashIn)}`)+row('差額',cashIn===s.pays.cash?'0':(cashIn>s.pays.cash?'+':'-')+'$'+fmt(Math.abs(cashIn-s.pays.cash)))}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('來客',s.visitors+' 人')}${row('外國旅客',s.foreign+' 人')}${row('回流客',s.returning+' 人')}</table>
+    ${DC.note.trim()?`${hr}<div style="font-size:.9em">備註：${esc(DC.note.trim())}</div>`:''}</div>`; }
+async function doDayClose(){
+  if(DC.busy) return; const s=daySum(), d=todayStr(), id=BR+'-'+d;
+  if(!s.n&&!confirm('今天沒有任何交易，還是要日結（營收 $0）嗎？')) return;
+  const cur=DC.doc;
+  if(cur&&cur.closed&&!cur.posClose&&(+cur.revenue||0)!==s.revenue&&!confirm(`收支總覽已經有人填了今天的每日結帳（營收 $${fmt(+cur.revenue||0)}），要用 POS 的 $${fmt(s.revenue)} 取代嗎？`)) return;
+  const cashIn=DC.cash===''?null:Math.round(+DC.cash);
+  const data={branch:BR,date:d,month:d.slice(0,7),revenue:s.revenue,visitors:s.visitors,foreign:s.foreign,returning:s.returning,...s.pays,
+    status:'營業',closed:true,staff:W.name||'',by:W.uid||'',updatedAt:new Date().toISOString(),
+    posClose:{at:new Date().toISOString(),by:W.name||'',n:s.n,revenue:s.revenue,cashCount:cashIn,cashDiff:cashIn==null?null:cashIn-s.pays.cash,note:DC.note.trim()}};
+  if(DC.note.trim()&&!(cur&&cur.note)) data.note=DC.note.trim();
+  DC.busy=true; render();
+  try{ await Promise.race([FB.fs.doc('daily/'+id).set(data,{merge:true}),new Promise(r=>setTimeout(r,4000))]); DC.doc={...(cur||{}),...data};
+    toast(`${B[BR].short} ${+d.slice(5,7)}/${+d.slice(8)} 日結完成，營收 $${fmt(s.revenue)}`); }
+  catch(e){ toast(e&&e.code==='permission-denied'?'沒有寫入每日結帳的權限':'日結失敗，請再試一次',4000); }
+  DC.busy=false; render();
+}
+
 function todayHTML(){
+  subDayDoc();
   const os=dayOrders(), live=os.filter(o=>!o.void), tot=sum(live.map(o=>o.total));
   const byPay=PAY.map(([k,n])=>[n,sum(live.map(o=>paysOf(o)[k]||0))]).filter(x=>x[1]);
   const d=todayStr();
@@ -685,6 +741,7 @@ function todayHTML(){
       <div><span>來客</span><b class="num">${sum(live.map(o=>o.people||0))} 人</b></div>
       ${byPay.map(([n,v])=>`<div><span>${n}</span><b class="num">$${fmt(v)}</b></div>`).join('')}
     </section>
+    ${dayCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
       <div><div class="no num">#${o.seq}</div><div class="t num">${hm(o.at)}</div></div>
       <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
@@ -812,13 +869,13 @@ function receiptHTML(o,test){
     ${CFG.foot?`<div style="text-align:center;margin-top:12px">${esc(CFG.foot)}</div>`:''}
     <div style="text-align:center;font-size:.75em;margin-top:6px">此為收據，非統一發票</div></div>`;
 }
-function printReceipt(o,test){
+function printReceipt(o,test){ printHTML(receiptHTML(o,test),CFG.drawer&&paysOf(o).cash&&!test,test); }
+function printHTML(html,drawer,test){
   if(CFG.printer==='off'){ if(test) toast('列印方式設為「不印收據」'); return; }
-  const html=receiptHTML(o,test);
   if(CFG.printer==='browser'){ $('#printArea').innerHTML=html; setTimeout(()=>window.print(),50); return; }
   /* Star PassPRNT：把收據 HTML 交給 App 列印，印完自動回到這個網頁 */
   const q=new URLSearchParams({back:location.href.split('#')[0],html:`<html><body style="margin:0">${html}</body></html>`,size:CFG.paper==58?'2':'3',cut:'partial',popup:'disable'});
-  if(CFG.drawer&&paysOf(o).cash&&!test) q.set('drawer','on');
+  if(drawer) q.set('drawer','on');
   location.href='starpassprnt://v1/print/nopreview?'+q.toString();
 }
 
@@ -946,6 +1003,8 @@ document.addEventListener('click',ev=>{
   else if(d.paid){ C.paid=d.paid; drawCart(); }
   else if(d.clear){ C=newCart(); drawCart(); }
   else if(d.checkout) checkout();
+  else if(d.dayclose){ doDayClose(); }
+  else if(d.dcprint){ if(CFG.printer==='off'){ toast('列印方式設為「不印收據」，到設定改'); return; } printHTML(dayCloseSlip(),false); }
   else if(d.reprint){ const o=T.orders[d.reprint]; if(o) printReceipt(o); }
   else if(d.void) voidOrder(d.void);
   else if(d.cfg){ let v=d.v; if(v==='true'||v==='false') v=v==='true'; else if(/^\d+$/.test(v)) v=+v; CFG[d.cfg]=v; saveCfg(); render(); }
@@ -965,6 +1024,8 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.id==='dcNote') DC.note=t.value;
+  else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el){ const s=daySum(), v=t.value===''?null:Math.round(+t.value), df=v==null?null:v-s.pays.cash; el.innerHTML=`<span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}`; } }
   else if(t.dataset.mec!=null){ meDraft()[+t.dataset.mec].cat=t.value; meDirty(); }
   else if(t.dataset.mei){ const [ci,ii]=t.dataset.mei.split('.').map(Number); meDraft()[ci].items[ii][t.dataset.k]=t.dataset.k==='price'?t.value:t.value; meDirty(); }
   else if(t.id==='cfgHead'){ CFG.head=t.value; saveCfg(); }
