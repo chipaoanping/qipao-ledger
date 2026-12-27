@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 收銀台：左邊點品項，右邊是這一筆的明細與收款；「今日交易」在上方切換 */
 :root{--bg:#f2ece6;--paper:#fffdf9;--ink:#33241e;--ink-2:#6b574c;--ink-3:#9c8a7e;--rule:#e7dcd2;--soft:#f6f0ea;--hover:#faf5ef;
@@ -566,6 +566,7 @@ buildItems();
 /* ---------- 狀態 ---------- */
 const W={name:null,uid:'',ready:false};
 const P={staff:null,loaded:false};
+try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.isArray(c.people)){ P.staff=c; P.loaded=true; } }catch(e){}  /* 上次的人員名單：先用它開畫面，不用等網路 */
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
@@ -996,7 +997,7 @@ setNet();
   firebase.initializeApp(cfg); FB.auth=firebase.auth(); FB.fs=firebase.firestore();
   try{ FB.fs.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
   render();
-  FB.fs.doc('public/staff').onSnapshot(d=>{ P.staff=d.exists?d.data():null; P.loaded=true; if(FB.auth.currentUser) applyAuth(); else render(); },e=>{ P.loaded=true; A.err='讀不到人員名單：'+(e&&e.code||''); render(); });
+  FB.fs.doc('public/staff').onSnapshot(d=>{ P.staff=d.exists?d.data():null; P.loaded=true; try{ if(P.staff) localStorage.setItem('pos.staff',JSON.stringify(P.staff)); }catch(e){} if(FB.auth.currentUser) applyAuth(); else render(); },e=>{ if(P.staff) return; P.loaded=true; A.err='讀不到人員名單：'+(e&&e.code||''); render(); });
   FB.auth.onAuthStateChanged(()=>applyAuth());
 })();
 </script>
