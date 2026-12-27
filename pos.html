@@ -849,9 +849,9 @@ function setHTML(){
     <div class="row2"><button class="btn danger" data-logout="1">登出這台 iPad</button></div></section>`;
 }
 
-/* ---------- 品項管理（妃妃和郁雯） ---------- */
+/* ---------- 品項管理（所有店員） ---------- */
 const MENU_EDITORS=['郁雯'];
-const canEdit=()=>W.admin||MENU_EDITORS.includes(W.name);
+const canEdit=()=>!!W.name;  /* 所有店員都能改品項 */
 const ME={b:null,draft:null,dirty:false,busy:false};
 const meDraft=()=>{ if(!ME.draft||ME.b!==BR){ ME.b=BR; const d=JSON.parse(JSON.stringify(menuOf())); (CATS_DEF[BR]||[]).forEach(n=>{ if(!d.some(c=>c.cat===n)) d.push({cat:n,items:[]}); }); ME.draft=d; ME.dirty=false; } return ME.draft; };
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
