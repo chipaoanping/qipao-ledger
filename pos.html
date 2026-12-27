@@ -82,6 +82,21 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 #whoBox{position:fixed;inset:0;z-index:30;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .who-card{width:min(520px,100%)}
 .lg-name[aria-pressed="true"]{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+#coBox{position:fixed;inset:0;z-index:25;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.co-card{width:min(560px,100%);display:flex;flex-direction:column;padding:16px 18px 16px;overflow:hidden}
+.co-card .pick-h{position:static;margin-bottom:6px}
+.co-body{overflow:auto;flex:1;min-height:0}
+.co-lines{display:grid;gap:4px}
+.co-line{display:flex;justify-content:space-between;gap:12px}
+.co-tot{border-top:1px solid var(--rule);padding-top:6px;margin-top:2px}
+.co-f{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px;display:grid;gap:10px}
+.co-f .tot{display:flex;justify-content:space-between;align-items:baseline}
+.co-f .tot b{font-family:var(--f-display);font-size:30px;color:var(--wine)}
+.bk-list{display:grid;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+.bk-row{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:9px 12px;font:inherit;color:inherit;cursor:pointer}
+.bk-row .tm{font-weight:700;min-width:44px}
+.bk-row .who{display:grid;gap:1px;flex:1;min-width:0}
+.bk-row .who .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pickBox{position:fixed;inset:0;z-index:30;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .pick-card{background:var(--paper);border-radius:16px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .pick-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;position:sticky;top:-18px;background:var(--paper);padding:6px 0}
@@ -152,6 +167,15 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .sum b{font-size:20px}
 .sum .big b{font-family:var(--f-display);font-size:26px;color:var(--wine)}
 .orders{padding:4px 16px 8px}
+.dayclose{padding:16px}
+.dayclose .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dayclose h2{margin:0;font-size:18px}
+.dc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:end}
+.dc-grid .wide{grid-column:1/-1}
+.dc-grid label{display:grid;gap:4px}
+.dc-diff{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px}
+.dc-diff .neg{color:var(--neg);font-weight:700}.dc-diff .ok{color:#3a7a3a;font-weight:600}
+@media (max-width:560px){ .dc-grid{grid-template-columns:1fr} }
 .ord{display:grid;grid-template-columns:70px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)}
 .ord:last-child{border-bottom:0}
 .ord .no{font-weight:700}
@@ -484,7 +508,7 @@ function vendItems(list,cat){
     return vs.length?vs.map(x=>({...one(base+'（'+x.name+'）',x.qty,(v.sku||'')+'|'+base+'|'+x.name),ylVar:x.name})):[one(base,v.qty,(v.sku||'')+'|'+base)]; });
 }
 const vendTokens=v=>{ const t={...(v.vendorTokens||{})}; if(v.sekaiToken&&!(SEKAI_CAT in t)) t[SEKAI_CAT]=v.sekaiToken; return Object.fromEntries(Object.entries(t).filter(([k,x])=>k&&x)); };
-function vendRefresh(){ buildItems(); if(PICK) drawPick(); if(T.tab==='reg'&&!DRAG.on){ if(document.activeElement&&document.activeElement.matches('#cart input')) drawCart(); else render(); } else if(T.tab==='set'&&!ME.dirty) render(); }
+function vendRefresh(){ buildItems(); if(PICK) drawPick(); if(T.tab==='reg'&&!DRAG.on){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='set'&&!ME.dirty) render(); }
 function subVendors(map){
   ylInit();
   Object.keys(VEND).forEach(cat=>{ if(map[cat]!==VEND[cat].token){ if(VEND[cat].unsub) VEND[cat].unsub(); delete VEND[cat]; } });
@@ -573,7 +597,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -622,7 +646,7 @@ function drawPick(){ let el=$('#pickBox'); if(!PICK){ if(el) el.remove(); return
   if(!its.length){ PICK=null; if(el) el.remove(); return; }
   const h=`<div class="pick-card" role="dialog" aria-modal="true" aria-label="${esc(sub)}"><div class="pick-h"><div><span class="hint">${esc(cat)}</span><b>${esc(sub)}</b></div><button class="btn" data-pickclose="1">完成</button></div><div class="items">${its.map(itemTile).join('')}</div></div>`;
   if(!el){ document.body.insertAdjacentHTML('beforeend',`<div id="pickBox">${h}</div>`); } else el.innerHTML=h; }
-const drawCart=()=>{ const el=$('#cart'); if(el) el.innerHTML=cartHTML(); document.querySelectorAll('.item').forEach(b=>{ const q=b.dataset.pick!=null?pickQty(b.dataset.pick):qtyOf(b.dataset.add); const c=b.querySelector('.ct'); if(q&&!c) b.insertAdjacentHTML('beforeend',`<span class="ct">${q}</span>`); else if(c){ if(q) c.textContent=q; else c.remove(); } }); };
+const drawCart=()=>{ const el=$('#cart'); if(el) el.innerHTML=cartHTML(); drawCo(); document.querySelectorAll('.item').forEach(b=>{ const q=b.dataset.pick!=null?pickQty(b.dataset.pick):qtyOf(b.dataset.add); const c=b.querySelector('.ct'); if(q&&!c) b.insertAdjacentHTML('beforeend',`<span class="ct">${q}</span>`); else if(c){ if(q) c.textContent=q; else c.remove(); } }); };
 function menuHTML(){
   const ms=shownMenu(); if(!ms.some(c=>c.items.length)) return `<p class="empty">${esc(B[BR].name)}還沒有品項${canEdit()?'，請到「設定 → 品項管理」新增':'，請找妃妃到「設定」新增'}</p>`;
   const names=[...ms.map(c=>c.cat),...(CATS_DEF[BR]||[]).filter(n=>!ms.some(c=>c.cat===n))];
@@ -639,16 +663,54 @@ function menuHTML(){
     return `<div class="cat">${esc(c.cat)}</div><div class="items" data-cat-items="${esc(c.cat)}">${plain.map(itemTile).join('')}${subs.map(n=>subTile(c,n)).join('')}</div>`; };
   return wrap(shown.filter(c=>c.items.length).map(block).join(''));
 }
-function cartHTML(){
-  const ls=cartLines(), tot=cartTotal(), cash=!C.split&&C.pay==='cash';
-  const ok=ls.length&&!C.busy&&payOK();
-  const step=(k,v,min)=>`<div class="step"><button data-cnt="${k}" data-d="-1" aria-label="減少"${v<=min?' disabled':''}>−</button><span class="num">${v}</span><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div>`;
+function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
+  const ls=cartLines(), tot=cartTotal();
   return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextSeq()} 筆</span>`}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><span class="num">${l.qty}</span><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
-    ${ls.length?`
+  </div>
+  <div class="cart-f"><div class="tot"><span>合計 ${ls.length?cartQty()+' 件':''}</span><b class="num">$${fmt(tot)}</b></div>
+    <button class="btn primary go" data-coopen="1" ${ls.length?'':'disabled'}>結帳</button></div>`;
+}
+/* 今日預約：用收支總覽「資料管理」設定的預約日曆連結（misc/booking.url），帶入顧客姓名、電話 */
+const BKP={url:'',list:null,err:'',loading:false,open:false,day:'',unsub:null};
+const bkTW=iso=>new Date(iso).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});
+function subBooking(){ if(BKP.unsub||!FB.fs) return; BKP.unsub=FB.fs.doc('misc/booking').onSnapshot(d=>{ const u=(d.exists&&d.data().url)||''; if(u!==BKP.url){ BKP.url=u; BKP.list=null; drawCo(); } },()=>{}); }
+function bkLoadToday(force){
+  const day=todayStr(); if(!BKP.url||BKP.loading) return; if(!force&&BKP.list&&BKP.day===day) return;
+  BKP.loading=true; BKP.err=''; drawCo();
+  fetch(BKP.url+(BKP.url.includes('?')?'&':'?')+`from=${day}&days=1`,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.error) throw new Error(j.error==='unauthorized'?'預約日曆的通關密碼不對':j.error);
+      const evs=Array.isArray(j)?j:(j.events||[]);
+      BKP.list=evs.filter(e=>e.kind==='booking'&&new Date(e.start).toLocaleDateString('sv',{timeZone:'Asia/Taipei'})<=day).map(e=>({id:e.id+'|'+e.start,branch:e.branch,time:e.allDay?'全天':bkTW(e.start),name:e.name||'',people:e.people||'',item:e.item||'',
+        phone:String(e.phone||((e.details||[]).find(([k])=>/電話/.test(k))||[])[1]||'').replace(/[\s-]/g,'')}));
+      BKP.day=day; })
+    .catch(e=>{ BKP.list=null; BKP.err=(e&&e.message&&!/fetch|json|network|load/i.test(e.message))?e.message:'讀不到預約日曆，請確認網路'; })
+    .finally(()=>{ BKP.loading=false; drawCo(); });
+}
+function bkPickHTML(){
+  if(!BKP.open) return '';
+  if(BKP.loading) return '<p class="hint" style="margin:6px 0 0">讀取今日預約中…</p>';
+  if(BKP.err) return `<p class="hint" style="margin:6px 0 0">${esc(BKP.err)}</p>`;
+  const used=new Set(dayOrders().filter(o=>!o.void&&o.cust&&o.cust.bk).map(o=>o.cust.bk));
+  const ls=(BKP.list||[]).filter(b=>b.branch===BR);
+  if(!ls.length) return '<p class="hint" style="margin:6px 0 0">今天這家店沒有預約</p>';
+  return `<div class="bk-list">${ls.map((b,i)=>`<button class="bk-row" data-bkpick="${esc(b.id)}"><span class="num tm">${esc(b.time)}</span><span class="who"><b>${esc(b.name||'（沒有姓名）')}</b>${b.phone?`<span class="num">${esc(b.phone)}</span>`:''}<span class="hint">${esc([b.item,b.people?b.people+' 人':''].filter(Boolean).join('・'))}</span></span>${used.has(b.id)?'<span class="tag">已結帳</span>':''}</button>`).join('')}</div>`;
+}
+
+/* 結帳視窗：明細、來客、收款方式、收現金找零、備註 */
+const CO={open:false};
+function coHTML(){
+  const ls=cartLines(), tot=cartTotal(), cash=!C.split&&C.pay==='cash', ok=ls.length&&!C.busy&&payOK();
+  const step=(k,v,min)=>`<div class="step"><button data-cnt="${k}" data-d="-1" aria-label="減少"${v<=min?' disabled':''}>−</button><span class="num">${v}</span><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div>`;
+  return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="結帳">
+  <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・第 ${nextSeq()} 筆</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
+  <div class="co-body">
+    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">× ${l.qty}</span></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
+      <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
+    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
+      <div class="row2"><input class="tin" id="custName" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
     <div class="sec"><span class="lab">來客</span><div class="cnts">
       <div class="cnt">人數${step('people',peopleOf(),1)}</div>
       <div class="cnt">外國旅客${step('foreign',C.foreign,0)}</div>
@@ -660,11 +722,15 @@ function cartHTML(){
       <div class="quick">${[...new Set([tot,Math.ceil(tot/500)*500,Math.ceil(tot/1000)*1000,Math.ceil(tot/1000)*1000+1000])].filter(v=>v>=tot).slice(0,4).map(v=>`<button data-paid="${v}">${v===tot?'剛好':'$'+fmt(v)}</button>`).join('')}</div>
       <div class="chg" id="chg">${chgHTML()}</div>`:''}
       ${(C.split?C.sel.includes('linepay'):C.pay==='linepay')?'<p class="hint" style="margin:0">LINE Pay 目前請用店裡的收款碼收款，這裡只記錄金額。</p>':''}</div>
-    <div class="sec"><span class="lab">備註</span><input class="tin" id="noteIn" maxlength="80" placeholder="例：顧客姓名、團體" value="${esc(C.note)}"></div>`:''}
+    <div class="sec"><span class="lab">備註</span><input class="tin" id="noteIn" maxlength="80" placeholder="例：團體、加購" value="${esc(C.note)}"></div>
   </div>
-  <div class="cart-f"><div class="tot"><span>合計 ${ls.length?cartQty()+' 件':''}</span><b class="num">$${fmt(tot)}</b></div>
-    <button class="btn primary go" data-checkout="1" ${ok?'':'disabled'}>${C.busy?'處理中…':'完成結帳'}${CFG.auto&&CFG.printer!=='off'?'並印收據':''}</button></div>`;
+  <div class="co-f"><div class="tot"><span>應收</span><b class="num">$${fmt(tot)}</b></div>
+    <button class="btn primary go" data-checkout="1" ${ok?'':'disabled'}>${C.busy?'處理中…':'完成結帳'}${CFG.auto&&CFG.printer!=='off'?'並印收據':''}</button></div></div>`;
 }
+function drawCo(){ let el=$('#coBox'); if(!CO.open||!cartLines().length){ CO.open=false; if(el) el.parentNode.removeChild(el); return; }
+  const f=document.activeElement&&document.activeElement.closest('#coBox')?document.activeElement.id:null, sc=el&&el.querySelector('.co-body')?el.querySelector('.co-body').scrollTop:0;
+  if(!el){ document.body.insertAdjacentHTML('beforeend',`<div id="coBox">${coHTML()}</div>`); el=$('#coBox'); } else el.innerHTML=coHTML();
+  const b=el.querySelector('.co-body'); if(b) b.scrollTop=sc; if(f){ const i=document.getElementById(f); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } } }
 function splitHTML(){
   if(C.sel.length<2) return `<p class="hint" style="margin:0">請再選一種付款方式</p>`;
   const last=C.sel[C.sel.length-1];
@@ -674,7 +740,54 @@ function splitHTML(){
 function remHTML(){ const r=splitAmts()[C.sel[C.sel.length-1]]; return r>0?`$${fmt(r)}`:`<span style="color:var(--neg)">金額超過合計</span>`; }
 function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span class="hint">不填就當作收剛好</span>`; if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
 
+/* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
+const DC={cash:'',note:'',busy:false,doc:null,key:null,unsub:null};
+function subDayDoc(){ const k=BR+'-'+todayStr(); if(DC.key===k||!FB.fs) return; if(DC.unsub) DC.unsub(); DC.key=k; DC.doc=null; DC.cash=''; DC.note='';
+  DC.unsub=FB.fs.doc('daily/'+k).onSnapshot(d=>{ DC.doc=d.exists?d.data():null; if(T.tab==='today'&&!(document.activeElement&&document.activeElement.closest('.dayclose'))) render(); },()=>{}); }
+function daySum(){ const live=dayOrders().filter(o=>!o.void), pays={}; PAY.forEach(([k])=>{ pays[k]=sum(live.map(o=>paysOf(o)[k]||0)); });
+  return {n:live.length,revenue:sum(live.map(o=>o.total)),visitors:sum(live.map(o=>o.people||0)),foreign:sum(live.map(o=>o.foreign||0)),returning:sum(live.map(o=>o.returning||0)),pays}; }
+function dayCloseHTML(){
+  const s=daySum(), done=DC.doc&&DC.doc.closed, pos=done&&DC.doc.posClose, cashIn=DC.cash===''?null:Math.round(+DC.cash), diff=cashIn==null?null:cashIn-s.pays.cash;
+  const same=pos&&pos.revenue===s.revenue&&pos.n===s.n;
+  return `<section class="panel dayclose"><div class="ph"><h2>日結</h2><span class="hint">${done?(pos?`${esc(pos.by)} ${hm(pos.at)} 已日結${same?'':'・之後又有新交易或作廢，請再日結一次'}`:`收支總覽已經有今天的每日結帳（${esc(DC.doc.staff||'')}）`):'今天還沒日結'}</span></div>
+    <div class="dc-grid">
+      <label><span class="fl">現金點收</span><input class="tin num" id="dcCash" type="number" inputmode="numeric" min="0" placeholder="點完收銀台的現金填這裡" value="${esc(DC.cash)}"></label>
+      <div class="dc-diff"><span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${diff==null?'':`<span class="${diff?'neg':'ok'}">${diff?(diff>0?'多 ':'少 ')+'$'+fmt(Math.abs(diff)):'金額相符 ✓'}</span>`}</div>
+      <label class="wide"><span class="fl">備註</span><input class="tin" id="dcNote" maxlength="120" placeholder="例：找零金 $3,000 另放" value="${esc(DC.note)}"></label>
+    </div>
+    <div class="row2" style="justify-content:flex-end;gap:10px;margin-top:12px"><button class="btn" data-dcprint="1">印日結單</button><button class="btn primary" data-dayclose="1" ${DC.busy?'disabled':''}>${DC.busy?'處理中…':done?'重新日結':'完成日結'}</button></div>
+    <p class="hint" style="margin:8px 0 0">完成日結會把今天的營收、各收款方式和來客數寫進收支總覽的「每日結帳」，不會動到那裡的顧客紀錄、存款和押金。</p></section>`;
+}
+function dayCloseSlip(){ const s=daySum(), d=todayStr(), w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26, cashIn=DC.cash===''?null:Math.round(+DC.cash);
+  const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`, hr='<hr style="border:0;border-top:2px dashed #000;margin:8px 0">';
+  const voids=dayOrders().filter(o=>o.void);
+  return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
+    <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[BR].name)}</div><div style="text-align:center;margin:6px 0 2px">日　結</div>
+    <div style="font-size:.85em">${d}　列印 ${hm(new Date().toISOString())}　${esc(W.name||'')}</div>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('<b>營收</b>',`<b>$${fmt(s.revenue)}</b>`,'font-size:1.25em')}${row('交易筆數',s.n)}${voids.length?row('作廢',`${voids.length} 筆 $${fmt(sum(voids.map(o=>o.total)))}`):''}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${PAY.filter(([k])=>s.pays[k]).map(([k,n])=>row(n,`$${fmt(s.pays[k])}`)).join('')||row('收款','$0')}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('應有現金',`$${fmt(s.pays.cash)}`)}${cashIn==null?'':row('現金點收',`$${fmt(cashIn)}`)+row('差額',cashIn===s.pays.cash?'0':(cashIn>s.pays.cash?'+':'-')+'$'+fmt(Math.abs(cashIn-s.pays.cash)))}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('來客',s.visitors+' 人')}${row('外國旅客',s.foreign+' 人')}${row('回流客',s.returning+' 人')}</table>
+    ${DC.note.trim()?`${hr}<div style="font-size:.9em">備註：${esc(DC.note.trim())}</div>`:''}</div>`; }
+async function doDayClose(){
+  if(DC.busy) return; const s=daySum(), d=todayStr(), id=BR+'-'+d;
+  if(!s.n&&!confirm('今天沒有任何交易，還是要日結（營收 $0）嗎？')) return;
+  const cur=DC.doc;
+  if(cur&&cur.closed&&!cur.posClose&&(+cur.revenue||0)!==s.revenue&&!confirm(`收支總覽已經有人填了今天的每日結帳（營收 $${fmt(+cur.revenue||0)}），要用 POS 的 $${fmt(s.revenue)} 取代嗎？`)) return;
+  const cashIn=DC.cash===''?null:Math.round(+DC.cash);
+  const data={branch:BR,date:d,month:d.slice(0,7),revenue:s.revenue,visitors:s.visitors,foreign:s.foreign,returning:s.returning,...s.pays,
+    status:'營業',closed:true,staff:W.name||'',by:W.uid||'',updatedAt:new Date().toISOString(),
+    posClose:{at:new Date().toISOString(),by:W.name||'',n:s.n,revenue:s.revenue,cashCount:cashIn,cashDiff:cashIn==null?null:cashIn-s.pays.cash,note:DC.note.trim()}};
+  if(DC.note.trim()&&!(cur&&cur.note)) data.note=DC.note.trim();
+  DC.busy=true; render();
+  try{ await Promise.race([FB.fs.doc('daily/'+id).set(data,{merge:true}),new Promise(r=>setTimeout(r,4000))]); DC.doc={...(cur||{}),...data};
+    toast(`${B[BR].short} ${+d.slice(5,7)}/${+d.slice(8)} 日結完成，營收 $${fmt(s.revenue)}`); }
+  catch(e){ toast(e&&e.code==='permission-denied'?'沒有寫入每日結帳的權限':'日結失敗，請再試一次',4000); }
+  DC.busy=false; render();
+}
+
 function todayHTML(){
+  subDayDoc();
   const os=dayOrders(), live=os.filter(o=>!o.void), tot=sum(live.map(o=>o.total));
   const byPay=PAY.map(([k,n])=>[n,sum(live.map(o=>paysOf(o)[k]||0))]).filter(x=>x[1]);
   const d=todayStr();
@@ -685,9 +798,10 @@ function todayHTML(){
       <div><span>來客</span><b class="num">${sum(live.map(o=>o.people||0))} 人</b></div>
       ${byPay.map(([n,v])=>`<div><span>${n}</span><b class="num">$${fmt(v)}</b></div>`).join('')}
     </section>
+    ${dayCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
       <div><div class="no num">#${o.seq}</div><div class="t num">${hm(o.at)}</div></div>
-      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
+      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
       <div class="am num">$${fmt(o.total)}</div>
       <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
 }
@@ -812,13 +926,13 @@ function receiptHTML(o,test){
     ${CFG.foot?`<div style="text-align:center;margin-top:12px">${esc(CFG.foot)}</div>`:''}
     <div style="text-align:center;font-size:.75em;margin-top:6px">此為收據，非統一發票</div></div>`;
 }
-function printReceipt(o,test){
+function printReceipt(o,test){ printHTML(receiptHTML(o,test),CFG.drawer&&paysOf(o).cash&&!test,test); }
+function printHTML(html,drawer,test){
   if(CFG.printer==='off'){ if(test) toast('列印方式設為「不印收據」'); return; }
-  const html=receiptHTML(o,test);
   if(CFG.printer==='browser'){ $('#printArea').innerHTML=html; setTimeout(()=>window.print(),50); return; }
   /* Star PassPRNT：把收據 HTML 交給 App 列印，印完自動回到這個網頁 */
   const q=new URLSearchParams({back:location.href.split('#')[0],html:`<html><body style="margin:0">${html}</body></html>`,size:CFG.paper==58?'2':'3',cut:'partial',popup:'disable'});
-  if(CFG.drawer&&paysOf(o).cash&&!test) q.set('drawer','on');
+  if(drawer) q.set('drawer','on');
   location.href='starpassprnt://v1/print/nopreview?'+q.toString();
 }
 
@@ -832,14 +946,14 @@ async function checkout(){
   const id=`${BR}-${date}-${pad(seq).padStart(3,'0')}-${Math.random().toString(36).slice(2,6)}`;
   const o={id,branch:BR,date,month:date.slice(0,7),seq,at:now.toISOString(),
     items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt})),
-    total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.foreign,returning:C.returning,
+    total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.foreign,returning:C.returning,cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
     note:C.note.trim(),staff:W.name,by:W.uid,void:null};
   C.busy=true; drawCart();
   /* 沒有網路時 Firestore 會先存在這台 iPad，連線後自動上傳；不讓結帳卡住 */
   const w=FB.fs.doc('posorders/'+id).set(o);
   const r=await Promise.race([w.then(()=>'ok',e=>e),new Promise(res=>setTimeout(()=>res('later'),2500))]);
   if(r!=='ok'&&r!=='later'){ C.busy=false; drawCart(); toast(r&&r.code==='permission-denied'?'沒有寫入權限：Firebase 規則需要開放 posorders':'結帳失敗，請再試一次',4000); return; }
-  T.orders[id]=o; C=newCart(); render();
+  T.orders[id]=o; C=newCart(); CO.open=false; drawCo(); render();
   ylRecordSale(o,ls);
   toast(`第 ${seq} 筆 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
   if(CFG.auto) printReceipt(o);
@@ -913,8 +1027,14 @@ function dragEnd(){
 }
 document.addEventListener('pointerup',dragEnd); document.addEventListener('pointercancel',dragEnd);
 
+const t0=(ev,k)=>{ const b=ev.target.closest('button'); return !!(b&&b.dataset[k]!=null); };
 document.addEventListener('click',ev=>{
   if(ev.target.id==='pickBox'){ PICK=null; drawPick(); return; }
+  if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; drawCo(); } return; }
+  if(t0(ev,'coopen')){ CO.open=true; BKP.open=false; drawCo(); return; }
+  if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawCo(); if(BKP.open) bkLoadToday(); return; }
+  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; if(k.people&&+k.people>0) C.people=+k.people; } BKP.open=false; drawCo(); return; } }
+  if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; drawCo(); } return; }
   if(ev.target.id==='whoBox'){ WHO.open=false; drawWho(); return; }
   const t=ev.target.closest('button'); if(!t) return; const d=t.dataset;
   if((d.add||d.pick!=null)&&Date.now()<DRAG.until) return;
@@ -946,6 +1066,8 @@ document.addEventListener('click',ev=>{
   else if(d.paid){ C.paid=d.paid; drawCart(); }
   else if(d.clear){ C=newCart(); drawCart(); }
   else if(d.checkout) checkout();
+  else if(d.dayclose){ doDayClose(); }
+  else if(d.dcprint){ if(CFG.printer==='off'){ toast('列印方式設為「不印收據」，到設定改'); return; } printHTML(dayCloseSlip(),false); }
   else if(d.reprint){ const o=T.orders[d.reprint]; if(o) printReceipt(o); }
   else if(d.void) voidOrder(d.void);
   else if(d.cfg){ let v=d.v; if(v==='true'||v==='false') v=v==='true'; else if(/^\d+$/.test(v)) v=+v; CFG[d.cfg]=v; saveCfg(); render(); }
@@ -965,6 +1087,9 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.id==='custName'||t.id==='custPhone'){ C.cust={...C.cust,[t.id==='custName'?'name':'phone']:t.value}; }
+  else if(t.id==='dcNote') DC.note=t.value;
+  else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el){ const s=daySum(), v=t.value===''?null:Math.round(+t.value), df=v==null?null:v-s.pays.cash; el.innerHTML=`<span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}`; } }
   else if(t.dataset.mec!=null){ meDraft()[+t.dataset.mec].cat=t.value; meDirty(); }
   else if(t.dataset.mei){ const [ci,ii]=t.dataset.mei.split('.').map(Number); meDraft()[ci].items[ii][t.dataset.k]=t.dataset.k==='price'?t.value:t.value; meDirty(); }
   else if(t.id==='cfgHead'){ CFG.head=t.value; saveCfg(); }
@@ -999,16 +1124,16 @@ setInterval(()=>{ if(W.name) subOrders(); },60000);  /* 過了午夜自動換到
 function subMenu(){
   if(FB.menuUnsub) return;
   FB.menuUnsub=FB.fs.doc('misc/posmenu').onSnapshot(d=>{ const v=d.exists?d.data():{}; MENUS={...JSON.parse(JSON.stringify(MENU_DEF)),...Object.fromEntries(Object.keys(B).filter(k=>Array.isArray(v[k])).map(k=>[k,v[k]]))}; VORD=v.vendOrder||{}; VFLAT={'日日野餐':true,...(v.vendFlat||{})}; seedMenu(v); subVendors(vendTokens(v)); buildItems();
-    if(T.tab==='reg'){ if(document.activeElement&&document.activeElement.matches('#cart input')) drawCart(); else render(); } else if(T.tab==='set'&&!ME.dirty){ ME.draft=null; render(); } },()=>{});
+    if(T.tab==='reg'){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='set'&&!ME.dirty){ ME.draft=null; render(); } },()=>{});
 }
 function applyAuth(){
   const u=FB.auth.currentUser;
-  if(!u){ W.name=null; W.admin=false; if(FB.unsub){FB.unsub();FB.unsub=null;FB.day=null;} if(FB.menuUnsub){FB.menuUnsub();FB.menuUnsub=null;} render(); return; }
+  if(!u){ W.name=null; W.admin=false; if(FB.unsub){FB.unsub();FB.unsub=null;FB.day=null;} if(FB.menuUnsub){FB.menuUnsub();FB.menuUnsub=null;} if(BKP.unsub){BKP.unsub();BKP.unsub=null;BKP.url='';} render(); return; }
   if(!P.loaded||!P.staff||A.busy) return;
   const n=nameOfEmail(u.email);
   if(!n){ FB.auth.signOut(); A.err='這個帳號已被移除或重設密碼，請重新選擇名字登入'; return; }
   let c=n; try{ const s=localStorage.getItem('pos.cashier'); if(s&&people().some(p=>p.name===s)) c=s; }catch(e){}
-  const was=W.name; W.acct=n; W.uid=u.uid; setCashier(c); subOrders(); subMenu(); if(!was) render(); else renderWho();
+  const was=W.name; W.acct=n; W.uid=u.uid; setCashier(c); subOrders(); subMenu(); subBooking(); if(!was) render(); else renderWho();
 }
 /* 卡在讀取中：清掉這台 iPad 的 Firebase 暫存和網頁暫存，再重新載入（沒上傳的交易會先等它上傳） */
 async function fixCache(){
