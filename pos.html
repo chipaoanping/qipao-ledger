@@ -196,6 +196,8 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .sec .lab{font-size:13px;color:var(--ink-2);font-weight:500}
 .cnts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cnt{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--ink-2)}
+.cin{width:100%;max-width:150px;text-align:center;font-size:18px;font-weight:700;padding:8px}.cin.miss{border-color:var(--neg);background:#fff5f3}
+.req{font-size:12px;color:var(--neg);font-weight:600;margin-left:4px}.miss-note{margin:8px 0 0;font-size:13px;color:var(--neg);text-align:center}
 .pays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pays button{border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:9px 4px;font-size:14px;font-weight:500}
 .pays button[aria-pressed="true"]{border-color:var(--wine);background:var(--wine);color:#fffaf2}
@@ -661,7 +663,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',note:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -684,7 +686,9 @@ const cartSub=()=>sum(cartLines().map(l=>l.amt));
 const orderOff=()=>discOff(cartSub(),C.odisc);
 const cartTotal=()=>cartSub()-orderOff();
 const cartQty=()=>sum(cartLines().map(l=>l.qty));
-const peopleOf=()=>C.people??cartQty();
+const peopleOf=()=>Math.max(0,parseInt(C.people,10)||0);
+const GUESTS=['people','foreign','returning'];
+const guestOK=()=>GUESTS.every(k=>String(C[k]??'').trim()!=='');  /* 來客三格都必填（沒有就填 0） */
 /* 分開付款：前面幾種各自填金額，最後一種自動補足剩下的 */
 const splitAmts=()=>{ const o={}, ks=C.sel; ks.slice(0,-1).forEach(k=>{o[k]=Math.round(+C.amt[k]||0);}); if(ks.length) o[ks[ks.length-1]]=cartTotal()-sum(Object.values(o)); return o; };
 const splitOK=()=>{ const a=splitAmts(); return C.sel.length>=2&&Object.values(a).every(v=>v>0); };
@@ -806,7 +810,7 @@ function bkPickHTML(){
 /* 結帳視窗：明細、來客、收款方式、收現金找零、備註 */
 const CO={open:false};
 function coHTML(){
-  const ls=cartLines(), tot=cartTotal(), cash=!C.split&&C.pay==='cash', ok=ls.length&&!C.busy&&payOK();
+  const ls=cartLines(), tot=cartTotal(), cash=!C.split&&C.pay==='cash', ok=ls.length&&!C.busy&&payOK()&&guestOK();
   const step=(k,v,min)=>`<div class="step"><button data-cnt="${k}" data-d="-1" aria-label="減少"${v<=min?' disabled':''}>−</button><span class="num">${v}</span><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div>`;
   return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="結帳">
   <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・今日第 ${nextSeq()} 筆（單號 ${esc(B[BR].prefix)}${todayStr().replace(/-/g,"").slice(2,6)}-${pad(nextNo()).padStart(3,"0")}）</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
@@ -818,10 +822,9 @@ function coHTML(){
       <div class="co-line"><span class="lab">整筆優惠</span>${discUI('od','_order',C.odisc,C.dopen._order||orderOff())}</div>
       ${orderOff()?`<div class="co-line"><span>小計</span><span class="num">$${fmt(cartSub())}</span></div><div class="co-line"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
-    <div class="sec"><span class="lab">來客</span><div class="cnts">
-      <div class="cnt">人數${step('people',peopleOf(),1)}</div>
-      <div class="cnt">外國旅客${step('foreign',C.foreign,0)}</div>
-      <div class="cnt">回流客${step('returning',C.returning,0)}</div></div></div>
+    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">來客 <span class="req">必填</span></span><span class="hint">用鍵盤輸入，沒有就填 0</span></div><div class="cnts">
+      ${[['people','人數'],['foreign','外國旅客'],['returning','回流客']].map(([k,n])=>`<label class="cnt">${n}<input class="tin num cin${String(C[k]??'').trim()===''?' miss':''}" id="cin-${k}" data-cin="${k}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="必填" autocomplete="off" value="${esc(String(C[k]??''))}"></label>`).join('')}</div>
+      ${guestOK()?'':'<p class="miss-note">請填好人數、外國旅客、回流客才能完成結帳</p>'}</div>
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">收款方式</span><span class="hint">${C.split?'分開付款・再按一次取消':'按兩個就分開付款'}</span></div>
       <div class="pays">${PAY.map(([k,n])=>`<button data-pay="${k}" aria-pressed="${C.split?C.sel.includes(k):C.pay===k}">${n}</button>`).join('')}</div>
       ${C.split?splitHTML():''}
@@ -1092,6 +1095,7 @@ function printHTML(html,drawer,test){
 async function checkout(){
   const ls=cartLines(); if(!ls.length||C.busy) return;
   const tot=cartTotal(), paid=!C.split&&C.pay==='cash'?(C.paid===''?tot:Math.round(+C.paid)):0;
+  if(!guestOK()){ toast('請填好來客人數'); return; }
   if(!payOK()){ toast(C.split?'分開付款的金額不對':'收的現金不夠'); return; }
   const pays=C.split?splitAmts():{[C.pay]:tot};
   const now=new Date(), date=todayStr(), seq=nextSeq(), no=nextNo();
@@ -1099,7 +1103,7 @@ async function checkout(){
   const o={id,branch:BR,date,month:date.slice(0,7),seq,mno:no,at:now.toISOString(),
     items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt,...(l.note.trim()?{note:l.note.trim()}:{}),...(l.disc?{gross:l.gross,disc:l.disc,dlabel:l.dlabel}:{})})),
     ...(orderOff()?{sub:cartSub(),odisc:{amt:orderOff(),label:discLabel(C.odisc)}}:{}),
-    total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.foreign,returning:C.returning,cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
+    total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:Math.max(0,parseInt(C.foreign,10)||0),returning:Math.max(0,parseInt(C.returning,10)||0),cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
     note:C.note.trim(),staff:W.name,by:W.uid,void:null};
   C.busy=true; drawCart();
   /* 沒有網路時 Firestore 會先存在這台 iPad，連線後自動上傳；不讓結帳卡住 */
@@ -1186,7 +1190,7 @@ document.addEventListener('click',ev=>{
   if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(t0(ev,'coopen')){ CO.open=true; BKP.open=!!BKP.url&&!C.cust.name&&!C.cust.phone; drawCo(); if(BKP.open) bkLoadToday(); return; }  /* 還沒填顧客：自動列出今日預約 */
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
-  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; if(k.people&&+k.people>0) C.people=+k.people; } BKP.open=false; drawCart(); return; } }
+  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; } BKP.open=false; drawCart(); return; } }
   if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(ev.target.id==='rcBox'){ RC.id=null; drawRc(); return; }
   if(ev.target.id==='whoBox'){ WHO.open=false; drawWho(); return; }
@@ -1210,7 +1214,7 @@ document.addEventListener('click',ev=>{
     FB.fs.doc('misc/posmenu').set({vendorTokens:{[cat]:''},...(cat===SEKAI_CAT?{sekaiToken:''}:{}),updatedAt:new Date().toISOString(),by:W.name||''},{merge:true}).then(()=>toast('已取消連結')).catch(()=>toast('沒存成功，請再試一次',3500)); }
   else if(d.me) meAction(d);
   else if(d.add){ C.lines[d.add]=qtyOf(d.add)+1; drawCart(); }
-  else if(d.qty){ C.lines[d.qty]=Math.max(0,qtyOf(d.qty)+(+d.d)); if(!C.lines[d.qty]) delete C.lines[d.qty]; if(C.people!=null&&C.people>cartQty()&&!cartQty()) C.people=null; drawCart(); }
+  else if(d.qty){ C.lines[d.qty]=Math.max(0,qtyOf(d.qty)+(+d.d)); if(!C.lines[d.qty]) delete C.lines[d.qty]; drawCart(); }
   else if(d.cnt){ const k=d.cnt, cur=k==='people'?peopleOf():C[k]; C[k]=Math.max(k==='people'?1:0,cur+(+d.d)); drawCart(); }
   else if(d.pay){ const k=d.pay;  /* 按一個＝單一付款；再按另一個＝分開付款；分開付款時再按一次取消那一個 */
     if(C.auto){ C.auto=false; C.pay=k; }  /* 預設的現金還沒動過：第一下直接換 */
@@ -1258,6 +1262,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.classList.toggle('miss',v===''); const g=$('[data-checkout]'); if(g) g.disabled=!(cartLines().length&&!C.busy&&payOK()&&guestOK()); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
   else if(t.dataset.dv!=null){ const k=t.dataset.dv; if(k==='_order') C.odisc={...C.odisc,v:t.value}; else C.ldisc={...C.ldisc,[k]:{...(C.ldisc[k]||{t:'amt'}),v:t.value}}; drawCart(); }
   else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
   else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
