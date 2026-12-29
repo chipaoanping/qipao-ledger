@@ -728,7 +728,7 @@ function render(){
   renderWho();
   $('#tabs').hidden=!W.name; $('#brTabs').hidden=!W.name;
   document.querySelectorAll('#brTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.br===BR)));
-  $('#brName').textContent=`${B[BR].short}收銀`; { const se=$('#brSeal'); se.classList.toggle('logo',BR==='qp'); se.innerHTML=BR==='qp'?'<img src="img/logo-qp.png" alt="旗跑">':'旗'; } $('#brSub').textContent=B[BR].name;
+  $('#brName').textContent=`${B[BR].short}收銀`; { const se=$('#brSeal'); se.innerHTML=`<img src="img/logo-${BR}.png" alt="${B[BR].short}">`; } $('#brSub').textContent=B[BR].name;
   const mt=document.querySelector('#tabs [data-tab=menu]'); if(mt) mt.hidden=!(W.name&&canEdit()); if(T.tab==='menu'&&W.name&&!canEdit()) T.tab='reg';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===T.tab)));
   if(!W.name){ renderLogin(); return; }
