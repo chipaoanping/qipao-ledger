@@ -159,7 +159,12 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .lopts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lopt{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink-2)}
 .lopt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .me-opt{grid-column:1/-1;font-size:14px}
-.me-grp{max-width:170px}
+.me-grps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}.me-grps>b{font-size:14px;margin-right:4px}
+.me-gchip{border:1px solid var(--jade);background:var(--jade);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}.me-gchip span{margin-left:6px;font-size:12px;opacity:.8;font-weight:400}
+.me-gadd{border:1px dashed var(--jade);background:transparent;color:var(--jade);border-radius:999px;padding:6px 12px;font-size:14px}
+.me-gpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}.me-gpick .hint{font-size:13px;margin-right:2px}
+.me-gpick button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink-2)}
+.me-gpick button[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:#fff}
 .me-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .me-tabs button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink-2)}
 .me-tabs button span{margin-left:6px;font-size:12px;color:var(--ink-3)}
@@ -544,6 +549,7 @@ const menuOf=(b=BR)=>MENUS[b]||[];
 const SEKAI_CAT='世界漂亮在台協會', VEND_BR='yl';
 const VEND={};
 let VFLAT={'日日野餐':true};  /* 直接列商品、不跳視窗的分類：misc/posmenu.vendFlat = {分類: true/false} */
+let GRPS={};  /* 大項目清單：misc/posmenu.grps = {qp:[名稱…], yl:[…]}，在品項管理建立 */
 let VORD={};  /* 小分類格子的順序：misc/posmenu.vendOrder = {分類: [小分類,…]} */  /* 分類 -> {token,brand,items,err,unsub} */
 const YL_FB={apiKey:"AIzaSyDOsCh1jSjmT3hblwB__7d48BHft-fJ3i4",authDomain:"yongle-708a9.firebaseapp.com",projectId:"yongle-708a9",storageBucket:"yongle-708a9.firebasestorage.app",messagingSenderId:"324198441163",appId:"1:324198441163:web:5103ffcbec47a244c5bb4e"};
 /* 品項代碼：整串（分類|貨號|品名）算雜湊，名字很長也不會撞號 */
@@ -930,20 +936,21 @@ function setHTML(){
 /* ---------- 品項管理（所有店員） ---------- */
 const MENU_EDITORS=['郁雯'];
 const canEdit=()=>!!W.name;  /* 所有店員都能改品項 */
-const ME={b:null,draft:null,dirty:false,busy:false,sel:0};  /* sel：品項管理目前打開的分類 */
-const meDraft=()=>{ if(!ME.draft||ME.b!==BR){ ME.b=BR; const d=JSON.parse(JSON.stringify(menuOf())); if(!d.length) (CATS_DEF[BR]||[]).forEach(n=>d.push({cat:n,items:[]})); ME.draft=d; ME.dirty=false; } return ME.draft; };
+const ME={b:null,draft:null,grps:null,dirty:false,busy:false,sel:0};  /* sel：品項管理目前打開的分類 */
+const meDraft=()=>{ if(!ME.draft||ME.b!==BR){ ME.b=BR; const d=JSON.parse(JSON.stringify(menuOf())); if(!d.length) (CATS_DEF[BR]||[]).forEach(n=>d.push({cat:n,items:[]})); ME.draft=d; ME.grps=[...new Set([...(GRPS[BR]||[]),...d.map(c=>(c.grp||'').trim())].filter(Boolean))]; ME.dirty=false; } return ME.draft; };
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function menuEditHTML(){
   const cats=meDraft(), up='↑', dn='↓'; ME.sel=Math.max(0,Math.min(ME.sel||0,cats.length-1));
   return `<section class="panel set me" style="max-width:820px;margin-bottom:16px">
     <div class="row2" style="justify-content:space-between;flex-wrap:wrap"><div><b>品項管理・${esc(B[BR].name)}</b><p class="hint" style="margin:4px 0 0">改好按「儲存品項」，所有收銀裝置會一起更新。切換上方「旗跑／旗時」可以編輯另一間店。</p></div>
       <div class="row2"><button class="btn" data-me="reset" ${ME.dirty?'':'disabled'}>還原</button><button class="btn primary" data-me="save" ${ME.dirty&&!ME.busy?'':'disabled'}>${ME.busy?'儲存中…':'儲存品項'}</button></div></div>
-    <datalist id="meGrps">${[...new Set(cats.map(c=>(c.grp||'').trim()).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
-    <p class="hint" style="margin:10px 0 0">「大項目」填一樣名字的分類，收銀時會收在同一個大項目底下，點了才展開。</p>
+    <div class="me-grps"><b>大項目</b>${ME.grps.map((g,gi)=>`<button class="me-gchip" data-megr="${gi}" title="點一下改名或刪除">${esc(g)}<span>${cats.filter(c=>(c.grp||'').trim()===g).length} 類</span></button>`).join('')}<button class="me-gadd" data-me="gadd">＋ 新增大項目</button></div>
+    <p class="hint" style="margin:6px 0 0">在下面每個分類勾選它屬於哪個大項目，收銀時左邊會收在綠色大項目底下，點了才展開。點大項目可以改名或刪除。</p>
     <div class="me-tabs">${cats.map((c,ci)=>`<button data-mesel="${ci}" aria-pressed="${ci===ME.sel}">${esc(c.cat||'（未命名）')}<span>${c.items.length}</span></button>`).join('')}<button data-me="cadd" class="me-tadd">＋ 新增分類</button></div>
     ${cats.map((c,ci)=>ci!==ME.sel?'':`<div class="me-cat">
-      <div class="me-ch"><input class="tin" data-mec="${ci}" value="${esc(c.cat)}" placeholder="分類名稱" maxlength="20" aria-label="分類名稱"><input class="tin me-grp" data-meg="${ci}" value="${esc(c.grp||'')}" placeholder="大項目（可空白）" maxlength="20" aria-label="大項目" list="meGrps">
+      <div class="me-ch"><input class="tin" data-mec="${ci}" value="${esc(c.cat)}" placeholder="分類名稱" maxlength="20" aria-label="分類名稱">
         <button class="btn ghost" data-me="cup" data-ci="${ci}" ${ci?'':'disabled'} aria-label="分類往上">${up}</button><button class="btn ghost" data-me="cdn" data-ci="${ci}" ${ci<cats.length-1?'':'disabled'} aria-label="分類往下">${dn}</button><button class="btn ghost danger" data-me="cdel" data-ci="${ci}">刪除分類</button></div>
+      <div class="me-gpick"><span class="hint">屬於大項目</span>${['',...ME.grps].map(g=>`<button data-mepk="${ci}" data-g="${esc(g)}" aria-pressed="${(c.grp||'').trim()===g}">${(c.grp||'').trim()===g?'✓ ':''}${g?esc(g):'不放大項目'}</button>`).join('')}${ME.grps.length?'':'<span class="hint">（先在上面按「＋ 新增大項目」）</span>'}</div>
       ${c.items.map((it,ii)=>`<div class="me-row"><input class="tin me-mk" data-mei="${ci}.${ii}" data-k="mark" value="${esc(it.mark)}" maxlength="4" aria-label="圖示字" placeholder="自動"><select class="tin me-tn" data-mei="${ci}.${ii}" data-k="tone" aria-label="圖示顏色">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${(it.tone||'')===k?' selected':''}>${v}</option>`).join('')}</select><input class="tin" data-mei="${ci}.${ii}" data-k="name" value="${esc(it.name)}" maxlength="30" placeholder="品項名稱" aria-label="品項名稱"><select class="tin me-sel" data-memv="${ci}.${ii}" aria-label="分類">${cats.map((o,oi)=>`<option value="${oi}"${oi===ci?' selected':''}>${esc(o.cat||'（未命名）')}</option>`).join('')}</select><span class="me-pr">$<input class="tin num" data-mei="${ci}.${ii}" data-k="price" type="number" inputmode="numeric" min="0" step="1" value="${esc(it.price)}" aria-label="價格"></span>
         <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項"></div>`).join('')}
       <button class="btn" data-me="iadd" data-ci="${ci}">＋ 新增品項</button></div>`).join('')}
@@ -960,6 +967,7 @@ function meAction(d){
     case 'idel': cats[ci].items.splice(ii,1); break;
     case 'iup': swap(cats[ci].items,ii,ii-1); break;
     case 'idn': swap(cats[ci].items,ii,ii+1); break;
+    case 'gadd': { const n=(prompt('新的大項目名稱（例如：旗袍租借）')||'').trim().slice(0,20); if(!n) return; if(ME.grps.includes(n)){ toast('已經有「'+n+'」了'); return; } ME.grps.push(n); break; }
     case 'reset': ME.draft=null; render(); return;
     case 'save': saveMenu(); return;
   }
@@ -971,7 +979,7 @@ async function saveMenu(){
   const bad=cats.flatMap(c=>c.items).filter(i=>!i.price&&!i.id.startsWith('lu-')&&i.id!=='yg-bag-gift'&&!i.id.startsWith('ya-'));  /* 盧經堂月結品項、滿額贈品、旗時配件本來就是 $0 */
   if(bad.length&&!confirm(`${bad.map(i=>i.name).join('、')} 的價格是 0，確定要儲存嗎？`)) return;
   ME.busy=true; render();
-  try{ await FB.fs.doc('misc/posmenu').set({[BR]:cats,updatedAt:new Date().toISOString(),by:W.name||''},{merge:true}); MENUS[BR]=cats; buildItems(); ME.draft=null; ME.busy=false; render(); toast('品項已儲存'); }
+  try{ await FB.fs.doc('misc/posmenu').set({[BR]:cats,grps:{...GRPS,[BR]:ME.grps||[]},updatedAt:new Date().toISOString(),by:W.name||''},{merge:true}); MENUS[BR]=cats; GRPS={...GRPS,[BR]:ME.grps||[]}; buildItems(); ME.draft=null; ME.busy=false; render(); toast('品項已儲存'); }
   catch(e){ ME.busy=false; render(); toast(e&&e.code==='permission-denied'?'沒有修改權限':'儲存失敗，請再試一次',3500); }
 }
 
@@ -1207,6 +1215,14 @@ document.addEventListener('click',ev=>{
   else if(d.dayclose){ doDayClose(); }
   else if(d.dcprint){ if(CFG.printer==='off'){ toast('列印方式設為「不印收據」，到設定改'); return; } printHTML(dayCloseSlip(),false); }
   else if(d.mesel!=null){ ME.sel=+d.mesel; render(); }
+  else if(d.mepk!=null){ const c=meDraft()[+d.mepk]; if(!c) return; if(d.g) c.grp=d.g; else delete c.grp; ME.dirty=true; render(); }
+  else if(d.megr!=null){ meDraft(); const gi=+d.megr, old=ME.grps[gi]; if(old==null) return;
+    const n=prompt(`大項目「${old}」改成什麼名字？\n（清空按確定＝刪除這個大項目，底下的分類和品項會保留）`,old); if(n==null) return;
+    const nn=n.trim().slice(0,20);
+    if(!nn){ ME.grps.splice(gi,1); meDraft().forEach(c=>{ if((c.grp||'').trim()===old) delete c.grp; }); }
+    else if(nn!==old){ if(ME.grps.includes(nn)){ toast('已經有「'+nn+'」了'); return; } ME.grps[gi]=nn; meDraft().forEach(c=>{ if((c.grp||'').trim()===old) c.grp=nn; }); }
+    else return;
+    ME.dirty=true; render(); }
   else if(d.dopen!=null){ C.dopen={...C.dopen,[d.dopen]:true}; drawCart(); const i=document.getElementById(d.dopen==='_order'?'od':'ld-'+d.dopen); if(i) i.focus(); }
   else if(d.dt!=null){ const k=d.dt, cur=k==='_order'?C.odisc:(C.ldisc[k]||{t:'amt',v:''}), nv={t:d.t,v:cur.t===d.t?cur.v:''}; if(k==='_order') C.odisc=nv; else C.ldisc={...C.ldisc,[k]:nv}; drawCart(); const i=document.getElementById(k==='_order'?'od':'ld-'+k); if(i) i.focus(); }
   else if(d.dclear!=null){ const k=d.dclear; if(k==='_order') C.odisc={t:'amt',v:''}; else { const x={...C.ldisc}; delete x[k]; C.ldisc=x; } const o={...C.dopen}; delete o[k]; C.dopen=o; drawCart(); }
@@ -1294,7 +1310,7 @@ function subMonth(){
 setInterval(()=>{ if(W.name){ subOrders(); subMonth(); } },60000);  /* 過了午夜自動換到新的一天 */
 function subMenu(){
   if(FB.menuUnsub) return;
-  FB.menuUnsub=FB.fs.doc('misc/posmenu').onSnapshot(d=>{ const v=d.exists?d.data():{}; MENUS={...JSON.parse(JSON.stringify(MENU_DEF)),...Object.fromEntries(Object.keys(B).filter(k=>Array.isArray(v[k])).map(k=>[k,v[k]]))}; VORD=v.vendOrder||{}; VFLAT={'日日野餐':true,...(v.vendFlat||{})}; seedMenu(v); subVendors(vendTokens(v)); buildItems();
+  FB.menuUnsub=FB.fs.doc('misc/posmenu').onSnapshot(d=>{ const v=d.exists?d.data():{}; MENUS={...JSON.parse(JSON.stringify(MENU_DEF)),...Object.fromEntries(Object.keys(B).filter(k=>Array.isArray(v[k])).map(k=>[k,v[k]]))}; VORD=v.vendOrder||{}; GRPS=v.grps||{}; VFLAT={'日日野餐':true,...(v.vendFlat||{})}; seedMenu(v); subVendors(vendTokens(v)); buildItems();
     if(T.tab==='reg'){ if(document.activeElement&&document.activeElement.matches('#cart input,#coBox input')) drawCart(); else render(); } else if(T.tab==='menu'&&!ME.dirty){ ME.draft=null; render(); } },()=>{});
 }
 function applyAuth(){
