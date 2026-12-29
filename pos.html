@@ -46,6 +46,7 @@ button{cursor:pointer}
 .top>*{flex:none}.tabs button,.who,.net{white-space:nowrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .seal{width:40px;height:40px;border-radius:50%;background:var(--wine);color:#f1d08a;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:19px;transform:rotate(-4deg)}
+.seal.logo{width:48px;height:48px;background:none;transform:none}.seal.logo img{width:100%;height:100%;display:block}
 .brand b{font-family:var(--f-display);font-size:20px;letter-spacing:.08em}
 .brand small{display:block;color:var(--ink-3);font-size:12px;letter-spacing:.1em}
 .brand .reload{margin-left:6px;padding:6px 12px;font-size:14px;white-space:nowrap}
@@ -319,7 +320,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="seal">旗</div><div><b id="brName">旗跑收銀</b><small id="brSub">旗跑・安平</small></div><button class="btn reload" id="reloadBtn" type="button" title="重新整理" aria-label="重新整理">↻ 重新整理</button></div>
+  <div class="brand"><div class="seal logo" id="brSeal"><img src="img/logo-qp.png" alt="旗跑"></div><div><b id="brName">旗跑收銀</b><small id="brSub">旗跑・安平</small></div><button class="btn reload" id="reloadBtn" type="button" title="重新整理" aria-label="重新整理">↻ 重新整理</button></div>
   <nav class="tabs" id="brTabs" hidden><button data-br="qp" aria-pressed="true">旗跑</button><button data-br="yl" aria-pressed="false">旗時</button></nav>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="reg" aria-pressed="true">收銀</button>
@@ -727,7 +728,7 @@ function render(){
   renderWho();
   $('#tabs').hidden=!W.name; $('#brTabs').hidden=!W.name;
   document.querySelectorAll('#brTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.br===BR)));
-  $('#brName').textContent=`${B[BR].short}收銀`; $('#brSub').textContent=B[BR].name;
+  $('#brName').textContent=`${B[BR].short}收銀`; { const se=$('#brSeal'); se.classList.toggle('logo',BR==='qp'); se.innerHTML=BR==='qp'?'<img src="img/logo-qp.png" alt="旗跑">':'旗'; } $('#brSub').textContent=B[BR].name;
   const mt=document.querySelector('#tabs [data-tab=menu]'); if(mt) mt.hidden=!(W.name&&canEdit()); if(T.tab==='menu'&&W.name&&!canEdit()) T.tab='reg';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===T.tab)));
   if(!W.name){ renderLogin(); return; }
