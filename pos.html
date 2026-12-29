@@ -100,9 +100,11 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .ci-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-q{display:flex;align-items:center;gap:4px}.ci-a{text-align:right;white-space:nowrap}
 .ci-x{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}.ci-x .disc,.ci-x .disc-btn{margin-top:0}.ci-x .disc-btn{margin-left:auto}.ci-note{flex:1 1 auto}
 .co-item .qin{width:52px;border:1px solid var(--rule);border-radius:8px}
-.co-tot{border-top:1px solid var(--rule);padding-top:6px;margin-top:2px}
+.co-tot{border-top:0;padding:8px 12px;margin-top:6px;background:#f9dcc0;border-radius:10px;color:var(--ink)}  /* 合計：橘色底 */
 .co-f{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px;display:grid;gap:10px}
-.co-f .tot{display:flex;justify-content:space-between;align-items:baseline}
+.co-f .tot{display:flex;justify-content:space-between;align-items:baseline;background:#f9dcc0;border-radius:12px;padding:6px 14px;color:var(--ink)}  /* 應收：橘色底 */
+.mix-btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}.mix-btn small{font-size:11.5px;color:var(--ink-3);margin-left:2px}
+.mix-btn[aria-pressed="true"]{background:var(--bc);border-color:var(--bc);color:#fffaf2}.mix-btn[aria-pressed="true"] small{color:inherit;opacity:.85}
 .co-f .tot b{font-family:var(--f-display);font-size:30px;color:var(--wine)}
 .bk-list{display:grid;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
 .bk-row{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:9px 12px;font:inherit;color:inherit;cursor:pointer}
@@ -826,11 +828,11 @@ function coHTML(){
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">來客 <button class="ng-btn" data-noguest="1" aria-pressed="${!!C.noguest}">${C.noguest?'✓ ':''}非體驗不計算人數</button></span></div><div class="cnts"${C.noguest?' hidden':''}>
       ${[['people','人數'],['foreign','外國旅客'],['returning','回流客']].map(([k,n])=>`<div class="cnt">${n}<div class="step${!C.noguest&&GUESTS.includes(k)&&String(C[k]??'').trim()===''?' miss':''}"><button data-cnt="${k}" data-d="-1" aria-label="減少">−</button><input class="num qin cin" id="cin-${k}" data-cin="${k}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="${GUESTS.includes(k)?'':'0'}" autocomplete="off" value="${esc(String(C[k]??''))}" style="${qinW(String(C[k]??'')||'000')}" aria-label="${n}"><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div></div>`).join('')}</div>
 </div>
-    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">收款方式</span><span class="hint">${C.split?'分開付款・再按一次取消':'按兩個就分開付款'}</span></div>
+    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">收款方式</span><button class="mix-btn" data-mix="1" aria-pressed="${!!C.split}">${C.split?'✓ ':''}混合支付<small>（使用2種以上支付方式）</small></button></div>
       <div class="pays">${PAY.map(([k,n])=>`<button data-pay="${k}" aria-pressed="${C.split?C.sel.includes(k):C.pay===k}">${n}</button>`).join('')}</div>
       ${C.split?splitHTML():''}
-      ${cash?`<div class="row2"><span class="lab" style="white-space:nowrap">收現金</span><input class="tin num" id="paidIn" type="number" inputmode="numeric" min="0" step="1" placeholder="${tot}" value="${esc(C.paid)}"></div>
-      <div class="quick">${[...new Set([tot,Math.ceil(tot/500)*500,Math.ceil(tot/1000)*1000,Math.ceil(tot/1000)*1000+1000])].filter(v=>v>=tot).slice(0,4).map(v=>`<button data-paid="${v}">${v===tot?'剛好':'$'+fmt(v)}</button>`).join('')}</div>
+      ${cash?`<div class="row2"><span class="lab" style="white-space:nowrap">收現金</span><input class="tin num" id="paidIn" type="number" inputmode="numeric" min="0" step="1" placeholder="${tot}" value="${esc(C.paid===''?String(tot):C.paid)}" onfocus="this.select()"></div>
+      <div class="quick">${[...new Set([tot,Math.ceil(tot/500)*500,Math.ceil(tot/1000)*1000,Math.ceil(tot/1000)*1000+1000])].filter(v=>v>tot).slice(0,3).map(v=>`<button data-paid="${v}">$${fmt(v)}</button>`).join('')}</div>
       <div class="chg" id="chg">${chgHTML()}</div>`:''}
       ${(C.split?C.sel.includes('linepay'):C.pay==='linepay')?'<p class="hint" style="margin:0">LINE Pay 目前請用店裡的收款碼收款，這裡只記錄金額。</p>':''}</div>
     <div class="sec"><span class="lab">備註</span><input class="tin" id="noteIn" maxlength="80" placeholder="例：團體、加購" value="${esc(C.note)}"></div>
@@ -849,7 +851,7 @@ function splitHTML(){
     +`<div class="chg"><span>${payName(last)}（剩下的）</span><b class="num" id="splitRem">${remHTML()}</b></div>`;
 }
 function remHTML(){ const r=splitAmts()[C.sel[C.sel.length-1]]; return r>0?`$${fmt(r)}`:`<span style="color:var(--neg)">金額超過合計</span>`; }
-function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span class="hint">不填就當作收剛好</span>`; if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
+function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span>找零</span><b class="num">$0</b>`;  /* 預設收剛好 */ if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
 
 /* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
 const DC={cash:'',note:'',busy:false,doc:null,key:null,unsub:null};
@@ -1222,11 +1224,13 @@ document.addEventListener('click',ev=>{
   else if(d.qty){ C.lines[d.qty]=Math.max(0,qtyOf(d.qty)+(+d.d)); if(!C.lines[d.qty]) delete C.lines[d.qty]; drawCart(); }
   else if(d.noguest){ C.noguest=!C.noguest; drawCart(); }
   else if(d.cnt){ const k=d.cnt, cur=parseInt(C[k],10)||0; C[k]=String(Math.max(0,cur+(+d.d))); drawCart(); }
-  else if(d.pay){ const k=d.pay;  /* 按一個＝單一付款；再按另一個＝分開付款；分開付款時再按一次取消那一個 */
-    if(C.auto){ C.auto=false; C.pay=k; }  /* 預設的現金還沒動過：第一下直接換 */
-    else if(!C.split){ if(k!==C.pay){ C.split=true; C.sel=[C.pay,k]; C.amt={}; } }
-    else { const i=C.sel.indexOf(k); if(i>=0){ C.sel.splice(i,1); delete C.amt[k]; } else C.sel.push(k);
-      if(C.sel.length===1){ C.split=false; C.pay=C.sel[0]; C.sel=[]; C.amt={}; } }
+  else if(d.mix){  /* 混合支付：按下才可以選兩種以上；再按一次回到單選 */
+    if(C.split){ C.split=false; C.pay=C.sel[0]||C.pay||'cash'; C.sel=[]; C.amt={}; } else { C.split=true; C.sel=[C.pay]; C.amt={}; }
+    C.auto=false; C.paid=''; drawCart(); }
+  else if(d.pay){ const k=d.pay;  /* 平常單選：點哪個就換哪個；混合支付時可以複選，再按一次取消那一個 */
+    C.auto=false;
+    if(!C.split) C.pay=k;
+    else { const i=C.sel.indexOf(k); if(i>=0){ C.sel.splice(i,1); delete C.amt[k]; } else C.sel.push(k); }
     C.paid=''; drawCart(); }
   else if(d.paid){ C.paid=d.paid; drawCart(); }
   else if(d.clear){ C=newCart(); drawCart(); }
