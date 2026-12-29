@@ -133,6 +133,9 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
 .cart-h h2{margin:0;font-family:var(--f-display);font-size:18px}
 .cart-body{overflow:auto;padding:4px 16px}
+.cart-cust{padding:10px 16px;border-bottom:1px solid var(--rule);display:grid;gap:6px}
+.cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
+.cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
 .empty{color:var(--ink-3);text-align:center;padding:30px 0}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
 .line .n{font-weight:500}
@@ -665,7 +668,7 @@ function drawPick(){ let el=$('#pickBox'); if(!PICK){ if(el) el.remove(); return
   if(!its.length){ PICK=null; if(el) el.remove(); return; }
   const h=`<div class="pick-card" role="dialog" aria-modal="true" aria-label="${esc(sub)}"><div class="pick-h"><div><span class="hint">${esc(cat)}</span><b>${esc(sub)}</b></div><button class="btn" data-pickclose="1">完成</button></div><div class="items">${its.map(itemTile).join('')}</div></div>`;
   if(!el){ document.body.insertAdjacentHTML('beforeend',`<div id="pickBox">${h}</div>`); } else el.innerHTML=h; }
-const drawCart=()=>{ const el=$('#cart'); if(el) el.innerHTML=cartHTML(); drawCo(); document.querySelectorAll('.item').forEach(b=>{ const q=b.dataset.pick!=null?pickQty(b.dataset.pick):qtyOf(b.dataset.add); const c=b.querySelector('.ct'); if(q&&!c) b.insertAdjacentHTML('beforeend',`<span class="ct">${q}</span>`); else if(c){ if(q) c.textContent=q; else c.remove(); } }); };
+const drawCart=()=>{ const el=$('#cart'), f=el&&document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:null; if(el){ el.innerHTML=cartHTML(); const i=f&&document.getElementById(f); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } } drawCo(); document.querySelectorAll('.item').forEach(b=>{ const q=b.dataset.pick!=null?pickQty(b.dataset.pick):qtyOf(b.dataset.add); const c=b.querySelector('.ct'); if(q&&!c) b.insertAdjacentHTML('beforeend',`<span class="ct">${q}</span>`); else if(c){ if(q) c.textContent=q; else c.remove(); } }); };
 function menuHTML(){
   const ms=shownMenu(); if(!ms.some(c=>c.items.length)) return `<p class="empty">${esc(B[BR].name)}還沒有品項${canEdit()?'，請到上方「品項管理」新增':'，請找妃妃到「品項管理」新增'}</p>`;
   const names=[...ms.map(c=>c.cat),...(CATS_DEF[BR]||[]).filter(n=>!ms.some(c=>c.cat===n))];
@@ -685,6 +688,8 @@ function menuHTML(){
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
   return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextNo()} 號</span>`}</div>
+  <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>
+    ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
@@ -696,17 +701,18 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
 /* 今日預約：用收支總覽「資料管理」設定的預約日曆連結（misc/booking.url），帶入顧客姓名、電話 */
 const BKP={url:'',list:null,err:'',loading:false,open:false,day:'',unsub:null};
 const bkTW=iso=>new Date(iso).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});
-function subBooking(){ if(BKP.unsub||!FB.fs) return; BKP.unsub=FB.fs.doc('misc/booking').onSnapshot(d=>{ const u=(d.exists&&d.data().url)||''; if(u!==BKP.url){ BKP.url=u; BKP.list=null; drawCo(); } },()=>{}); }
+function subBooking(){ if(BKP.unsub||!FB.fs) return; BKP.unsub=FB.fs.doc('misc/booking').onSnapshot(d=>{ const u=(d.exists&&d.data().url)||''; if(u!==BKP.url){ BKP.url=u; BKP.list=null; if(T.tab==='reg') drawBk(); } },()=>{}); }
+const drawBk=()=>{ if(CO.open) drawCo(); else drawCart(); };
 function bkLoadToday(force){
   const day=todayStr(); if(!BKP.url||BKP.loading) return; if(!force&&BKP.list&&BKP.day===day) return;
-  BKP.loading=true; BKP.err=''; drawCo();
+  BKP.loading=true; BKP.err=''; drawBk();
   fetch(BKP.url+(BKP.url.includes('?')?'&':'?')+`from=${day}&days=1`,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.error) throw new Error(j.error==='unauthorized'?'預約日曆的通關密碼不對':j.error);
       const evs=Array.isArray(j)?j:(j.events||[]);
       BKP.list=evs.filter(e=>e.kind==='booking'&&new Date(e.start).toLocaleDateString('sv',{timeZone:'Asia/Taipei'})<=day).map(e=>({id:e.id+'|'+e.start,branch:e.branch,time:e.allDay?'全天':bkTW(e.start),name:e.name||'',people:e.people||'',item:e.item||'',
         phone:String(e.phone||((e.details||[]).find(([k])=>/電話/.test(k))||[])[1]||'').replace(/[\s-]/g,'')}));
       BKP.day=day; })
     .catch(e=>{ BKP.list=null; BKP.err=(e&&e.message&&!/fetch|json|network|load/i.test(e.message))?e.message:'讀不到預約日曆，請確認網路'; })
-    .finally(()=>{ BKP.loading=false; drawCo(); });
+    .finally(()=>{ BKP.loading=false; drawBk(); });
 }
 function bkPickHTML(){
   if(!BKP.open) return '';
@@ -727,7 +733,7 @@ function coHTML(){
   <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・第 ${nextNo()} 號</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
-      <div class="row2"><input class="tin" id="custName" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
+      <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
     <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     <div class="sec"><span class="lab">來客</span><div class="cnts">
@@ -1049,11 +1055,11 @@ document.addEventListener('pointerup',dragEnd); document.addEventListener('point
 const t0=(ev,k)=>{ const b=ev.target.closest('button'); return !!(b&&b.dataset[k]!=null); };
 document.addEventListener('click',ev=>{
   if(ev.target.id==='pickBox'){ PICK=null; drawPick(); return; }
-  if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; drawCo(); } return; }
+  if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(t0(ev,'coopen')){ CO.open=true; BKP.open=!!BKP.url&&!C.cust.name&&!C.cust.phone; drawCo(); if(BKP.open) bkLoadToday(); return; }  /* 還沒填顧客：自動列出今日預約 */
-  if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawCo(); if(BKP.open) bkLoadToday(); return; }
-  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; if(k.people&&+k.people>0) C.people=+k.people; } BKP.open=false; drawCo(); return; } }
-  if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; drawCo(); } return; }
+  if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
+  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; if(k.people&&+k.people>0) C.people=+k.people; } BKP.open=false; drawCart(); return; } }
+  if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(ev.target.id==='whoBox'){ WHO.open=false; drawWho(); return; }
   const t=ev.target.closest('button'); if(!t) return; const d=t.dataset;
   if((d.add||d.pick!=null)&&Date.now()<DRAG.until) return;
@@ -1106,7 +1112,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
-  else if(t.id==='custName'||t.id==='custPhone'){ C.cust={...C.cust,[t.id==='custName'?'name':'phone']:t.value}; }
+  else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
   else if(t.id==='dcNote') DC.note=t.value;
   else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el){ const s=daySum(), v=t.value===''?null:Math.round(+t.value), df=v==null?null:v-s.pays.cash; el.innerHTML=`<span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}`; } }
   else if(t.dataset.mec!=null){ meDraft()[+t.dataset.mec].cat=t.value; meDirty(); }
