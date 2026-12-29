@@ -445,10 +445,10 @@ body.noscroll{overflow:hidden}
 /* ===================== 旗跑 retro theme（官網色系：磚紅・酒紅・鼠尾草綠・芥末黃・灰米） ===================== */
 :root{--bg:#f2ece6;--paper:#fffdf9;--ink:#33241e;--ink-2:#6b574c;--ink-3:#9c8a7e;--rule:#e7dcd2;--soft:#f6f0ea;--hover:#faf5ef;
   --jade:#567252;--jade-soft:#e8eee4;--accent:#893714;--wine:#732d2e;--mustard:#e1b65a;--rose:#d9a38c;--gold:#b98a3c;--gold-soft:#f8ecd2;--mast-ink:#fffaf2;
-  --qp:#567252;--yl:#c0612f;--y1:#e9c9a2;--y2:#c98a5a;--y3:#893714;
+  --qp:#732d2e;--yl:#567252;--y1:#e9c9a2;--y2:#c98a5a;--y3:#893714;
   --shadow:0 1px 0 rgba(115,45,46,.04),0 8px 20px -12px rgba(115,45,46,.25);--r:14px}
-@media (prefers-color-scheme:dark) and (min-width:99999px){:root:not([data-theme="light"]){--bg:#171210;--paper:#211a17;--ink:#f3e9df;--ink-2:#c9b5a6;--ink-3:#93806f;--rule:#3a2e28;--soft:#2a211d;--hover:#2d2420;--jade:#9fbc96;--jade-soft:#26301f;--accent:#e9875d;--wine:#4a1d1e;--mustard:#e8c271;--rose:#d9a38c;--gold:#e1b65a;--gold-soft:#33291b;--qp:#94b68b;--yl:#e9875d;--y1:#5a3a26;--y2:#a8683f;--y3:#f0b386;--shadow:none}}
-:root[data-theme="dark"]{--bg:#171210;--paper:#211a17;--ink:#f3e9df;--ink-2:#c9b5a6;--ink-3:#93806f;--rule:#3a2e28;--soft:#2a211d;--hover:#2d2420;--jade:#9fbc96;--jade-soft:#26301f;--accent:#e9875d;--wine:#4a1d1e;--mustard:#e8c271;--rose:#d9a38c;--gold:#e1b65a;--gold-soft:#33291b;--qp:#94b68b;--yl:#e9875d;--y1:#5a3a26;--y2:#a8683f;--y3:#f0b386;--shadow:none}
+@media (prefers-color-scheme:dark) and (min-width:99999px){:root:not([data-theme="light"]){--bg:#171210;--paper:#211a17;--ink:#f3e9df;--ink-2:#c9b5a6;--ink-3:#93806f;--rule:#3a2e28;--soft:#2a211d;--hover:#2d2420;--jade:#9fbc96;--jade-soft:#26301f;--accent:#e9875d;--wine:#4a1d1e;--mustard:#e8c271;--rose:#d9a38c;--gold:#e1b65a;--gold-soft:#33291b;--qp:#d48a86;--yl:#94b68b;--y1:#5a3a26;--y2:#a8683f;--y3:#f0b386;--shadow:none}}
+:root[data-theme="dark"]{--bg:#171210;--paper:#211a17;--ink:#f3e9df;--ink-2:#c9b5a6;--ink-3:#93806f;--rule:#3a2e28;--soft:#2a211d;--hover:#2d2420;--jade:#9fbc96;--jade-soft:#26301f;--accent:#e9875d;--wine:#4a1d1e;--mustard:#e8c271;--rose:#d9a38c;--gold:#e1b65a;--gold-soft:#33291b;--qp:#d48a86;--yl:#94b68b;--y1:#5a3a26;--y2:#a8683f;--y3:#f0b386;--shadow:none}
 body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px}
 /* masthead: 酒紅花磚 */
 .masthead{position:relative;margin-top:18px;padding:28px 30px 30px;border:0;border-radius:18px;color:var(--mast-ink);gap:18px;overflow:hidden;
@@ -3759,7 +3759,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798539075', last=0, shown=false;
+  var BUILD='1798539110', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
