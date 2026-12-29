@@ -233,25 +233,23 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .dc-diff{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px}
 .dc-diff .neg{color:var(--neg);font-weight:700}.dc-diff .ok{color:#3a7a3a;font-weight:600}
 @media (max-width:560px){ .dc-grid{grid-template-columns:1fr} }
-.orders .ph{display:flex;align-items:baseline;gap:10px;padding:12px 0 4px}.orders .ph h2{margin:0;font-size:18px}
-.ord{border:1px solid var(--rule);border-left:5px solid var(--bc);border-radius:12px;background:var(--paper);margin:10px 0;padding:12px 14px}
-.oh{display:grid;grid-template-columns:76px minmax(0,1fr) auto auto auto;gap:14px;align-items:center}
-.oh-no{display:grid;line-height:1.2}.oh-no b{font-size:20px}.oh-no span{font-size:14px;color:var(--ink-2)}
-.oh-who{min-width:0}.oh-c{display:flex;gap:10px;align-items:baseline;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oh-c .muted{color:var(--ink-3);font-size:14px}
-.oh-m{display:flex;gap:14px;font-size:13.5px;color:var(--ink-2);margin-top:2px;white-space:nowrap}
-.oh-pay{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:300px}.ptag{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:13.5px;white-space:nowrap}
-.oh-am{font-size:22px;font-weight:700;min-width:96px;text-align:right;white-space:nowrap}
-.ord .act{display:flex;gap:6px}.ord .act .btn{padding:6px 10px;font-size:14px;white-space:nowrap}
-.oi{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed var(--rule);display:grid;gap:4px}
-.oi li{display:grid;grid-template-columns:minmax(0,1fr) 70px 110px;gap:10px;align-items:baseline;font-size:15px}
-.oi-n small{display:block;font-size:12.5px;color:var(--ink-2)}.oi-n small.dc,.of .dc{color:var(--accent)}
-.oi-q{text-align:right;color:var(--ink-2)}.oi-a{text-align:right}.oi-a s{color:var(--ink-3);font-size:12.5px;margin-right:6px}
-.oi-x{color:var(--accent)}
-.of{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--ink-2);margin-top:6px}
-.ov{margin-top:8px;background:#fbe9e7;color:var(--neg);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:600}
-.ord.void{border-left-color:var(--neg);background:#fbf7f6}.ord.void .oi,.ord.void .oh-who,.ord.void .oh-pay{opacity:.55}.ord.void .oh-am{text-decoration:line-through;color:var(--ink-3)}
-.dc-st{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;white-space:nowrap}.dc-st.ok{background:var(--jade-soft);color:var(--jade)}.dc-st.warn{background:#fdecd6;color:var(--accent);white-space:normal}.dc-st.no{background:var(--soft);color:var(--ink-2)}
-@media (max-width:1000px){ .oh{grid-template-columns:64px minmax(0,1fr) auto;row-gap:8px} .oh-pay{grid-column:2;grid-row:2;justify-content:flex-start;max-width:none} .oh-am{grid-column:3;grid-row:1} .ord .act{grid-column:3;grid-row:2;justify-content:flex-end} }
+.ord{display:grid;grid-template-columns:70px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)}
+.ord:last-child{border-bottom:0}
+.ord .no{font-weight:700}
+.ord .t{font-size:13px;color:var(--ink-3)}
+.ord .it{min-width:0}
+.ord .am{font-weight:700;text-align:right}
+.ord .act{display:flex;gap:6px}
+.ord .act .btn{padding:6px 10px;font-size:14px}
+.ord.void{opacity:.5}
+.ord.void .am{text-decoration:line-through}
+.dc-ban{display:flex;gap:14px;align-items:center;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.dc-ban .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
+.dc-ban b{display:block;font-size:20px}.dc-ban span{font-size:14.5px}
+.dc-ban.ok{background:#e3eedf;color:#2f5a2b}.dc-ban.ok .ic{background:#4d7a47}
+.dc-ban.warn{background:#fdebd3;color:#8a4310}.dc-ban.warn .ic{background:#d17a22}
+.dc-ban.no{background:var(--soft);color:var(--ink-2)}.dc-ban.no .ic{background:#b9ada4}
+.dayclose.dc-ok{border:2px solid #4d7a47}.dayclose.dc-warn{border:2px solid #d17a22}
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--ink-2);margin-left:6px}
 
 /* settings */
@@ -308,6 +306,8 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
   .reg{grid-template-columns:minmax(0,1fr)}
   .cart{position:static;max-height:none}
   .items{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  .ord{grid-template-columns:56px minmax(0,1fr) auto}
+  .ord .act{grid-column:1/-1;justify-content:flex-end}
 }
 
 @media (max-width:1100px) and (min-width:701px){ .top{gap:8px;flex-wrap:nowrap} .brand .reload{font-size:0;padding:6px 10px;margin-left:2px} .brand .reload::before{content:"↻";font-size:16px} .tabs button{padding:7px 11px} .net{font-size:0;gap:0} .brand b{font-size:18px} }
@@ -869,7 +869,12 @@ function daySum(){ const live=dayOrders().filter(o=>!o.void), pays={}; PAY.forEa
 function dayCloseHTML(){
   const s=daySum(), done=DC.doc&&DC.doc.closed, pos=done&&DC.doc.posClose, cashIn=DC.cash===''?null:Math.round(+DC.cash), diff=cashIn==null?null:cashIn-s.pays.cash;
   const same=pos&&pos.revenue===s.revenue&&pos.n===s.n;
-  return `<section class="panel dayclose"><div class="ph"><h2>日結</h2>${done?(pos?(same?`<span class="dc-st ok">✓ 已日結・${esc(pos.by)} ${hm(pos.at)}</span>`:`<span class="dc-st warn">已日結（${esc(pos.by)} ${hm(pos.at)}），之後又有新交易或作廢，請再日結一次</span>`):`<span class="dc-st ok">✓ 收支總覽已有今天的每日結帳（${esc(DC.doc.staff||'')}）</span>`):'<span class="dc-st no">今天還沒日結</span>'}</div>
+  const st=done?(pos?(same?'ok':'warn'):'ok'):'no';
+  const banner=st==='ok'?(pos?`<div class="dc-ban ok"><span class="ic">✓</span><div><b>今日已完成日結</b><span>${esc(pos.by)}・${hm(pos.at)}・營收 $${fmt(pos.revenue)}・${pos.n} 筆</span></div></div>`
+      :`<div class="dc-ban ok"><span class="ic">✓</span><div><b>今日已完成日結</b><span>收支總覽已有今天的每日結帳${DC.doc.staff?'（'+esc(DC.doc.staff)+'）':''}</span></div></div>`)
+    :st==='warn'?`<div class="dc-ban warn"><span class="ic">!</span><div><b>日結後金額有變動，請重新日結</b><span>${esc(pos.by)} ${hm(pos.at)} 日結時 $${fmt(pos.revenue)}・${pos.n} 筆，現在 $${fmt(s.revenue)}・${s.n} 筆</span></div></div>`
+    :`<div class="dc-ban no"><span class="ic">○</span><div><b>今天尚未日結</b><span>點完現金後按「完成日結」</span></div></div>`;
+  return `<section class="panel dayclose dc-${st}"><div class="ph"><h2>日結</h2></div>${banner}
     <div class="dc-grid">
       <label><span class="fl">現金點收</span><input class="tin num" id="dcCash" type="number" inputmode="numeric" min="0" placeholder="點完收銀台的現金填這裡" value="${esc(DC.cash)}"></label>
       <div class="dc-diff"><span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${diff==null?'':`<span class="${diff?'neg':'ok'}">${diff?(diff>0?'多 ':'少 ')+'$'+fmt(Math.abs(diff)):'金額相符 ✓'}</span>`}</div>
@@ -906,26 +911,6 @@ async function doDayClose(){
   DC.busy=false; render();
 }
 
-/* 今日已結帳：每筆一張卡，客人、店員、付款、品項分開寫清楚 */
-function ordHTML(o){
-  const ps=paysOf(o), pk=PAY.filter(([k])=>ps[k]).map(([k,n])=>[n,ps[k]]), cust=o.cust&&[o.cust.name,o.cust.phone].filter(Boolean);
-  const off=sum(o.items.map(i=>i.disc||0))+(o.odisc?o.odisc.amt:0), offN=o.items.filter(i=>i.disc).length+(o.odisc?1:0);
-  const guests=o.noguest?'非體驗':`${o.people||0} 人${o.foreign?`・外國 ${o.foreign}`:''}${o.returning?`・回流 ${o.returning}`:''}`;
-  return `<article class="ord${o.void?' void':''}">
-    <header class="oh">
-      <div class="oh-no"><b class="num">#${mno(o)}</b><span class="num">${hm(o.at)}</span></div>
-      <div class="oh-who"><div class="oh-c">${cust&&cust.length?`<b>${esc(cust[0])}</b>${cust[1]?`<span class="num">${esc(cust[1])}</span>`:''}`:'<span class="muted">（沒有填客人）</span>'}</div>
-        <div class="oh-m"><span>收銀 ${esc(o.staff||'')}</span><span>來客 ${guests}</span></div></div>
-      <div class="oh-pay">${pk.length>1?pk.map(([n,v])=>`<span class="ptag">${esc(n)} <b class="num">$${fmt(v)}</b></span>`).join(''):`<span class="ptag">${esc(payLabel(o))}</span>`}</div>
-      <div class="oh-am num">$${fmt(o.total)}</div>
-      <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn" data-rcimg="${o.id}">收據圖片</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div>
-    </header>
-    ${o.void?`<div class="ov">已作廢・${esc(o.void.by||'')} ${o.void.at?hm(o.void.at):''}${o.void.reason?`・原因：${esc(o.void.reason)}`:''}</div>`:''}
-    <ul class="oi">${o.items.map(i=>`<li><span class="oi-n">${esc(i.name)}${i.note?`<small>備註：${esc(i.note)}</small>`:''}${i.disc?`<small class="dc">${esc(i.dlabel||'優惠')} −$${fmt(i.disc)}</small>`:''}</span><span class="oi-q num">× ${i.qty}</span><span class="oi-a num">${i.disc?`<s>$${fmt(i.gross)}</s>`:''}$${fmt(i.amt)}</span></li>`).join('')}
-      ${o.odisc?`<li class="oi-x"><span class="oi-n">整筆優惠 ${esc(o.odisc.label||'')}</span><span></span><span class="oi-a num">−$${fmt(o.odisc.amt)}</span></li>`:''}</ul>
-    ${o.note||offN>1?`<div class="of">${offN>1?`<span class="dc">共優惠 $${fmt(off)}</span>`:''}${o.note?`<span>備註：${esc(o.note)}</span>`:''}</div>`:''}
-  </article>`;
-}
 function todayHTML(){
   subDayDoc();
   const os=dayOrders(), live=os.filter(o=>!o.void), tot=sum(live.map(o=>o.total));
@@ -939,8 +924,11 @@ function todayHTML(){
       ${byPay.map(([n,v])=>`<div><span>${n}</span><b class="num">$${fmt(v)}</b></div>`).join('')}
     </section>
     ${dayCloseHTML()}
-    <section class="panel orders"><div class="ph"><h2>今日已結帳</h2><span class="hint">${live.length} 筆有效${os.length>live.length?`・${os.length-live.length} 筆作廢`:''}</span></div>
-      ${os.length?os.slice().reverse().map(ordHTML).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
+    <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
+      <div><div class="no num">#${mno(o)}</div><div class="t num">${hm(o.at)}</div></div>
+      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}${i.note?`（${esc(i.note)}）`:''}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.odisc||o.items.some(i=>i.disc)?`<span class="tag">優惠 −$${fmt(sum(o.items.map(i=>i.disc||0))+(o.odisc?o.odisc.amt:0))}</span>`:''}${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢${o.void.reason?`：${esc(o.void.reason)}`:''}`:''}</div></div>
+      <div class="am num">$${fmt(o.total)}</div>
+      <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn" data-rcimg="${o.id}">收據圖片</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
 }
 
 function vendSetHTML(){
