@@ -53,7 +53,7 @@ button{cursor:pointer}
 .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:999px;color:var(--ink-2);font-weight:500}
 .tabs button[aria-pressed="true"]{background:var(--bc);color:#fffaf2;font-weight:600;box-shadow:var(--shadow)}  /* 選中的分頁：紅底白字 */
 /* 店別顏色：旗跑紅、旗時綠（結帳欄標題、結帳按鈕、店別切換） */
-body{--bc:var(--wine)} body[data-br="yl"]{--bc:var(--jade)}
+body{--bc:var(--wine);--bc-dk:#561f20} body[data-br="yl"]{--bc:var(--jade);--bc-dk:#3f5a3c}
 #brTabs button[data-br="yl"][aria-pressed="true"]{background:var(--jade)}
 .cart-h{background:var(--bc);color:#fffaf2;border-radius:15px 15px 0 0;border-bottom-color:var(--bc)}
 .cart-h .hint{color:#fffaf2;opacity:.85}.cart-h .btn.ghost{color:#fffaf2;border-color:rgba(255,250,242,.6);background:transparent}
@@ -96,7 +96,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .co-body{overflow:auto;flex:1;min-height:0}
 .co-lines{display:grid;gap:4px}
 .co-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.co-item{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:10px;row-gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--soft)}
+.co-item{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(96px,auto);column-gap:10px;row-gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--soft)}
 .ci-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-q{display:flex;align-items:center;gap:4px}.ci-a{text-align:right;white-space:nowrap}
 .ci-x{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}.ci-x .disc,.ci-x .disc-btn{margin-top:0}.ci-x .disc-btn{margin-left:auto}.ci-note{flex:1 1 auto}
 .co-item .qin{width:52px;border:1px solid var(--rule);border-radius:8px}
@@ -166,11 +166,11 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .lopt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .me-opt{grid-column:1/-1;font-size:14px}
 .me-grps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}.me-grps>b{font-size:14px;margin-right:4px}
-.me-gchip{border:1px solid var(--jade);background:var(--jade);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}.me-gchip span{margin-left:6px;font-size:12px;opacity:.8;font-weight:400}
-.me-gadd{border:1px dashed var(--jade);background:transparent;color:var(--jade);border-radius:999px;padding:6px 12px;font-size:14px}
+.me-gchip{border:1px solid var(--bc);background:var(--bc);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}.me-gchip span{margin-left:6px;font-size:12px;opacity:.8;font-weight:400}
+.me-gadd{border:1px dashed var(--bc);background:transparent;color:var(--bc);border-radius:999px;padding:6px 12px;font-size:14px}
 .me-gpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}.me-gpick .hint{font-size:13px;margin-right:2px}
 .me-gpick button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink-2)}
-.me-gpick button[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:#fff}
+.me-gpick button[aria-pressed="true"]{background:var(--bc);border-color:var(--bc);color:#fff}
 .me-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .me-tabs button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink-2)}
 .me-tabs button span{margin-left:6px;font-size:12px;color:var(--ink-3)}
@@ -181,7 +181,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
 .cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
 .empty{color:var(--ink-3);text-align:center;padding:30px 0}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;column-gap:10px;row-gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(76px,auto);column-gap:10px;row-gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
 .line .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .line .u{font-size:13px;color:var(--ink-3)}
 .step{display:flex;align-items:center;border:1px solid var(--rule);border-radius:999px}
@@ -253,7 +253,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .menu-body>.cat:first-child{margin-top:0}
 @media (max-width:640px){ .menu-side{display:block} .menu-side .catbar{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:0 0 16px;position:static;scrollbar-width:none} .menu-side .chip{border-radius:999px;padding:8px 16px} }
 .catbar::-webkit-scrollbar{display:none}
-.chip.grp{font-weight:600;background:var(--jade);color:#fff;border-color:var(--jade)}.chip.grp[aria-expanded="true"]{background:#3f5a3c;border-color:#3f5a3c}.chip.grp .caret{opacity:.85}.chip .caret{float:right;margin-left:6px;opacity:.6}
+.chip.grp{font-weight:600;background:var(--bc);color:#fff;border-color:var(--bc)}.chip.grp[aria-expanded="true"]{background:var(--bc-dk);border-color:var(--bc-dk)}.chip.grp .caret{opacity:.85}.chip .caret{float:right;margin-left:6px;opacity:.6}
 .subcats{display:flex;flex-direction:column;gap:5px;padding-left:12px;border-left:2px solid var(--rule);margin-left:6px}
 .subcats .chip{font-size:14px;padding:6px 10px}
 @media (max-width:640px){ .subcats{flex-direction:row;border-left:0;padding-left:0;margin-left:0} .chip .caret{float:none} }
@@ -299,7 +299,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 }
 
 @media (max-width:1100px) and (min-width:701px){ .top{gap:8px;flex-wrap:nowrap} .brand .reload{font-size:0;padding:6px 10px;margin-left:2px} .brand .reload::before{content:"↻";font-size:16px} .tabs button{padding:7px 11px} .net{font-size:0;gap:0} .brand b{font-size:18px} }
-@media (max-width:1000px) and (min-width:701px){ .step button{width:28px} .line .qin{width:36px} .line{grid-template-columns:minmax(0,1fr) auto 70px;column-gap:8px} }
+@media (max-width:1000px) and (min-width:701px){ .step button{width:28px} .line .qin{min-width:36px} .line{grid-template-columns:minmax(0,1fr) auto minmax(70px,auto);column-gap:8px} }
 </style>
 </head>
 <body>
@@ -763,6 +763,7 @@ function discUI(k,id,d,open){ d=d||{t:'amt',v:''};
   return `<div class="disc"><span class="seg">${[['amt','折 $'],['pct','打折']].map(([t,n])=>`<button data-dt="${esc(id)}" data-t="${t}" aria-pressed="${d.t===t}">${n}</button>`).join('')}</span><input class="tin num" id="${esc(k)}" data-dv="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="${d.t==='pct'?'例：9 或 85':'金額'}" value="${esc(d.v)}">${d.t==='pct'?'<span class="hint">折</span>':''}<button class="lopt" data-dclear="${esc(id)}">取消</button></div>`; }
 const clockStr=()=>{ const d=new Date(); return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 setInterval(()=>{ const c=document.getElementById('cartClock'); if(c) c.textContent=clockStr(); },15000);  /* 右上角的日期時間每 15 秒更新 */
+const qinW=v=>`width:${Math.max(44,String(v).length*10+22)}px`;  /* 數量格依位數加寬 */
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
   return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
@@ -770,7 +771,7 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
     ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n" title="${esc(l.name)}">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div><div class="ln-x"><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>
-      <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
+      <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="text" inputmode="numeric" pattern="[0-9]*" data-qin="${l.id}" value="${l.qty}" style="${qinW(l.qty)}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
   </div>
   <div class="cart-f">${orderOff()?`<div class="tot sub"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}<div class="tot"><span>合計 ${ls.length?cartQty()+' 件':''}</span><b class="num">$${fmt(tot)}</b></div>
@@ -812,7 +813,7 @@ function coHTML(){
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
       <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
-    <div class="sec co-lines">${ls.map(l=>`<div class="co-item"><span class="ci-n" title="${esc(l.name)}">${esc(l.name)}</span><span class="ci-q"><span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"></span><span class="ci-a num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</span>
+    <div class="sec co-lines">${ls.map(l=>`<div class="co-item"><span class="ci-n" title="${esc(l.name)}">${esc(l.name)}</span><span class="ci-q"><span class="hint">×</span><input class="num qin" type="text" inputmode="numeric" pattern="[0-9]*" data-qin="${l.id}" value="${l.qty}" style="${qinW(l.qty)}" aria-label="數量"></span><span class="ci-a num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</span>
       <div class="ci-x">${l.note?`<span class="hint ci-note">備註：${esc(l.note)}</span>`:''}${discUI('ld-'+l.id,l.id,C.ldisc[l.id],C.dopen[l.id]||l.disc)}${l.disc?`<span class="hint">−$${fmt(l.disc)}</span>`:''}</div></div>`).join('')}
       <div class="co-line"><span class="lab">整筆優惠</span>${discUI('od','_order',C.odisc,C.dopen._order||orderOff())}</div>
       ${orderOff()?`<div class="co-line"><span>小計</span><span class="num">$${fmt(cartSub())}</span></div><div class="co-line"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}
@@ -1278,8 +1279,9 @@ document.addEventListener('submit',async ev=>{
   catch(e){ const c=(e&&e.code)||''; fail(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'密碼不對':c==='auth/email-already-in-use'?'這個名字已經設定過密碼了，請直接登入':c==='auth/network-request-failed'?'網路連線失敗':'登入失敗（'+(c||'未知錯誤')+'）'); }
 });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.qin) return;
-  const id=t.dataset.qin, n=Math.max(0,Math.min(999,Math.round(+t.value)||0)); C.lines[id]=n; if(!n) delete C.lines[id]; drawCart(); });
+  const id=t.dataset.qin, n=Math.max(0,parseInt(String(t.value).replace(/[^0-9]/g,''),10)||0);  /* 數量不限位數 */ C.lines[id]=n; if(!n) delete C.lines[id]; drawCart(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.qin) e.target.blur(); });
+document.addEventListener('input',e=>{ const t=e.target; if(!t.dataset||!t.dataset.qin) return; const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; t.style.cssText=qinW(v); });  /* 打越多位數，格子跟著變寬 */
 /* 重新整理：先抓最新版本再重新載入；這一筆還沒結帳時先確認 */
 document.getElementById('reloadBtn').addEventListener('click',async()=>{
   if(typeof cartLines==='function'&&cartLines().length&&!confirm('這一筆還沒結帳，重新整理會清掉，確定嗎？')) return;
