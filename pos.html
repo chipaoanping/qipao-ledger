@@ -139,6 +139,10 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .step{display:flex;align-items:center;border:1px solid var(--rule);border-radius:999px}
 .step button{border:0;background:transparent;width:34px;height:34px;font-size:18px;color:var(--ink-2)}
 .step span{min-width:22px;text-align:center;font-weight:700}
+.qin{width:44px;border:0;background:transparent;text-align:center;font-weight:700;font-size:16px;padding:4px 0;-moz-appearance:textfield;color:inherit}
+.qin::-webkit-inner-spin-button,.qin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qin:focus{outline:2px solid var(--rule);border-radius:6px;background:var(--paper)}
+.co-line .qin{width:52px;border:1px solid var(--rule);border-radius:8px;margin-left:6px}
 .line .amt{min-width:64px;text-align:right;font-weight:500}
 .sec{padding:12px 0;border-bottom:1px solid var(--soft);display:grid;gap:8px}
 .sec .lab{font-size:13px;color:var(--ink-2);font-weight:500}
@@ -682,7 +686,7 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
   return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextNo()} 號</span>`}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div>
-      <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><span class="num">${l.qty}</span><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
+      <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
   </div>
   <div class="cart-f"><div class="tot"><span>合計 ${ls.length?cartQty()+' 件':''}</span><b class="num">$${fmt(tot)}</b></div>
@@ -721,10 +725,10 @@ function coHTML(){
   return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="結帳">
   <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・第 ${nextNo()} 號</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
   <div class="co-body">
-    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">× ${l.qty}</span></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
-      <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
       <div class="row2"><input class="tin" id="custName" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
+    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
+      <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     <div class="sec"><span class="lab">來客</span><div class="cnts">
       <div class="cnt">人數${step('people',peopleOf(),1)}</div>
       <div class="cnt">外國旅客${step('foreign',C.foreign,0)}</div>
@@ -1118,6 +1122,9 @@ document.addEventListener('submit',async ev=>{
   try{ const em=emailOf(p.name,p.v); if(A.mode==='set') await FB.auth.createUserWithEmailAndPassword(em,p1); else await FB.auth.signInWithEmailAndPassword(em,p1); A.busy=false; A.name=null; applyAuth(); }
   catch(e){ const c=(e&&e.code)||''; fail(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'密碼不對':c==='auth/email-already-in-use'?'這個名字已經設定過密碼了，請直接登入':c==='auth/network-request-failed'?'網路連線失敗':'登入失敗（'+(c||'未知錯誤')+'）'); }
 });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.qin) return;
+  const id=t.dataset.qin, n=Math.max(0,Math.min(999,Math.round(+t.value)||0)); C.lines[id]=n; if(!n) delete C.lines[id]; drawCart(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.qin) e.target.blur(); });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.memv) return;
   const [ci,ii]=t.dataset.memv.split('.').map(Number), to=+t.value, cats=meDraft(); if(to===ci) return;
   const [it]=cats[ci].items.splice(ii,1); cats[to].items.push(it); ME.dirty=true; render(); });
