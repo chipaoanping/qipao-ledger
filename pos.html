@@ -648,12 +648,12 @@ const optsOf=v=>Array.isArray(v)?v:String(v||'').split(/[,，、\n]/).map(x=>x.t
 const lineNote=id=>[...(((C.lopt||{})[id])||[]).filter(x=>optsOf(ITEMS[id]&&ITEMS[id].opts).includes(x)),((C.lnote||{})[id]||'').trim()].filter(Boolean).join('、');
 /* 優惠：t='amt' 折多少元；t='pct' 打幾折（9＝9折、85＝85折） */
 const discRate=v=>{ v=+v; if(!(v>0)) return 1; const r=v<10?v/10:v/100; return r>0&&r<1?r:1; };
-const discOff=(base,d,unit,qty)=>{ if(d&&d.t==='pair') return unit!=null&&qty>=2?Math.min(base,unit*Math.floor(qty/2)):0; if(!d||!(+d.v>0)) return 0; return Math.max(0,Math.min(base,d.t==='pct'?Math.round(base*(1-discRate(d.v))):Math.round(+d.v))); };
-const discLabel=d=>d&&d.t==='pair'?'雙人同行一人免費':!d||!(+d.v>0)?'':d.t==='pct'?`${String(+d.v).replace(/^(\d)$/,'$1')}折`:`折 $${fmt(Math.round(+d.v))}`;
-const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map(([id,q])=>{ const gross=ITEMS[id].price*q, d=(C.ldisc||{})[id], off=discOff(gross,d,ITEMS[id].price,q);
+const discOff=(base,d)=>{ if(!d||!(+d.v>0)) return 0; return Math.max(0,Math.min(base,d.t==='pct'?Math.round(base*(1-discRate(d.v))):Math.round(+d.v))); };
+const discLabel=d=>!d||!(+d.v>0)?'':d.t==='pct'?`${String(+d.v).replace(/^(\d)$/,'$1')}折`:`折 $${fmt(Math.round(+d.v))}`;
+const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map(([id,q])=>{ const gross=ITEMS[id].price*q, d=(C.ldisc||{})[id], off=discOff(gross,d);
   return {...ITEMS[id],qty:q,gross,disc:off,dlabel:off?discLabel(d):'',amt:gross-off,note:lineNote(id),free:(C.lnote||{})[id]||''}; });
 const cartSub=()=>sum(cartLines().map(l=>l.amt));
-const orderOff=()=>{ if(C.odisc&&C.odisc.t==='pair'){ const ls=cartLines(), n=sum(ls.map(l=>l.qty)); return n>=2?Math.min(...ls.map(l=>Math.floor(l.amt/l.qty))):0; } return discOff(cartSub(),C.odisc); };
+const orderOff=()=>discOff(cartSub(),C.odisc);
 const cartTotal=()=>cartSub()-orderOff();
 const cartQty=()=>sum(cartLines().map(l=>l.qty));
 const peopleOf=()=>C.people??cartQty();
@@ -731,8 +731,7 @@ function menuHTML(){
 /* 優惠輸入：k 是這組欄位的代號；id 是品項 id（整筆優惠用 '_order'） */
 function discUI(k,id,d,open){ d=d||{t:'amt',v:''};
   if(!open) return `<button class="lopt disc-btn" data-dopen="${esc(id)}">＋ 優惠</button>`;
-  const pairN=id==='_order'?'雙人同行一人免費':'兩件一件免費';
-  return `<div class="disc"><span class="seg">${[['amt','折 $'],['pct','打折'],['pair',pairN]].map(([t,n])=>`<button data-dt="${esc(id)}" data-t="${t}" aria-pressed="${d.t===t}">${n}</button>`).join('')}</span>${d.t==='pair'?`<span class="hint">${id==='_order'?'最便宜的一件免費':'每兩件送一件'}</span><button class="lopt" data-dclear="${esc(id)}">取消</button></div>`:`<input class="tin num" id="${esc(k)}" data-dv="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="${d.t==='pct'?'例：9 或 85':'金額'}" value="${esc(d.v)}">${d.t==='pct'?'<span class="hint">折</span>':''}<button class="lopt" data-dclear="${esc(id)}">取消</button></div>`}`; }
+  return `<div class="disc"><span class="seg">${[['amt','折 $'],['pct','打折']].map(([t,n])=>`<button data-dt="${esc(id)}" data-t="${t}" aria-pressed="${d.t===t}">${n}</button>`).join('')}</span><input class="tin num" id="${esc(k)}" data-dv="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="${d.t==='pct'?'例：9 或 85':'金額'}" value="${esc(d.v)}">${d.t==='pct'?'<span class="hint">折</span>':''}<button class="lopt" data-dclear="${esc(id)}">取消</button></div>`; }
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
   return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextNo()} 號</span>`}</div>
