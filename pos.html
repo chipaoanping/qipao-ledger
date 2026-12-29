@@ -839,7 +839,7 @@ function todayHTML(){
     ${dayCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
       <div><div class="no num">#${mno(o)}</div><div class="t num">${hm(o.at)}</div></div>
-      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}${i.note?`（${esc(i.note)}）`:''}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
+      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}${i.note?`（${esc(i.note)}）`:''}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢${o.void.reason?`：${esc(o.void.reason)}`:''}`:''}</div></div>
       <div class="am num">$${fmt(o.total)}</div>
       <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn" data-rcimg="${o.id}">收據圖片</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
 }
@@ -1038,8 +1038,8 @@ async function checkout(){
 }
 async function voidOrder(id){
   const o=T.orders[id]; if(!o||o.void) return;
-  if(!confirm(`確定作廢第 ${mno(o)} 號 $${fmt(o.total)}？`)) return;
-  const v={by:W.name,at:new Date().toISOString()};
+  let why=''; while(!why){ const r=prompt(`作廢第 ${mno(o)} 號 $${fmt(o.total)}\n請填寫作廢原因：`,''); if(r===null) return; why=r.trim(); if(!why) alert('一定要填作廢原因才能作廢'); }
+  const v={by:W.name,at:new Date().toISOString(),reason:why.slice(0,100)};
   try{ await FB.fs.doc('posorders/'+id).update({void:v}); o.void=v; render(); toast(`第 ${mno(o)} 號已作廢`); ylVoidSale(o); }
   catch(e){ toast('作廢失敗'); }
 }
