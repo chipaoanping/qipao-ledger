@@ -196,7 +196,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .sec .lab{font-size:13px;color:var(--ink-2);font-weight:500}
 .cnts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cnt{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--ink-2)}
-.step.miss{border-color:var(--neg);background:#fff5f3}.cin::placeholder{font-size:13px;font-weight:400;color:var(--neg);opacity:.8}
+.step.miss{border-color:var(--neg);background:#fff5f3}.cin::placeholder{font-size:13px;font-weight:400;color:var(--ink-3)}.step.miss .cin::placeholder{color:var(--neg);opacity:.8}
 .ng-btn{margin-left:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-3);border-radius:999px;padding:2px 9px;font-size:12px;vertical-align:middle}.ng-btn[aria-pressed="true"]{background:var(--ink-2);border-color:var(--ink-2);color:var(--paper)}
 .req{font-size:12px;color:var(--neg);font-weight:600;margin-left:4px}.miss-note{margin:8px 0 0;font-size:13px;color:var(--neg);text-align:center}
 .pays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -688,8 +688,8 @@ const orderOff=()=>discOff(cartSub(),C.odisc);
 const cartTotal=()=>cartSub()-orderOff();
 const cartQty=()=>sum(cartLines().map(l=>l.qty));
 const peopleOf=()=>C.noguest?0:Math.max(0,parseInt(C.people,10)||0);
-const GUESTS=['people','foreign','returning'];
-const guestOK=()=>C.noguest||GUESTS.every(k=>String(C[k]??'').trim()!=='');  /* 來客三格都必填（沒有就填 0） */
+const GUESTS=['people'];  /* 只有人數必填；外國旅客、回流客選填，空白算 0 */
+const guestOK=()=>C.noguest||GUESTS.every(k=>String(C[k]??'').trim()!=='');  /* 人數必填（沒有就填 0） */
 /* 分開付款：前面幾種各自填金額，最後一種自動補足剩下的 */
 const splitAmts=()=>{ const o={}, ks=C.sel; ks.slice(0,-1).forEach(k=>{o[k]=Math.round(+C.amt[k]||0);}); if(ks.length) o[ks[ks.length-1]]=cartTotal()-sum(Object.values(o)); return o; };
 const splitOK=()=>{ const a=splitAmts(); return C.sel.length>=2&&Object.values(a).every(v=>v>0); };
@@ -823,9 +823,9 @@ function coHTML(){
       <div class="co-line"><span class="lab">整筆優惠</span>${discUI('od','_order',C.odisc,C.dopen._order||orderOff())}</div>
       ${orderOff()?`<div class="co-line"><span>小計</span><span class="num">$${fmt(cartSub())}</span></div><div class="co-line"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
-    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">來客 ${C.noguest?'':'<span class="req">必填</span>'}<button class="ng-btn" data-noguest="1" aria-pressed="${!!C.noguest}">${C.noguest?'✓ ':''}非體驗不計算人數</button></span><span class="hint">${C.noguest?'這筆不算來客':'用鍵盤輸入，沒有就填 0'}</span></div><div class="cnts"${C.noguest?' hidden':''}>
-      ${[['people','人數'],['foreign','外國旅客'],['returning','回流客']].map(([k,n])=>`<div class="cnt">${n}<div class="step${!C.noguest&&String(C[k]??'').trim()===''?' miss':''}"><button data-cnt="${k}" data-d="-1" aria-label="減少">−</button><input class="num qin cin" id="cin-${k}" data-cin="${k}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="必填" autocomplete="off" value="${esc(String(C[k]??''))}" style="${qinW(String(C[k]??'')||'000')}" aria-label="${n}"><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div></div>`).join('')}</div>
-      ${guestOK()?'':'<p class="miss-note">請填好人數、外國旅客、回流客才能完成結帳</p>'}</div>
+    <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">來客 <button class="ng-btn" data-noguest="1" aria-pressed="${!!C.noguest}">${C.noguest?'✓ ':''}非體驗不計算人數</button></span></div><div class="cnts"${C.noguest?' hidden':''}>
+      ${[['people','人數'],['foreign','外國旅客'],['returning','回流客']].map(([k,n])=>`<div class="cnt">${n}<div class="step${!C.noguest&&GUESTS.includes(k)&&String(C[k]??'').trim()===''?' miss':''}"><button data-cnt="${k}" data-d="-1" aria-label="減少">−</button><input class="num qin cin" id="cin-${k}" data-cin="${k}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="${GUESTS.includes(k)?'':'0'}" autocomplete="off" value="${esc(String(C[k]??''))}" style="${qinW(String(C[k]??'')||'000')}" aria-label="${n}"><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div></div>`).join('')}</div>
+</div>
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">收款方式</span><span class="hint">${C.split?'分開付款・再按一次取消':'按兩個就分開付款'}</span></div>
       <div class="pays">${PAY.map(([k,n])=>`<button data-pay="${k}" aria-pressed="${C.split?C.sel.includes(k):C.pay===k}">${n}</button>`).join('')}</div>
       ${C.split?splitHTML():''}
@@ -1264,7 +1264,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
-  else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.parentElement.classList.toggle('miss',v===''); t.style.cssText=qinW(v||'000'); const g=$('[data-checkout]'); if(g) g.disabled=!(cartLines().length&&!C.busy&&payOK()&&guestOK()); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
+  else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.parentElement.classList.toggle('miss',GUESTS.includes(t.dataset.cin)&&v===''); t.style.cssText=qinW(v||'000'); const g=$('[data-checkout]'); if(g) g.disabled=!(cartLines().length&&!C.busy&&payOK()&&guestOK()); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
   else if(t.dataset.dv!=null){ const k=t.dataset.dv; if(k==='_order') C.odisc={...C.odisc,v:t.value}; else C.ldisc={...C.ldisc,[k]:{...(C.ldisc[k]||{t:'amt'}),v:t.value}}; drawCart(); }
   else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
   else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
