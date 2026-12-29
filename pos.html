@@ -133,6 +133,15 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
 .cart-h h2{margin:0;font-family:var(--f-display);font-size:18px}
 .cart-body{overflow:auto;padding:4px 16px}
+#rcBox{position:fixed;inset:0;z-index:26;background:rgba(30,20,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.rc-card{max-width:440px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.rc-body{overflow:auto;flex:1;padding:8px 0;text-align:center;background:var(--soft);border-radius:8px}
+.rc-img{width:100%;max-width:340px;box-shadow:var(--shadow);-webkit-touch-callout:default}
+.rc-f{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding-top:10px}.rc-f .hint{margin-right:auto}.rc-f a.btn{text-decoration:none;color:inherit}
+.ln-main{min-width:0}.lnote{margin-top:4px;width:100%;padding:4px 8px;font-size:13px}
+.lopts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lopt{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink-2)}
+.lopt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.me-opt{grid-column:1/-1;font-size:14px}
 .cart-cust{padding:10px 16px;border-bottom:1px solid var(--rule);display:grid;gap:6px}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
 .cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
@@ -608,7 +617,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',cust:{name:'',phone:'',bk:''},busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',lnote:{},lopt:{},cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -619,7 +628,9 @@ const nameOfEmail=em=>{const p=people().find(p=>emailOf(p.name,p.v)===em);return
 
 /* ---------- 計算 ---------- */
 const qtyOf=id=>C.lines[id]||0;
-const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map(([id,q])=>({...ITEMS[id],qty:q,amt:ITEMS[id].price*q}));
+const optsOf=v=>Array.isArray(v)?v:String(v||'').split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);  /* 品項的備註選項 */
+const lineNote=id=>[...(((C.lopt||{})[id])||[]).filter(x=>optsOf(ITEMS[id]&&ITEMS[id].opts).includes(x)),((C.lnote||{})[id]||'').trim()].filter(Boolean).join('、');
+const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map(([id,q])=>({...ITEMS[id],qty:q,amt:ITEMS[id].price*q,note:lineNote(id),free:(C.lnote||{})[id]||''}));
 const cartTotal=()=>sum(cartLines().map(l=>l.amt));
 const cartQty=()=>sum(cartLines().map(l=>l.qty));
 const peopleOf=()=>C.people??cartQty();
@@ -693,7 +704,7 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
   <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>
     ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
-    ${ls.length?ls.map(l=>`<div class="line"><div><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div>
+    ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
   </div>
@@ -736,7 +747,7 @@ function coHTML(){
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
       <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
-    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
+    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量">${l.note?`<br><span class="hint">備註：${esc(l.note)}</span>`:''}</span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     <div class="sec"><span class="lab">來客</span><div class="cnts">
       <div class="cnt">人數${step('people',peopleOf(),1)}</div>
@@ -828,9 +839,9 @@ function todayHTML(){
     ${dayCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
       <div><div class="no num">#${mno(o)}</div><div class="t num">${hm(o.at)}</div></div>
-      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
+      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}${i.note?`（${esc(i.note)}）`:''}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢${o.void.reason?`：${esc(o.void.reason)}`:''}`:''}</div></div>
       <div class="am num">$${fmt(o.total)}</div>
-      <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
+      <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn" data-rcimg="${o.id}">收據圖片</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
 }
 
 function vendSetHTML(){
@@ -877,7 +888,7 @@ function menuEditHTML(){
       <div class="me-ch"><input class="tin" data-mec="${ci}" value="${esc(c.cat)}" placeholder="分類名稱" maxlength="20" aria-label="分類名稱">
         <button class="btn ghost" data-me="cup" data-ci="${ci}" ${ci?'':'disabled'} aria-label="分類往上">${up}</button><button class="btn ghost" data-me="cdn" data-ci="${ci}" ${ci<cats.length-1?'':'disabled'} aria-label="分類往下">${dn}</button><button class="btn ghost danger" data-me="cdel" data-ci="${ci}">刪除分類</button></div>
       ${c.items.map((it,ii)=>`<div class="me-row"><input class="tin me-mk" data-mei="${ci}.${ii}" data-k="mark" value="${esc(it.mark)}" maxlength="4" aria-label="圖示字" placeholder="自動"><select class="tin me-tn" data-mei="${ci}.${ii}" data-k="tone" aria-label="圖示顏色">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${(it.tone||'')===k?' selected':''}>${v}</option>`).join('')}</select><input class="tin" data-mei="${ci}.${ii}" data-k="name" value="${esc(it.name)}" maxlength="30" placeholder="品項名稱" aria-label="品項名稱"><select class="tin me-sel" data-memv="${ci}.${ii}" aria-label="分類">${cats.map((o,oi)=>`<option value="${oi}"${oi===ci?' selected':''}>${esc(o.cat||'（未命名）')}</option>`).join('')}</select><span class="me-pr">$<input class="tin num" data-mei="${ci}.${ii}" data-k="price" type="number" inputmode="numeric" min="0" step="1" value="${esc(it.price)}" aria-label="價格"></span>
-        <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span></div>`).join('')}
+        <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項"></div>`).join('')}
       <button class="btn" data-me="iadd" data-ci="${ci}">＋ 新增品項</button></div>`).join('')}
     <button class="btn" data-me="cadd">＋ 新增分類</button>
   </section>`;
@@ -900,7 +911,7 @@ function meAction(d){
   if(d.me==='iadd'||d.me==='cadd'){ const ins=document.querySelectorAll(d.me==='cadd'?'[data-mec]':`[data-mei^="${ci}."][data-k="name"]`); const el=ins[ins.length-1]; el&&el.focus(); }
 }
 async function saveMenu(){
-  const cats=meDraft().map(c=>({cat:(c.cat||'').trim()||'未分類',items:c.items.filter(i=>(i.name||'').trim()).map(i=>{ const name=i.name.trim(); return {id:i.id||newId(),name,mark:((i.mark||'').trim()||name.slice(0,1)).slice(0,4),price:Math.max(0,Math.round(+i.price||0)),...(TONES[i.tone]&&i.tone?{tone:i.tone}:{}),...(i.img?{img:i.img}:{})}; })})).filter(c=>c.items.length||(CATS_DEF[BR]||[]).includes(c.cat));
+  const cats=meDraft().map(c=>({cat:(c.cat||'').trim()||'未分類',items:c.items.filter(i=>(i.name||'').trim()).map(i=>{ const name=i.name.trim(); return {id:i.id||newId(),name,mark:((i.mark||'').trim()||name.slice(0,1)).slice(0,4),price:Math.max(0,Math.round(+i.price||0)),...(TONES[i.tone]&&i.tone?{tone:i.tone}:{}),...(i.img?{img:i.img}:{}),...(optsOf(i.opts).length?{opts:optsOf(i.opts)}:{})}; })})).filter(c=>c.items.length||(CATS_DEF[BR]||[]).includes(c.cat));
   const bad=cats.flatMap(c=>c.items).filter(i=>!i.price&&!i.id.startsWith('lu-')&&i.id!=='yg-bag-gift'&&!i.id.startsWith('ya-'));  /* 盧經堂月結品項、滿額贈品、旗時配件本來就是 $0 */
   if(bad.length&&!confirm(`${bad.map(i=>i.name).join('、')} 的價格是 0，確定要儲存嗎？`)) return;
   ME.busy=true; render();
@@ -936,16 +947,17 @@ function renderLogin(){
 }
 
 /* ---------- 收據 ---------- */
+const maskName=n=>{ n=String(n||''); return n.length>1?'o'.repeat(n.length-1)+n.slice(-1):n; };  /* 收據上店員只露最後一個字：郁雯 → o雯 */
 function receiptHTML(o,test){
   const w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26;
   const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`;
-  const items=o.items.map(i=>row(`${esc(i.name)}<br><span style="font-size:.85em">$${fmt(i.price)} × ${i.qty}</span>`,`$${fmt(i.amt)}`)).join('');
+  const items=o.items.map(i=>row(`${esc(i.name)}<br><span style="font-size:.85em">$${fmt(i.price)} × ${i.qty}${i.note?'<br>'+esc(i.note):''}</span>`,`$${fmt(i.amt)}`)).join('');
   const cashRow=o.pay==='cash'&&o.paid?row('收現金',`$${fmt(o.paid)}`)+row('找零',`$${fmt(o.paid-o.total)}`):'';
   return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
     <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[o.branch].name)}</div>
     ${CFG.head?`<div style="text-align:center;font-size:.8em;white-space:pre-line">${esc(CFG.head)}</div>`:''}
     <div style="text-align:center;margin:6px 0 2px">${test?'*** 測試收據 ***':'收　據'}</div>
-    <div style="font-size:.85em">單號 ${esc(recNo(o))}<br>${esc(o.date)} ${hm(o.at)}　結帳 ${esc(o.staff)}</div>
+    <div style="font-size:.85em">單號 ${esc(recNo(o))}<br>${esc(o.date)} ${hm(o.at)}　結帳 ${esc(maskName(o.staff))}</div>
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
     <table style="width:100%;border-collapse:collapse;font-size:1em">${items}</table>
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
@@ -953,6 +965,45 @@ function receiptHTML(o,test){
     ${CFG.foot?`<div style="text-align:center;margin-top:12px">${esc(CFG.foot)}</div>`:''}
     <div style="text-align:center;font-size:.75em;margin-top:6px">此為收據，非統一發票</div></div>`;
 }
+/* 收據圖片：直接畫在 canvas 上（不靠列印），可以下載或分享給客人 */
+function receiptPNG(o){
+  const W=560, P=28, S=2, F="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
+  const cv=document.createElement('canvas'), x=cv.getContext('2d'), ops=[]; let y=P;
+  const font=(sz,b)=>`${b?'700 ':''}${sz}px ${F}`;
+  const wrap=(t,sz,b,maxW)=>{ x.font=font(sz,b); const out=[]; String(t).split('\n').forEach(par=>{ let cur=''; for(const ch of par){ if(x.measureText(cur+ch).width>maxW&&cur){ out.push(cur); cur=ch; } else cur+=ch; } out.push(cur); }); return out; };
+  const text=(t,sz,{b,align='left',gap=6}={})=>{ wrap(t,sz,b,W-2*P).forEach(l=>{ ops.push({t:l,sz,b,align,y:y+sz}); y+=sz+gap; }); };
+  const row=(l,r,sz,{b,sub}={})=>{ x.font=font(sz,b); const rw=x.measureText(r).width; const ls=wrap(l,sz,b,W-2*P-rw-16); ls.forEach((t,i)=>{ ops.push({t,sz,b,y:y+sz}); if(!i) ops.push({t:r,sz,b,align:'right',y:y+sz}); y+=sz+6; }); (sub||[]).forEach(su=>wrap(su,sz-4,false,W-2*P-rw-16).forEach(t=>{ ops.push({t,sz:sz-4,y:y+sz-4,c:'#555'}); y+=sz+2; })); y+=4; };
+  const hr=()=>{ ops.push({hr:true,y:y+6}); y+=18; };
+  text(B[o.branch].name,34,{b:true,align:'center',gap:8});
+  if(CFG.head) text(CFG.head,18,{align:'center'});
+  y+=4; text('收　據',24,{align:'center',gap:10});
+  text(`單號 ${recNo(o)}`,20); text(`${o.date} ${hm(o.at)}　結帳 ${maskName(o.staff)}`,20);
+  if(o.cust&&(o.cust.name||o.cust.phone)) text(`顧客 ${[o.cust.name,o.cust.phone].filter(Boolean).join(' ')}`,20);
+  hr();
+  o.items.forEach(i=>row(i.name,`$${fmt(i.amt)}`,24,{sub:[`$${fmt(i.price)} × ${i.qty}`,...(i.note?[i.note]:[])]}));
+  hr();
+  row('合計',`$${fmt(o.total)}`,30,{b:true});
+  if(o.pays&&Object.keys(o.pays).length>1) PAY.filter(([k])=>o.pays[k]).forEach(([k,n])=>row(n,`$${fmt(o.pays[k])}`,22)); else row('付款方式',payLabel(o),22);
+  if(o.pay==='cash'&&o.paid){ row('收現金',`$${fmt(o.paid)}`,22); row('找零',`$${fmt(o.paid-o.total)}`,22); }
+  if(o.void) text('（此筆已作廢）',22,{b:true,align:'center'});
+  y+=10; if(CFG.foot) text(CFG.foot,22,{align:'center'});
+  text('此為收據，非統一發票',16,{align:'center'}); y+=P-6;
+  cv.width=W*S; cv.height=y*S; x.scale(S,S); x.fillStyle='#fff'; x.fillRect(0,0,W,y); x.textBaseline='alphabetic';
+  ops.forEach(op=>{ if(op.hr){ x.strokeStyle='#000'; x.setLineDash([8,6]); x.lineWidth=2; x.beginPath(); x.moveTo(P,op.y); x.lineTo(W-P,op.y); x.stroke(); return; }
+    x.font=font(op.sz,op.b); x.fillStyle=op.c||'#000'; x.textAlign=op.align||'left'; x.fillText(op.t,op.align==='center'?W/2:op.align==='right'?W-P:P,op.y); });
+  return cv.toDataURL('image/png');
+}
+const RC={id:null,url:''};
+function drawRc(){ let el=$('#rcBox'); const o=RC.id&&T.orders[RC.id]; if(!o){ RC.id=null; if(el) el.parentNode.removeChild(el); return; }
+  const name=`收據_${recNo(o)}.png`;
+  const html=`<div class="pick-card rc-card" role="dialog" aria-modal="true" aria-label="收據圖片"><div class="pick-h"><div><span class="hint">第 ${mno(o)} 號・${esc(o.date)} ${hm(o.at)}</span><b>收據圖片</b></div><button class="btn" data-rcclose="1">關閉</button></div>
+    <div class="rc-body"><img src="${RC.url}" alt="收據" class="rc-img"></div>
+    <div class="rc-f"><span class="hint">在圖片上長按，可以直接儲存或傳送</span><a class="btn" href="${RC.url}" download="${esc(name)}">下載圖片</a>${navigator.share?'<button class="btn primary" data-rcshare="1">分享</button>':''}</div></div>`;
+  if(!el){ document.body.insertAdjacentHTML('beforeend',`<div id="rcBox">${html}</div>`); } else el.innerHTML=html; }
+async function shareRc(){ const o=T.orders[RC.id]; if(!o) return;
+  try{ const blob=await (await fetch(RC.url)).blob(), f=new File([blob],`收據_${recNo(o)}.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'收據'}); else toast('這台裝置不能直接分享，請長按圖片儲存'); }
+  catch(e){ if(e&&e.name!=='AbortError') toast('分享失敗，請長按圖片儲存'); } }
 function printReceipt(o,test){ printHTML(receiptHTML(o,test),CFG.drawer&&paysOf(o).cash&&!test,test); }
 function printHTML(html,drawer,test){
   if(CFG.printer==='off'){ if(test) toast('列印方式設為「不印收據」'); return; }
@@ -972,7 +1023,7 @@ async function checkout(){
   const now=new Date(), date=todayStr(), seq=nextSeq(), no=nextNo();
   const id=`${BR}-${date}-${pad(seq).padStart(3,'0')}-${Math.random().toString(36).slice(2,6)}`;
   const o={id,branch:BR,date,month:date.slice(0,7),seq,mno:no,at:now.toISOString(),
-    items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt})),
+    items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt,...(l.note.trim()?{note:l.note.trim()}:{})})),
     total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.foreign,returning:C.returning,cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
     note:C.note.trim(),staff:W.name,by:W.uid,void:null};
   C.busy=true; drawCart();
@@ -987,8 +1038,8 @@ async function checkout(){
 }
 async function voidOrder(id){
   const o=T.orders[id]; if(!o||o.void) return;
-  if(!confirm(`確定作廢第 ${mno(o)} 號 $${fmt(o.total)}？`)) return;
-  const v={by:W.name,at:new Date().toISOString()};
+  let why=''; while(!why){ const r=prompt(`作廢第 ${mno(o)} 號 $${fmt(o.total)}\n請填寫作廢原因：`,''); if(r===null) return; why=r.trim(); if(!why) alert('一定要填作廢原因才能作廢'); }
+  const v={by:W.name,at:new Date().toISOString(),reason:why.slice(0,100)};
   try{ await FB.fs.doc('posorders/'+id).update({void:v}); o.void=v; render(); toast(`第 ${mno(o)} 號已作廢`); ylVoidSale(o); }
   catch(e){ toast('作廢失敗'); }
 }
@@ -1062,6 +1113,7 @@ document.addEventListener('click',ev=>{
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
   { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; if(k.people&&+k.people>0) C.people=+k.people; } BKP.open=false; drawCart(); return; } }
   if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
+  if(ev.target.id==='rcBox'){ RC.id=null; drawRc(); return; }
   if(ev.target.id==='whoBox'){ WHO.open=false; drawWho(); return; }
   const t=ev.target.closest('button'); if(!t) return; const d=t.dataset;
   if((d.add||d.pick!=null)&&Date.now()<DRAG.until) return;
@@ -1095,6 +1147,10 @@ document.addEventListener('click',ev=>{
   else if(d.checkout) checkout();
   else if(d.dayclose){ doDayClose(); }
   else if(d.dcprint){ if(CFG.printer==='off'){ toast('列印方式設為「不印收據」，到設定改'); return; } printHTML(dayCloseSlip(),false); }
+  else if(d.lopt){ const a=C.lopt[d.lopt]||[], o=d.o; C.lopt={...C.lopt,[d.lopt]:a.includes(o)?a.filter(x=>x!==o):[...a,o]}; drawCart(); }
+  else if(d.rcimg){ const o=T.orders[d.rcimg]; if(o){ RC.id=o.id; RC.url=receiptPNG(o); drawRc(); } }
+  else if(d.rcshare){ shareRc(); }
+  else if(d.rcclose){ RC.id=null; drawRc(); }
   else if(d.reprint){ const o=T.orders[d.reprint]; if(o) printReceipt(o); }
   else if(d.void) voidOrder(d.void);
   else if(d.cfg){ let v=d.v; if(v==='true'||v==='false') v=v==='true'; else if(/^\d+$/.test(v)) v=+v; CFG[d.cfg]=v; saveCfg(); render(); }
@@ -1114,6 +1170,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
   else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
   else if(t.id==='dcNote') DC.note=t.value;
   else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el){ const s=daySum(), v=t.value===''?null:Math.round(+t.value), df=v==null?null:v-s.pays.cash; el.innerHTML=`<span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}`; } }
