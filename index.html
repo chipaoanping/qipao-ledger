@@ -3236,7 +3236,7 @@ function renderHome(){
   const lRow=b=>{const r=sum(listOf(b,m,'rev',y).map(e=>+e.amt||0)), x=sum(listOf(b,m,'exp',y).map(e=>+e.amt||0));return `<li><i style="background:var(${B[b].color})"></i>${name(b)}<span>${m} 月營收 ${fmt(r)}・支出 ${fmt(x)}</span></li>`;};
   const card=(k,t,sub,rows,go)=>`<button class="hcard" data-home="${k}"><span class="hc-ic">${ICON[k]}</span><span class="hc-t">${t}</span><span class="hc-s">${sub}</span><ul class="hc-l">${rows}</ul><span class="hc-go">${go} →</span></button>`;
   $('#main').innerHTML=`<section class="home">
-    <div class="home-h"><div class="home-date">${+today.slice(5,7)} 月 ${+today.slice(8)} 日・星期${wk(today)}</div><h2>今天要做什麼？</h2></div>
+    <div class="home-h"><div class="home-date">${+today.slice(5,7)} 月 ${+today.slice(8)} 日・星期${wk(today)}</div></div>
     ${dutyPanelHTML()}
     ${todoHomeHTML()}
     ${homeStatsHTML(today)}
@@ -3759,7 +3759,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798538870', last=0, shown=false;
+  var BUILD='1798538885', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
