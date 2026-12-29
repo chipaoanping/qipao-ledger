@@ -224,7 +224,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .menu-body>.cat:first-child{margin-top:0}
 @media (max-width:640px){ .menu-side{display:block} .menu-side .catbar{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:0 0 16px;position:static;scrollbar-width:none} .menu-side .chip{border-radius:999px;padding:8px 16px} }
 .catbar::-webkit-scrollbar{display:none}
-.chip.grp{font-weight:600}.chip .caret{float:right;margin-left:6px;opacity:.6}
+.chip.grp{font-weight:600;background:var(--jade);color:#fff;border-color:var(--jade)}.chip.grp[aria-expanded="true"]{background:#3f5a3c;border-color:#3f5a3c}.chip.grp .caret{opacity:.85}.chip .caret{float:right;margin-left:6px;opacity:.6}
 .subcats{display:flex;flex-direction:column;gap:5px;padding-left:12px;border-left:2px solid var(--rule);margin-left:6px}
 .subcats .chip{font-size:14px;padding:6px 10px}
 @media (max-width:640px){ .subcats{flex-direction:row;border-left:0;padding-left:0;margin-left:0} .chip .caret{float:none} }
@@ -703,7 +703,7 @@ function menuHTML(){
   const grpOf=n=>{ const c=ms.find(c=>c.cat===n); return (c&&c.grp||'').trim(); };
   if(T.grp&&!names.some(n=>grpOf(n)===T.grp)) T.grp=null;
   const top=[]; names.forEach(n=>{ const g=grpOf(n); if(!g) top.push({cat:n}); else if(!top.some(t=>t.grp===g)) top.push({grp:g}); });
-  const chip=n=>`<button class="chip" data-cat="${esc(n)}" aria-pressed="${(T.cat||'')===n}">${n?esc(n):'全部'}</button>`;
+  const chip=n=>`<button class="chip" data-cat="${esc(n)}" aria-pressed="${n?(T.cat||'')===n:!T.cat&&!T.grp}">${n?esc(n):'全部'}</button>`;
   const chips=top.length>1||top.some(t=>t.grp)?`<nav class="catbar" aria-label="分類">${chip('')}${top.map(t=>t.grp?`<button class="chip grp" data-grp="${esc(t.grp)}" aria-pressed="${T.grp===t.grp&&!T.cat}" aria-expanded="${T.grp===t.grp}">${esc(t.grp)}<span class="caret">${T.grp===t.grp?'▾':'▸'}</span></button>${T.grp===t.grp?`<div class="subcats">${names.filter(n=>grpOf(n)===t.grp).map(chip).join('')}</div>`:''}`:chip(t.cat)).join('')}</nav>`:'';
   const shown=T.cat?ms.filter(c=>c.cat===T.cat):T.grp?ms.filter(c=>grpOf(c.cat)===T.grp&&c.items.length):ms.filter(c=>c.items.length);
   const hint=canEdit()?'<p class="hint drag-hint">長按品項可以拖曳調整順序，拖到左邊分類放開就會移過去，拖到下方垃圾桶可以刪除</p>':'';
