@@ -52,6 +52,12 @@ button{cursor:pointer}
 .tabs{display:flex;background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:3px}
 .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:999px;color:var(--ink-2);font-weight:500}
 .tabs button[aria-pressed="true"]{background:var(--wine);color:#fffaf2;font-weight:600;box-shadow:var(--shadow)}  /* 選中的分頁：紅底白字 */
+/* 店別顏色：旗跑紅、旗時綠（結帳欄標題、結帳按鈕、店別切換） */
+body{--bc:var(--wine)} body[data-br="yl"]{--bc:var(--jade)}
+#brTabs button[data-br="yl"][aria-pressed="true"]{background:var(--jade)}
+.cart-h{background:var(--bc);color:#fffaf2;border-radius:15px 15px 0 0;border-bottom-color:var(--bc)}
+.cart-h .hint{color:#fffaf2;opacity:.85}.cart-h .btn.ghost{color:#fffaf2;border-color:rgba(255,250,242,.6);background:transparent}
+.btn.primary.go{background:var(--bc);border-color:var(--bc)}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
 .who i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--wine);display:grid;place-items:center;font-weight:700}
 .net{font-size:12px;color:var(--ink-3);display:inline-flex;align-items:center;gap:5px}
@@ -708,7 +714,7 @@ function render(){
   const mt=document.querySelector('#tabs [data-tab=menu]'); if(mt) mt.hidden=!(W.name&&canEdit()); if(T.tab==='menu'&&W.name&&!canEdit()) T.tab='reg';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===T.tab)));
   if(!W.name){ renderLogin(); return; }
-  document.body.classList.toggle('tab-menu',T.tab==='menu');
+  document.body.classList.toggle('tab-menu',T.tab==='menu'); document.body.dataset.br=BR;
   if(T.tab==='today') $('#main').innerHTML=todayHTML();
   else if(T.tab==='set') $('#main').innerHTML=setHTML();
   else if(T.tab==='menu') $('#main').innerHTML=canEdit()?menuEditHTML()+(BR===VEND_BR?vendSetHTML():''):'<p class="empty">只有妃妃和郁雯可以改品項</p>';
