@@ -1004,7 +1004,11 @@ function drawWho(){ let el=$('#whoBox'); if(!WHO.open){ if(el) el.remove(); retu
     <div class="lg-names">${people().map(p=>`<button class="lg-name" data-swapto="${esc(p.name)}" aria-pressed="${p.name===W.name}"><i>${esc(p.name.slice(0,1))}</i><span>${esc(p.name)}</span></button>`).join('')}</div></div>`;
   if(!el) document.body.insertAdjacentHTML('beforeend',`<div id="whoBox">${h}</div>`); else el.innerHTML=h; }
 const isBoss=n=>{ const p=people().find(x=>x.name===n); return !!(p&&P.staff&&P.staff.bossEmail===emailOf(p.name,p.v)); };
-function setCashier(n){ W.name=n; W.admin=isBoss(n); try{ localStorage.setItem('pos.cashier',n); }catch(e){} }
+function setCashier(n){ W.name=n; W.admin=isBoss(n); try{ localStorage.setItem('pos.cashier',n); }catch(e){} markDuty(); }
+/* 今日值班：收銀登入／換人、結帳時，把這個人記到收支總覽的今日值班（duty/{店}-{日期}.pos），不動手動設定的值班 */
+const DUTY_MK={};
+function markDuty(){ try{ if(!FB.fs||!W.name||!FB.auth||!FB.auth.currentUser) return; const d=todayStr(), k=BR+'-'+d+'-'+W.name; if(DUTY_MK[k]) return; DUTY_MK[k]=1;
+  FB.fs.doc('duty/'+BR+'-'+d).set({branch:BR,date:d,pos:firebase.firestore.FieldValue.arrayUnion(W.name)},{merge:true}).catch(()=>{ delete DUTY_MK[k]; }); }catch(e){} }
 function renderLogin(){
   let body;
   if(!FB.auth) body=`<h2>尚未完成設定</h2><p class="hint">這個網頁還沒有填入 Firebase 設定。</p>`;
@@ -1112,7 +1116,7 @@ async function checkout(){
   const r=await Promise.race([w.then(()=>'ok',e=>e),new Promise(res=>setTimeout(()=>res('later'),2500))]);
   if(r!=='ok'&&r!=='later'){ C.busy=false; drawCart(); toast(r&&r.code==='permission-denied'?'沒有寫入權限：Firebase 規則需要開放 posorders':'結帳失敗，請再試一次',4000); return; }
   T.orders[id]=o; MO.map=null; C=newCart(); CO.open=false; drawCo(); render();
-  ylRecordSale(o,ls);
+  ylRecordSale(o,ls); markDuty();
   toast(`第 ${no} 號 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
   if(CFG.auto) printReceipt(o);
 }

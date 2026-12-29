@@ -2871,7 +2871,8 @@ function todayState(b,d){
   if(st==='店休'||st==='颱風假'){ off=st; src='每日結帳'; }
   else if(du.closed===true){ off='店休'; src='手動'; }
   else if(du.closed!==false&&calOff){ off='店休'; src='日曆'; }
-  return {off,src,names:[].concat(du.names||[]),calOff};
+  const man=[].concat(du.names||[]), auto=[].concat(du.pos||[]);  /* 手動設定的值班優先；沒設定就用收銀頁登入／結帳的人 */
+  return {off,src,names:man.length?man:auto,auto:!man.length&&auto.length>0,calOff};
 }
 function dutyLineHTML(b,d){
   const t=todayState(b,d);
