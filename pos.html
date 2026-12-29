@@ -236,6 +236,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 
 /* settings */
 .set{padding:18px;display:grid;gap:16px;max-width:640px}
+.tab-menu #main .set{max-width:none}  /* 品項管理滿版 */
 .set label{display:grid;gap:6px}
 .set .fl{font-weight:500}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -707,6 +708,7 @@ function render(){
   const mt=document.querySelector('#tabs [data-tab=menu]'); if(mt) mt.hidden=!(W.name&&canEdit()); if(T.tab==='menu'&&W.name&&!canEdit()) T.tab='reg';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===T.tab)));
   if(!W.name){ renderLogin(); return; }
+  document.body.classList.toggle('tab-menu',T.tab==='menu');
   if(T.tab==='today') $('#main').innerHTML=todayHTML();
   else if(T.tab==='set') $('#main').innerHTML=setHTML();
   else if(T.tab==='menu') $('#main').innerHTML=canEdit()?menuEditHTML()+(BR===VEND_BR?vendSetHTML():''):'<p class="empty">只有妃妃和郁雯可以改品項</p>';
@@ -941,7 +943,7 @@ const meDraft=()=>{ if(!ME.draft||ME.b!==BR){ ME.b=BR; const d=JSON.parse(JSON.s
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function menuEditHTML(){
   const cats=meDraft(), up='↑', dn='↓'; ME.sel=Math.max(0,Math.min(ME.sel||0,cats.length-1));
-  return `<section class="panel set me" style="max-width:820px;margin-bottom:16px">
+  return `<section class="panel set me" style="margin-bottom:16px">
     <div class="row2" style="justify-content:space-between;flex-wrap:wrap"><div><b>品項管理・${esc(B[BR].name)}</b><p class="hint" style="margin:4px 0 0">改好按「儲存品項」，所有收銀裝置會一起更新。切換上方「旗跑／旗時」可以編輯另一間店。</p></div>
       <div class="row2"><button class="btn" data-me="reset" ${ME.dirty?'':'disabled'}>還原</button><button class="btn primary" data-me="save" ${ME.dirty&&!ME.busy?'':'disabled'}>${ME.busy?'儲存中…':'儲存品項'}</button></div></div>
     <div class="me-grps"><b>大項目</b>${ME.grps.map((g,gi)=>`<button class="me-gchip" data-megr="${gi}" title="點一下改名或刪除">${esc(g)}<span>${cats.filter(c=>(c.grp||'').trim()===g).length} 類</span></button>`).join('')}<button class="me-gadd" data-me="gadd">＋ 新增大項目</button></div>
