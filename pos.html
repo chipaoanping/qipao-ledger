@@ -51,7 +51,7 @@ button{cursor:pointer}
 .brand .reload{margin-left:6px;padding:6px 12px;font-size:14px;white-space:nowrap}
 .tabs{display:flex;background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:3px}
 .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:999px;color:var(--ink-2);font-weight:500}
-.tabs button[aria-pressed="true"]{background:var(--wine);color:#fffaf2;font-weight:600;box-shadow:var(--shadow)}  /* 選中的分頁：紅底白字 */
+.tabs button[aria-pressed="true"]{background:var(--bc);color:#fffaf2;font-weight:600;box-shadow:var(--shadow)}  /* 選中的分頁：紅底白字 */
 /* 店別顏色：旗跑紅、旗時綠（結帳欄標題、結帳按鈕、店別切換） */
 body{--bc:var(--wine)} body[data-br="yl"]{--bc:var(--jade)}
 #brTabs button[data-br="yl"][aria-pressed="true"]{background:var(--jade)}
@@ -267,7 +267,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .me-act{display:flex}.me .btn.ghost{padding:6px 9px}
 @media (max-width:560px){ .me-row{grid-template-columns:64px minmax(0,1fr) 110px;grid-template-areas:'mk tn tn' 'nm nm nm' 'sel sel pr' 'act act act';padding-bottom:6px;border-bottom:1px dashed var(--rule)} .me-mk{grid-area:mk} .me-tn{grid-area:tn} .me-row>.tin[data-k=name]{grid-area:nm} .me-sel{grid-area:sel} .me-pr{grid-area:pr} .me-act{grid-area:act;justify-content:flex-end} }
 .seg button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 14px}
-.seg button[aria-pressed="true"]{border-color:var(--wine);background:var(--wine);color:#fffaf2}
+.seg button[aria-pressed="true"]{border-color:var(--bc);background:var(--bc);color:#fffaf2}
 
 /* login */
 .login{display:grid;justify-items:center;padding:20px 0 40px}
