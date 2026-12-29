@@ -47,6 +47,7 @@ button{cursor:pointer}
 .seal{width:40px;height:40px;border-radius:50%;background:var(--wine);color:#f1d08a;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:19px;transform:rotate(-4deg)}
 .brand b{font-family:var(--f-display);font-size:20px;letter-spacing:.08em}
 .brand small{display:block;color:var(--ink-3);font-size:12px;letter-spacing:.1em}
+.brand .reload{margin-left:6px;padding:6px 12px;font-size:14px;white-space:nowrap}
 .tabs{display:flex;background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:3px}
 .tabs button{border:0;background:transparent;padding:7px 16px;border-radius:999px;color:var(--ink-2);font-weight:500}
 .tabs button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
@@ -248,7 +249,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="seal">旗</div><div><b id="brName">旗跑收銀</b><small id="brSub">旗跑・安平</small></div></div>
+  <div class="brand"><div class="seal">旗</div><div><b id="brName">旗跑收銀</b><small id="brSub">旗跑・安平</small></div><button class="btn reload" id="reloadBtn" type="button" title="重新整理" aria-label="重新整理">↻ 重新整理</button></div>
   <nav class="tabs" id="brTabs" hidden><button data-br="qp" aria-pressed="true">旗跑</button><button data-br="yl" aria-pressed="false">旗時</button></nav>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="reg" aria-pressed="true">收銀</button>
@@ -1125,6 +1126,13 @@ document.addEventListener('submit',async ev=>{
 document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.qin) return;
   const id=t.dataset.qin, n=Math.max(0,Math.min(999,Math.round(+t.value)||0)); C.lines[id]=n; if(!n) delete C.lines[id]; drawCart(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.qin) e.target.blur(); });
+/* 重新整理：先抓最新版本再重新載入；這一筆還沒結帳時先確認 */
+document.getElementById('reloadBtn').addEventListener('click',async()=>{
+  if(typeof cartLines==='function'&&cartLines().length&&!confirm('這一筆還沒結帳，重新整理會清掉，確定嗎？')) return;
+  if(typeof ME!=='undefined'&&ME.dirty&&!confirm('品項管理還沒儲存，重新整理會放棄修改，確定嗎？')) return;
+  try{ const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(r) await Promise.race([r.update(),new Promise(res=>setTimeout(res,2000))]); }catch(e){}
+  location.reload();
+});
 document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.memv) return;
   const [ci,ii]=t.dataset.memv.split('.').map(Number), to=+t.value, cats=meDraft(); if(to===ci) return;
   const [it]=cats[ci].items.splice(ii,1); cats[to].items.push(it); ME.dirty=true; render(); });
