@@ -136,7 +136,8 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 
 .cart{position:sticky;top:12px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100vh - 90px)}
 .cart-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
-.cart-h h2{margin:0;font-family:var(--f-display);font-size:18px}
+.cart-h h2{margin:0;font-family:var(--f-display);font-size:18px;white-space:nowrap}
+.cart-clk{display:flex;align-items:center;gap:8px;white-space:nowrap}.cart-clk .hint{font-size:13px}
 .cart-body{overflow:auto;padding:4px 16px}
 #rcBox{position:fixed;inset:0;z-index:26;background:rgba(30,20,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .rc-card{max-width:440px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
@@ -746,9 +747,11 @@ function menuHTML(){
 function discUI(k,id,d,open){ d=d||{t:'amt',v:''};
   if(!open) return `<button class="lopt disc-btn" data-dopen="${esc(id)}">＋ 優惠</button>`;
   return `<div class="disc"><span class="seg">${[['amt','折 $'],['pct','打折']].map(([t,n])=>`<button data-dt="${esc(id)}" data-t="${t}" aria-pressed="${d.t===t}">${n}</button>`).join('')}</span><input class="tin num" id="${esc(k)}" data-dv="${esc(id)}" type="text" inputmode="decimal" autocomplete="off" placeholder="${d.t==='pct'?'例：9 或 85':'金額'}" value="${esc(d.v)}">${d.t==='pct'?'<span class="hint">折</span>':''}<button class="lopt" data-dclear="${esc(id)}">取消</button></div>`; }
+const clockStr=()=>{ const d=new Date(); return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+setInterval(()=>{ const c=document.getElementById('cartClock'); if(c) c.textContent=clockStr(); },15000);  /* 右上角的日期時間每 15 秒更新 */
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
-  return `<div class="cart-h"><h2>這一筆</h2>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':`<span class="hint">第 ${nextNo()} 號</span>`}</div>
+  return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
   <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>
     ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
@@ -791,7 +794,7 @@ function coHTML(){
   const ls=cartLines(), tot=cartTotal(), cash=!C.split&&C.pay==='cash', ok=ls.length&&!C.busy&&payOK();
   const step=(k,v,min)=>`<div class="step"><button data-cnt="${k}" data-d="-1" aria-label="減少"${v<=min?' disabled':''}>−</button><span class="num">${v}</span><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div>`;
   return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="結帳">
-  <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・第 ${nextNo()} 號</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
+  <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・今日第 ${nextSeq()} 筆（單號 ${esc(B[BR].prefix)}${todayStr().replace(/-/g,"").slice(2,6)}-${pad(nextNo()).padStart(3,"0")}）</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
       <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
