@@ -133,6 +133,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
 .cart-h h2{margin:0;font-family:var(--f-display);font-size:18px}
 .cart-body{overflow:auto;padding:4px 16px}
+.ln-main{min-width:0}.lnote{margin-top:4px;width:100%;padding:4px 8px;font-size:13px}
 .cart-cust{padding:10px 16px;border-bottom:1px solid var(--rule);display:grid;gap:6px}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
 .cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
@@ -608,7 +609,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',cust:{name:'',phone:'',bk:''},busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:null,foreign:0,returning:0,note:'',lnote:{},cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -619,7 +620,7 @@ const nameOfEmail=em=>{const p=people().find(p=>emailOf(p.name,p.v)===em);return
 
 /* ---------- 計算 ---------- */
 const qtyOf=id=>C.lines[id]||0;
-const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map(([id,q])=>({...ITEMS[id],qty:q,amt:ITEMS[id].price*q}));
+const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map(([id,q])=>({...ITEMS[id],qty:q,amt:ITEMS[id].price*q,note:(C.lnote||{})[id]||''}));
 const cartTotal=()=>sum(cartLines().map(l=>l.amt));
 const cartQty=()=>sum(cartLines().map(l=>l.qty));
 const peopleOf=()=>C.people??cartQty();
@@ -693,7 +694,7 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
   <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>
     ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
-    ${ls.length?ls.map(l=>`<div class="line"><div><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div>
+    ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="備註" autocomplete="off" value="${esc(l.note)}"></div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
   </div>
@@ -736,7 +737,7 @@ function coHTML(){
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
       <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
-    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"></span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
+    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量">${l.note?`<br><span class="hint">備註：${esc(l.note)}</span>`:''}</span><span class="num">$${fmt(l.amt)}</span></div>`).join('')}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     <div class="sec"><span class="lab">來客</span><div class="cnts">
       <div class="cnt">人數${step('people',peopleOf(),1)}</div>
@@ -828,7 +829,7 @@ function todayHTML(){
     ${dayCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
       <div><div class="no num">#${mno(o)}</div><div class="t num">${hm(o.at)}</div></div>
-      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
+      <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}${i.note?`（${esc(i.note)}）`:''}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢`:''}</div></div>
       <div class="am num">$${fmt(o.total)}</div>
       <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
 }
@@ -939,7 +940,7 @@ function renderLogin(){
 function receiptHTML(o,test){
   const w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26;
   const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`;
-  const items=o.items.map(i=>row(`${esc(i.name)}<br><span style="font-size:.85em">$${fmt(i.price)} × ${i.qty}</span>`,`$${fmt(i.amt)}`)).join('');
+  const items=o.items.map(i=>row(`${esc(i.name)}<br><span style="font-size:.85em">$${fmt(i.price)} × ${i.qty}${i.note?'<br>'+esc(i.note):''}</span>`,`$${fmt(i.amt)}`)).join('');
   const cashRow=o.pay==='cash'&&o.paid?row('收現金',`$${fmt(o.paid)}`)+row('找零',`$${fmt(o.paid-o.total)}`):'';
   return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
     <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[o.branch].name)}</div>
@@ -972,7 +973,7 @@ async function checkout(){
   const now=new Date(), date=todayStr(), seq=nextSeq(), no=nextNo();
   const id=`${BR}-${date}-${pad(seq).padStart(3,'0')}-${Math.random().toString(36).slice(2,6)}`;
   const o={id,branch:BR,date,month:date.slice(0,7),seq,mno:no,at:now.toISOString(),
-    items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt})),
+    items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt,...(l.note.trim()?{note:l.note.trim()}:{})})),
     total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.foreign,returning:C.returning,cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
     note:C.note.trim(),staff:W.name,by:W.uid,void:null};
   C.busy=true; drawCart();
@@ -1114,6 +1115,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
   else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
   else if(t.id==='dcNote') DC.note=t.value;
   else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el){ const s=daySum(), v=t.value===''?null:Math.round(+t.value), df=v==null?null:v-s.pays.cash; el.innerHTML=`<span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}`; } }
