@@ -230,6 +230,9 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .dc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:end}
 .dc-grid .wide{grid-column:1/-1}
 .dc-grid label{display:grid;gap:4px}
+.dc-grid .fl em{font-style:normal;font-size:11.5px;color:var(--ink-3,#8a7d72);margin-left:8px}
+.dc-diff .dc-br{flex-basis:100%;color:var(--ink-3,#8a7d72);font-size:12px}
+.dc-grid input:disabled{background:var(--soft);color:inherit}
 .dc-diff{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px}
 .dc-diff .neg{color:var(--neg);font-weight:700}.dc-diff .ok{color:#3a7a3a;font-weight:600}
 @media (max-width:560px){ .dc-grid{grid-template-columns:1fr} }
@@ -861,37 +864,54 @@ function remHTML(){ const r=splitAmts()[C.sel[C.sel.length-1]]; return r>0?`$${f
 function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span>找零</span><b class="num">$0</b>`;  /* 預設收剛好 */ if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
 
 /* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
-const DC={cash:'',note:'',busy:false,doc:null,key:null,unsub:null};
-function subDayDoc(){ const k=BR+'-'+todayStr(); if(DC.key===k||!FB.fs) return; if(DC.unsub) DC.unsub(); DC.key=k; DC.doc=null; DC.cash=''; DC.note='';
-  DC.unsub=FB.fs.doc('daily/'+k).onSnapshot(d=>{ DC.doc=d.exists?d.data():null; if(T.tab==='today'&&!(document.activeElement&&document.activeElement.closest('.dayclose'))) render(); },()=>{}); }
+const DC={cash:'',note:'',deposit:'',yajin:'',yajinBack:'',ed:{},busy:false,doc:null,key:null,unsub:null};
+const DCF=['deposit','yajin','yajinBack','note'];
+function dcFill(){ const d=DC.doc||{}; DCF.forEach(k=>{ if(DC.ed[k]) return; DC[k]=k==='note'?(d.note||''):(+d[k]?String(+d[k]):''); }); }
+function dcNum(k){ return DC[k]===''?0:Math.round(+DC[k])||0; }
+function dcExp(s){ return s.pays.cash+dcNum('yajin')-dcNum('yajinBack')-dcNum('deposit'); }
+function dcDirty(){ const d=DC.doc||{}; return DCF.some(k=>DC.ed[k]&&(k==='note'?(DC.note.trim()!==(d.note||'')):(dcNum(k)!==(+d[k]||0)))); }
+function dcDiffHTML(){ const s=daySum(), e=dcExp(s), v=DC.cash===''?null:Math.round(+DC.cash), df=v==null?null:v-e;
+  const parts=[['現金營收',s.pays.cash,''],['收押金',dcNum('yajin'),'+'],['退押金',dcNum('yajinBack'),'−'],['存入台新',dcNum('deposit'),'−']];
+  const br=parts.slice(1).some(x=>x[1])?`<small class="dc-br">${parts.filter((x,i)=>!i||x[1]).map((x,i)=>`${i?x[2]+' ':''}${x[0]} $${fmt(x[1])}`).join(' ')}</small>`:'';
+  return `<span>應有現金</span><b class="num">$${fmt(e)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}${br}`; }
+function subDayDoc(){ const k=BR+'-'+todayStr(); if(DC.key===k||!FB.fs) return; if(DC.unsub) DC.unsub(); DC.key=k; DC.doc=null; DC.cash=''; DC.ed={}; DC.note=DC.deposit=DC.yajin=DC.yajinBack='';
+  DC.unsub=FB.fs.doc('daily/'+k).onSnapshot(d=>{ DC.doc=d.exists?d.data():null; dcFill(); if(T.tab==='today'&&!(document.activeElement&&document.activeElement.closest('.dayclose'))) render(); },()=>{}); }
 function daySum(){ const live=dayOrders().filter(o=>!o.void), pays={}; PAY.forEach(([k])=>{ pays[k]=sum(live.map(o=>paysOf(o)[k]||0)); });
   return {n:live.length,revenue:sum(live.map(o=>o.total)),visitors:sum(live.map(o=>o.people||0)),foreign:sum(live.map(o=>o.foreign||0)),returning:sum(live.map(o=>o.returning||0)),pays}; }
-function dayCloseHTML(){
-  const s=daySum(), done=DC.doc&&DC.doc.closed, pos=done&&DC.doc.posClose, cashIn=DC.cash===''?null:Math.round(+DC.cash), diff=cashIn==null?null:cashIn-s.pays.cash;
+function dcBan(){
+  const s=daySum(), done=DC.doc&&DC.doc.closed, pos=done&&DC.doc.posClose;
   const same=pos&&pos.revenue===s.revenue&&pos.n===s.n;
-  const st=done?(pos?(same?'ok':'warn'):'ok'):'no';
+  const dirty=done&&dcDirty(), st=done?(dirty||(pos&&!same)?'warn':'ok'):'no';
   const banner=st==='ok'?(pos?`<div class="dc-ban ok"><span class="ic">✓</span><div><b>今日已完成日結</b><span>${esc(pos.by)}・${hm(pos.at)}・營收 $${fmt(pos.revenue)}・${pos.n} 筆</span></div></div>`
       :`<div class="dc-ban ok"><span class="ic">✓</span><div><b>今日已完成日結</b><span>收支總覽已有今天的每日結帳${DC.doc.staff?'（'+esc(DC.doc.staff)+'）':''}</span></div></div>`)
+    :st==='warn'&&(!pos||same)?`<div class="dc-ban warn"><span class="ic">!</span><div><b>結帳資訊有修改，請重新日結</b><span>存款、押金或備註改了還沒存進收支總覽</span></div></div>`
     :st==='warn'?`<div class="dc-ban warn"><span class="ic">!</span><div><b>日結後金額有變動，請重新日結</b><span>${esc(pos.by)} ${hm(pos.at)} 日結時 $${fmt(pos.revenue)}・${pos.n} 筆，現在 $${fmt(s.revenue)}・${s.n} 筆</span></div></div>`
     :`<div class="dc-ban no"><span class="ic">○</span><div><b>今天尚未日結</b><span>點完現金後按「完成日結」</span></div></div>`;
+  return [st,banner]; }
+function dayCloseHTML(){
+  const s=daySum(), done=DC.doc&&DC.doc.closed, [st,banner]=dcBan();
   return `<section class="panel dayclose dc-${st}"><div class="ph"><h2>日結</h2></div>${banner}
     <div class="dc-grid">
       <label><span class="fl">現金點收</span><input class="tin num" id="dcCash" type="number" inputmode="numeric" min="0" placeholder="點完收銀台的現金填這裡" value="${esc(DC.cash)}"></label>
-      <div class="dc-diff"><span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${diff==null?'':`<span class="${diff?'neg':'ok'}">${diff?(diff>0?'多 ':'少 ')+'$'+fmt(Math.abs(diff)):'金額相符 ✓'}</span>`}</div>
-      <label class="wide"><span class="fl">備註</span><input class="tin" id="dcNote" maxlength="120" placeholder="例：找零金 $3,000 另放" value="${esc(DC.note)}"></label>
+      <div class="dc-diff">${dcDiffHTML()}</div>
+      <label class="wide"><span class="fl">台新存款<em>從店內現金存入銀行，會從現金扣除</em></span><input class="tin num" data-dcf="deposit" type="number" inputmode="numeric" min="0" placeholder="今天沒有存款就留空" value="${esc(DC.deposit)}"></label>
+      <label><span class="fl">收押金（現金）<em>不算營收，會算進店內現金</em></span><input class="tin num" data-dcf="yajin" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajin)}"></label>
+      <label><span class="fl">退押金（現金）<em>從店內現金退給客人</em></span><input class="tin num" data-dcf="yajinBack" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajinBack)}"></label>
+      <label><span class="fl">結帳人</span><input class="tin" value="${esc(W.name||'')}" disabled></label>
+      <label><span class="fl">備註</span><input class="tin" data-dcf="note" id="dcNote" maxlength="120" placeholder="例：下雨、團體預約、零錢不足" value="${esc(DC.note)}"></label>
     </div>
     <div class="row2" style="justify-content:flex-end;gap:10px;margin-top:12px"><button class="btn" data-dcprint="1">印日結單</button><button class="btn primary" data-dayclose="1" ${DC.busy?'disabled':''}>${DC.busy?'處理中…':done?'重新日結':'完成日結'}</button></div>
-    <p class="hint" style="margin:8px 0 0">完成日結會把今天的營收、各收款方式和來客數寫進收支總覽的「每日結帳」，不會動到那裡的顧客紀錄、存款和押金。</p></section>`;
+    <p class="hint" style="margin:8px 0 0">完成日結會把今天的營收、各收款方式和來客數連同存款、押金、結帳人和備註寫進收支總覽的「每日結帳」；收支總覽那邊改過的存款、押金、備註會自動帶到這裡。</p></section>`;
 }
-function dayCloseSlip(){ const s=daySum(), d=todayStr(), w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26, cashIn=DC.cash===''?null:Math.round(+DC.cash);
+function dayCloseSlip(){ const s=daySum(), d=todayStr(), w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26, cashIn=DC.cash===''?null:Math.round(+DC.cash), ex=dcExp(s);
   const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`, hr='<hr style="border:0;border-top:2px dashed #000;margin:8px 0">';
   const voids=dayOrders().filter(o=>o.void);
   return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
     <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[BR].name)}</div><div style="text-align:center;margin:6px 0 2px">日　結</div>
-    <div style="font-size:.85em">${d}　列印 ${hm(new Date().toISOString())}　${esc(W.name||'')}</div>${hr}
+    <div style="font-size:.85em">${d}　列印 ${hm(new Date().toISOString())}　結帳人 ${esc(W.name||'')}</div>${hr}
     <table style="width:100%;border-collapse:collapse">${row('<b>營收</b>',`<b>$${fmt(s.revenue)}</b>`,'font-size:1.25em')}${row('交易筆數',s.n)}${voids.length?row('作廢',`${voids.length} 筆 $${fmt(sum(voids.map(o=>o.total)))}`):''}</table>${hr}
     <table style="width:100%;border-collapse:collapse">${PAY.filter(([k])=>s.pays[k]).map(([k,n])=>row(n,`$${fmt(s.pays[k])}`)).join('')||row('收款','$0')}</table>${hr}
-    <table style="width:100%;border-collapse:collapse">${row('應有現金',`$${fmt(s.pays.cash)}`)}${cashIn==null?'':row('現金點收',`$${fmt(cashIn)}`)+row('差額',cashIn===s.pays.cash?'0':(cashIn>s.pays.cash?'+':'-')+'$'+fmt(Math.abs(cashIn-s.pays.cash)))}</table>${hr}
+    <table style="width:100%;border-collapse:collapse">${row('現金營收',`$${fmt(s.pays.cash)}`)}${dcNum('yajin')?row('收押金',`+$${fmt(dcNum('yajin'))}`):''}${dcNum('yajinBack')?row('退押金',`-$${fmt(dcNum('yajinBack'))}`):''}${dcNum('deposit')?row('存入台新',`-$${fmt(dcNum('deposit'))}`):''}${row('<b>應有現金</b>',`<b>$${fmt(ex)}</b>`)}${cashIn==null?'':row('現金點收',`$${fmt(cashIn)}`)+row('差額',cashIn===ex?'0':(cashIn>ex?'+':'-')+'$'+fmt(Math.abs(cashIn-ex)))}</table>${hr}
     <table style="width:100%;border-collapse:collapse">${row('來客',s.visitors+' 人')}${row('外國旅客',s.foreign+' 人')}${row('回流客',s.returning+' 人')}</table>
     ${DC.note.trim()?`${hr}<div style="font-size:.9em">備註：${esc(DC.note.trim())}</div>`:''}</div>`; }
 async function doDayClose(){
@@ -899,13 +919,14 @@ async function doDayClose(){
   if(!s.n&&!confirm('今天沒有任何交易，還是要日結（營收 $0）嗎？')) return;
   const cur=DC.doc;
   if(cur&&cur.closed&&!cur.posClose&&(+cur.revenue||0)!==s.revenue&&!confirm(`收支總覽已經有人填了今天的每日結帳（營收 $${fmt(+cur.revenue||0)}），要用 POS 的 $${fmt(s.revenue)} 取代嗎？`)) return;
-  const cashIn=DC.cash===''?null:Math.round(+DC.cash);
+  const cashIn=DC.cash===''?null:Math.round(+DC.cash), ex=dcExp(s);
+  if(['deposit','yajin','yajinBack'].some(k=>dcNum(k)<0)){ toast('存款和押金不能是負數'); return; }
   const data={branch:BR,date:d,month:d.slice(0,7),revenue:s.revenue,visitors:s.visitors,foreign:s.foreign,returning:s.returning,...s.pays,
+    deposit:dcNum('deposit'),yajin:dcNum('yajin'),yajinBack:dcNum('yajinBack'),note:DC.note.trim(),
     status:'營業',closed:true,staff:W.name||'',by:W.uid||'',updatedAt:new Date().toISOString(),
-    posClose:{at:new Date().toISOString(),by:W.name||'',n:s.n,revenue:s.revenue,cashCount:cashIn,cashDiff:cashIn==null?null:cashIn-s.pays.cash,note:DC.note.trim()}};
-  if(DC.note.trim()&&!(cur&&cur.note)) data.note=DC.note.trim();
+    posClose:{at:new Date().toISOString(),by:W.name||'',n:s.n,revenue:s.revenue,cashExpected:ex,cashCount:cashIn,cashDiff:cashIn==null?null:cashIn-ex,note:DC.note.trim()}};
   DC.busy=true; render();
-  try{ await Promise.race([FB.fs.doc('daily/'+id).set(data,{merge:true}),new Promise(r=>setTimeout(r,4000))]); DC.doc={...(cur||{}),...data};
+  try{ await Promise.race([FB.fs.doc('daily/'+id).set(data,{merge:true}),new Promise(r=>setTimeout(r,4000))]); DC.doc={...(cur||{}),...data}; DC.ed={};
     toast(`${B[BR].short} ${+d.slice(5,7)}/${+d.slice(8)} 日結完成，營收 $${fmt(s.revenue)}`); }
   catch(e){ toast(e&&e.code==='permission-denied'?'沒有寫入每日結帳的權限':'日結失敗，請再試一次',4000); }
   DC.busy=false; render();
@@ -1288,8 +1309,8 @@ document.addEventListener('input',ev=>{
   else if(t.dataset.dv!=null){ const k=t.dataset.dv; if(k==='_order') C.odisc={...C.odisc,v:t.value}; else C.ldisc={...C.ldisc,[k]:{...(C.ldisc[k]||{t:'amt'}),v:t.value}}; drawCart(); }
   else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
   else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
-  else if(t.id==='dcNote') DC.note=t.value;
-  else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el){ const s=daySum(), v=t.value===''?null:Math.round(+t.value), df=v==null?null:v-s.pays.cash; el.innerHTML=`<span>應有現金</span><b class="num">$${fmt(s.pays.cash)}</b>${df==null?'':`<span class="${df?'neg':'ok'}">${df?(df>0?'多 ':'少 ')+'$'+fmt(Math.abs(df)):'金額相符 ✓'}</span>`}`; } }
+  else if(t.dataset.dcf){ DC[t.dataset.dcf]=t.value; DC.ed[t.dataset.dcf]=1; const el=$('.dc-diff'); if(el) el.innerHTML=dcDiffHTML(); const sec=$('.dayclose'), bn=$('.dc-ban'); if(sec&&bn){ const [st,h]=dcBan(); sec.className='panel dayclose dc-'+st; bn.outerHTML=h; } }
+  else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el) el.innerHTML=dcDiffHTML(); }
   else if(t.dataset.meg!=null){ meDraft()[+t.dataset.meg].grp=t.value; meDirty(); }
   else if(t.dataset.mec!=null){ meDraft()[+t.dataset.mec].cat=t.value; meDirty(); }
   else if(t.dataset.mei){ const [ci,ii]=t.dataset.mei.split('.').map(Number); meDraft()[ci].items[ii][t.dataset.k]=t.dataset.k==='price'?t.value:t.value; meDirty(); }
