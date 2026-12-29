@@ -142,6 +142,12 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .lopts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lopt{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink-2)}
 .lopt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .me-opt{grid-column:1/-1;font-size:14px}
+.me-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.me-tabs button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink-2)}
+.me-tabs button span{margin-left:6px;font-size:12px;color:var(--ink-3)}
+.me-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.me-tabs button[aria-pressed="true"] span{color:inherit;opacity:.7}
+.me-tabs .me-tadd{border-style:dashed}
 .cart-cust{padding:10px 16px;border-bottom:1px solid var(--rule);display:grid;gap:6px}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
 .cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
@@ -876,30 +882,30 @@ function setHTML(){
 /* ---------- 品項管理（所有店員） ---------- */
 const MENU_EDITORS=['郁雯'];
 const canEdit=()=>!!W.name;  /* 所有店員都能改品項 */
-const ME={b:null,draft:null,dirty:false,busy:false};
+const ME={b:null,draft:null,dirty:false,busy:false,sel:0};  /* sel：品項管理目前打開的分類 */
 const meDraft=()=>{ if(!ME.draft||ME.b!==BR){ ME.b=BR; const d=JSON.parse(JSON.stringify(menuOf())); (CATS_DEF[BR]||[]).forEach(n=>{ if(!d.some(c=>c.cat===n)) d.push({cat:n,items:[]}); }); ME.draft=d; ME.dirty=false; } return ME.draft; };
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function menuEditHTML(){
-  const cats=meDraft(), up='↑', dn='↓';
+  const cats=meDraft(), up='↑', dn='↓'; ME.sel=Math.max(0,Math.min(ME.sel||0,cats.length-1));
   return `<section class="panel set me" style="max-width:820px;margin-bottom:16px">
     <div class="row2" style="justify-content:space-between;flex-wrap:wrap"><div><b>品項管理・${esc(B[BR].name)}</b><p class="hint" style="margin:4px 0 0">改好按「儲存品項」，所有收銀裝置會一起更新。切換上方「旗跑／旗時」可以編輯另一間店。</p></div>
       <div class="row2"><button class="btn" data-me="reset" ${ME.dirty?'':'disabled'}>還原</button><button class="btn primary" data-me="save" ${ME.dirty&&!ME.busy?'':'disabled'}>${ME.busy?'儲存中…':'儲存品項'}</button></div></div>
-    ${cats.map((c,ci)=>`<div class="me-cat">
+    <div class="me-tabs">${cats.map((c,ci)=>`<button data-mesel="${ci}" aria-pressed="${ci===ME.sel}">${esc(c.cat||'（未命名）')}<span>${c.items.length}</span></button>`).join('')}<button data-me="cadd" class="me-tadd">＋ 新增分類</button></div>
+    ${cats.map((c,ci)=>ci!==ME.sel?'':`<div class="me-cat">
       <div class="me-ch"><input class="tin" data-mec="${ci}" value="${esc(c.cat)}" placeholder="分類名稱" maxlength="20" aria-label="分類名稱">
         <button class="btn ghost" data-me="cup" data-ci="${ci}" ${ci?'':'disabled'} aria-label="分類往上">${up}</button><button class="btn ghost" data-me="cdn" data-ci="${ci}" ${ci<cats.length-1?'':'disabled'} aria-label="分類往下">${dn}</button><button class="btn ghost danger" data-me="cdel" data-ci="${ci}">刪除分類</button></div>
       ${c.items.map((it,ii)=>`<div class="me-row"><input class="tin me-mk" data-mei="${ci}.${ii}" data-k="mark" value="${esc(it.mark)}" maxlength="4" aria-label="圖示字" placeholder="自動"><select class="tin me-tn" data-mei="${ci}.${ii}" data-k="tone" aria-label="圖示顏色">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${(it.tone||'')===k?' selected':''}>${v}</option>`).join('')}</select><input class="tin" data-mei="${ci}.${ii}" data-k="name" value="${esc(it.name)}" maxlength="30" placeholder="品項名稱" aria-label="品項名稱"><select class="tin me-sel" data-memv="${ci}.${ii}" aria-label="分類">${cats.map((o,oi)=>`<option value="${oi}"${oi===ci?' selected':''}>${esc(o.cat||'（未命名）')}</option>`).join('')}</select><span class="me-pr">$<input class="tin num" data-mei="${ci}.${ii}" data-k="price" type="number" inputmode="numeric" min="0" step="1" value="${esc(it.price)}" aria-label="價格"></span>
         <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項"></div>`).join('')}
       <button class="btn" data-me="iadd" data-ci="${ci}">＋ 新增品項</button></div>`).join('')}
-    <button class="btn" data-me="cadd">＋ 新增分類</button>
   </section>`;
 }
 function meAction(d){
   const cats=meDraft(), ci=+d.ci, ii=+d.ii, swap=(a,i,j)=>{ [a[i],a[j]]=[a[j],a[i]]; };
   switch(d.me){
-    case 'cadd': cats.push({cat:'',items:[{id:newId(),name:'',mark:'',price:0}]}); break;
-    case 'cdel': if(cats[ci].items.some(i=>i.name)&&!confirm(`刪除「${cats[ci].cat||'這個分類'}」和裡面 ${cats[ci].items.length} 個品項？`)) return; cats.splice(ci,1); break;
-    case 'cup': swap(cats,ci,ci-1); break;
-    case 'cdn': swap(cats,ci,ci+1); break;
+    case 'cadd': cats.push({cat:'',items:[{id:newId(),name:'',mark:'',price:0}]}); ME.sel=cats.length-1; break;
+    case 'cdel': if(cats[ci].items.some(i=>i.name)&&!confirm(`刪除「${cats[ci].cat||'這個分類'}」和裡面 ${cats[ci].items.length} 個品項？`)) return; cats.splice(ci,1); ME.sel=Math.max(0,Math.min(ci,cats.length-1)); break;
+    case 'cup': swap(cats,ci,ci-1); ME.sel=ci-1; break;
+    case 'cdn': swap(cats,ci,ci+1); ME.sel=ci+1; break;
     case 'iadd': cats[ci].items.push({id:newId(),name:'',mark:'',price:0}); break;
     case 'idel': cats[ci].items.splice(ii,1); break;
     case 'iup': swap(cats[ci].items,ii,ii-1); break;
@@ -1147,6 +1153,7 @@ document.addEventListener('click',ev=>{
   else if(d.checkout) checkout();
   else if(d.dayclose){ doDayClose(); }
   else if(d.dcprint){ if(CFG.printer==='off'){ toast('列印方式設為「不印收據」，到設定改'); return; } printHTML(dayCloseSlip(),false); }
+  else if(d.mesel!=null){ ME.sel=+d.mesel; render(); }
   else if(d.lopt){ const a=C.lopt[d.lopt]||[], o=d.o; C.lopt={...C.lopt,[d.lopt]:a.includes(o)?a.filter(x=>x!==o):[...a,o]}; drawCart(); }
   else if(d.rcimg){ const o=T.orders[d.rcimg]; if(o){ RC.id=o.id; RC.url=receiptPNG(o); drawRc(); } }
   else if(d.rcshare){ shareRc(); }
