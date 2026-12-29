@@ -43,6 +43,7 @@ button{cursor:pointer}
 
 /* top bar */
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top>*{flex:none}.tabs button,.who,.net{white-space:nowrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .seal{width:40px;height:40px;border-radius:50%;background:var(--wine);color:#f1d08a;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:19px;transform:rotate(-4deg)}
 .brand b{font-family:var(--f-display);font-size:20px;letter-spacing:.08em}
@@ -63,7 +64,7 @@ button{cursor:pointer}
 .menu{padding:16px 18px 20px}
 .cat{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:19px;font-weight:700;margin:4px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 .cat::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--ink)}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-bottom:18px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-bottom:18px}
 .item{position:relative;border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:10px 6px 8px;display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;transition:transform .12s,box-shadow .12s,border-color .12s}
 .item:hover{border-color:var(--mustard)}
 .item:active{transform:scale(.97)}
@@ -78,7 +79,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .chip.drop{background:var(--mustard)!important;border-color:var(--mustard)!important;border-style:solid!important;color:var(--ink)!important;transform:scale(1.04)}
 .drag-hint{margin:0 0 10px;font-size:13px}
 .item .tile{width:50px;height:50px;border-radius:8px;border:4px solid var(--tile);background:var(--tile-bg);color:var(--tile-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:24px}
-.item .nm{font-weight:600;font-size:14px;line-height:1.25}
+.item .nm{font-weight:600;font-size:13.5px;line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .pr{font-size:16px;font-weight:700;color:var(--wine)}
 #whoBox{position:fixed;inset:0;z-index:30;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .who-card{width:min(520px,100%)}
@@ -88,7 +89,11 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .co-card .pick-h{position:static;margin-bottom:6px}
 .co-body{overflow:auto;flex:1;min-height:0}
 .co-lines{display:grid;gap:4px}
-.co-line{display:flex;justify-content:space-between;gap:12px}
+.co-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.co-item{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:10px;row-gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--soft)}
+.ci-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-q{display:flex;align-items:center;gap:4px}.ci-a{text-align:right;white-space:nowrap}
+.ci-x{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}.ci-x .disc,.ci-x .disc-btn{margin-top:0}.ci-x .disc-btn{margin-left:auto}.ci-note{flex:1 1 auto}
+.co-item .qin{width:52px;border:1px solid var(--rule);border-radius:8px}
 .co-tot{border-top:1px solid var(--rule);padding-top:6px;margin-top:2px}
 .co-f{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px;display:grid;gap:10px}
 .co-f .tot{display:flex;justify-content:space-between;align-items:baseline}
@@ -129,7 +134,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .item .tile.l2{font-size:18px}.item .tile.l3{font-size:15px;line-height:1.1;padding:0 2px;word-break:break-all}
 .item .ct{position:absolute;top:5px;right:5px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--wine);color:#fffaf2;font-size:12px;font-weight:700;display:grid;place-items:center}
 
-.cart{position:sticky;top:12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100vh - 90px)}
+.cart{position:sticky;top:12px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100vh - 90px)}
 .cart-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
 .cart-h h2{margin:0;font-family:var(--f-display);font-size:18px}
 .cart-body{overflow:auto;padding:4px 16px}
@@ -138,7 +143,13 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .rc-body{overflow:auto;flex:1;padding:8px 0;text-align:center;background:var(--soft);border-radius:8px}
 .rc-img{width:100%;max-width:340px;box-shadow:var(--shadow);-webkit-touch-callout:default}
 .rc-f{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding-top:10px}.rc-f .hint{margin-right:auto}.rc-f a.btn{text-decoration:none;color:inherit}
-.ln-main{min-width:0}
+.ln-main{min-width:0;grid-row:1;grid-column:1}
+.line>.step{grid-row:1;grid-column:2}.line>.amt{grid-row:1;grid-column:3}
+.ln-x{grid-row:2;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.ln-x .lnote{flex:1 1 140px;width:auto;margin-top:0}.ln-x .lopts,.ln-x .disc,.ln-x .disc-btn{margin-top:0}
+.ln-x .lopts{flex:1 1 100%;order:2}.ln-x .disc{order:3;flex-wrap:nowrap}
+.lopt,.disc .seg button{white-space:nowrap}
+.line .amt{white-space:nowrap}
 .disc{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}.disc .tin{width:84px;padding:4px 8px;font-size:14px}
 .disc .seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}.disc .seg button{border:0;background:var(--paper);padding:3px 9px;font-size:13px;color:var(--ink-2)}
 .disc .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
@@ -158,8 +169,8 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
 .cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
 .empty{color:var(--ink-3);text-align:center;padding:30px 0}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
-.line .n{font-weight:500}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;column-gap:10px;row-gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.line .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .line .u{font-size:13px;color:var(--ink-3)}
 .step{display:flex;align-items:center;border:1px solid var(--rule);border-radius:999px}
 .step button{border:0;background:transparent;width:34px;height:34px;font-size:18px;color:var(--ink-2)}
@@ -223,9 +234,9 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .set .fl{font-weight:500}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .catbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.menu-side{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:start}
+.menu-side{display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;align-items:start}
 .menu-side .catbar{flex-direction:column;flex-wrap:nowrap;gap:5px;margin:0;position:sticky;top:12px}
-.menu-side .chip{text-align:left;border-radius:9px;padding:8px 11px;font-size:15px;line-height:1.3;white-space:normal}
+.menu-side .chip{text-align:left;border-radius:9px;padding:8px 11px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu-body>.cat:first-child{margin-top:0}
 @media (max-width:640px){ .menu-side{display:block} .menu-side .catbar{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:0 0 16px;position:static;scrollbar-width:none} .menu-side .chip{border-radius:999px;padding:8px 16px} }
 .catbar::-webkit-scrollbar{display:none}
@@ -265,7 +276,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
   #printArea{display:block}
 }
 
-@media (max-width:1000px){ .reg{grid-template-columns:minmax(0,1fr) 340px} .items{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))} }
+@media (max-width:1000px){ .reg{grid-template-columns:minmax(0,1fr) 340px} .items{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))} .menu-side{grid-template-columns:132px minmax(0,1fr);gap:10px} }
 @media (max-width:700px){
   .reg{grid-template-columns:minmax(0,1fr)}
   .cart{position:static;max-height:none}
@@ -273,6 +284,9 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
   .ord{grid-template-columns:56px minmax(0,1fr) auto}
   .ord .act{grid-column:1/-1;justify-content:flex-end}
 }
+
+@media (max-width:1100px) and (min-width:701px){ .top{gap:8px;flex-wrap:nowrap} .brand .reload{font-size:0;padding:6px 10px;margin-left:2px} .brand .reload::before{content:"↻";font-size:16px} .tabs button{padding:7px 11px} .net{font-size:0;gap:0} .brand b{font-size:18px} }
+@media (max-width:1000px) and (min-width:701px){ .step button{width:28px} .line .qin{width:36px} .line{grid-template-columns:minmax(0,1fr) auto 70px;column-gap:8px} }
 </style>
 </head>
 <body>
@@ -691,7 +705,7 @@ function render(){
   else if(T.tab==='menu') $('#main').innerHTML=canEdit()?menuEditHTML()+(BR===VEND_BR?vendSetHTML():''):'<p class="empty">只有妃妃和郁雯可以改品項</p>';
   else { $('#main').innerHTML=`<div class="reg"><section class="panel menu">${menuHTML()}</section><aside class="panel cart" id="cart">${cartHTML()}</aside></div>`; }
 }
-const itemTile=i=>`<button class="item${i.id.startsWith('sk-')&&i.stock<=0?' out':''}" data-add="${i.id}">${i.img?`<span class="tile photo" style="background-image:url('${i.img}')"></span>`:`<span class="tile l${Math.min([...(i.mark||'')].length,3)}${TONES[i.tone]?' t-'+i.tone:''}">${esc(i.mark)}</span>`}<span class="nm">${esc(i.name)}</span><span class="pr num">$${fmt(i.price)}</span>${i.id.startsWith('sk-')?`<span class="stk">${i.stock>0?'庫存 '+i.stock:'庫存 0'}</span>`:''}${qtyOf(i.id)?`<span class="ct">${qtyOf(i.id)}</span>`:''}</button>`;
+const itemTile=i=>`<button class="item${i.id.startsWith('sk-')&&i.stock<=0?' out':''}" data-add="${i.id}" title="${esc(i.name)}">${i.img?`<span class="tile photo" style="background-image:url('${i.img}')"></span>`:`<span class="tile l${Math.min([...(i.mark||'')].length,3)}${TONES[i.tone]?' t-'+i.tone:''}">${esc(i.mark)}</span>`}<span class="nm">${esc(i.name)}</span><span class="pr num">$${fmt(i.price)}</span>${i.id.startsWith('sk-')?`<span class="stk">${i.stock>0?'庫存 '+i.stock:'庫存 0'}</span>`:''}${qtyOf(i.id)?`<span class="ct">${qtyOf(i.id)}</span>`:''}</button>`;
 const pickKey=(cat,sub)=>cat+'\u0001'+sub;
 const pickItems=k=>{ const [cat,sub]=String(k||'').split('\u0001'); return Object.values(ITEMS).filter(i=>i.cat===cat&&i.sub===sub); };
 const pickQty=k=>pickItems(k).reduce((a,i)=>a+qtyOf(i.id),0);
@@ -715,7 +729,7 @@ function menuHTML(){
   const grpOf=n=>{ const c=ms.find(c=>c.cat===n); return (c&&c.grp||'').trim(); };
   if(T.grp&&!names.some(n=>grpOf(n)===T.grp)) T.grp=null;
   const top=[]; names.forEach(n=>{ const g=grpOf(n); if(!g) top.push({cat:n}); else if(!top.some(t=>t.grp===g)) top.push({grp:g}); });
-  const chip=n=>`<button class="chip" data-cat="${esc(n)}" aria-pressed="${n?(T.cat||'')===n:!T.cat&&!T.grp}">${n?esc(n):'全部'}</button>`;
+  const chip=n=>`<button class="chip" title="${esc(n)}" data-cat="${esc(n)}" aria-pressed="${n?(T.cat||'')===n:!T.cat&&!T.grp}">${n?esc(n):'全部'}</button>`;
   const chips=top.length>1||top.some(t=>t.grp)?`<nav class="catbar" aria-label="分類">${chip('')}${top.map(t=>t.grp?`<button class="chip grp" data-grp="${esc(t.grp)}" aria-pressed="${T.grp===t.grp&&!T.cat}" aria-expanded="${T.grp===t.grp}">${esc(t.grp)}<span class="caret">${T.grp===t.grp?'▾':'▸'}</span></button>${T.grp===t.grp?`<div class="subcats">${names.filter(n=>grpOf(n)===t.grp).map(chip).join('')}</div>`:''}`:chip(t.cat)).join('')}</nav>`:'';
   const shown=T.cat?ms.filter(c=>c.cat===T.cat):T.grp?ms.filter(c=>grpOf(c.cat)===T.grp&&c.items.length):ms.filter(c=>c.items.length);
   const hint=canEdit()?'<p class="hint drag-hint">長按品項可以拖曳調整順序，拖到左邊分類放開就會移過去，拖到下方垃圾桶可以刪除</p>':'';
@@ -738,7 +752,7 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
   <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>
     ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
-    ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}${discUI('ld-'+l.id,l.id,C.ldisc[l.id],C.dopen[l.id]||l.disc)}</div>
+    ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n" title="${esc(l.name)}">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div><div class="ln-x"><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
   </div>
@@ -781,7 +795,8 @@ function coHTML(){
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
       <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
-    <div class="sec co-lines">${ls.map(l=>`<div class="co-line"><span>${esc(l.name)} <span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量">${l.note?`<br><span class="hint">備註：${esc(l.note)}</span>`:''}</span><span class="num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}${l.disc?`<br><span class="hint">${esc(l.dlabel)} −$${fmt(l.disc)}</span>`:''}</span></div>`).join('')}
+    <div class="sec co-lines">${ls.map(l=>`<div class="co-item"><span class="ci-n" title="${esc(l.name)}">${esc(l.name)}</span><span class="ci-q"><span class="hint">×</span><input class="num qin" type="number" inputmode="numeric" min="0" step="1" data-qin="${l.id}" value="${l.qty}" aria-label="數量"></span><span class="ci-a num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</span>
+      <div class="ci-x">${l.note?`<span class="hint ci-note">備註：${esc(l.note)}</span>`:''}${discUI('ld-'+l.id,l.id,C.ldisc[l.id],C.dopen[l.id]||l.disc)}${l.disc?`<span class="hint">−$${fmt(l.disc)}</span>`:''}</div></div>`).join('')}
       <div class="co-line"><span class="lab">整筆優惠</span>${discUI('od','_order',C.odisc,C.dopen._order||orderOff())}</div>
       ${orderOff()?`<div class="co-line"><span>小計</span><span class="num">$${fmt(cartSub())}</span></div><div class="co-line"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
