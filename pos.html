@@ -947,6 +947,7 @@ function renderLogin(){
 }
 
 /* ---------- 收據 ---------- */
+const maskName=n=>{ n=String(n||''); return n.length>1?'o'.repeat(n.length-1)+n.slice(-1):n; };  /* 收據上店員只露最後一個字：郁雯 → o雯 */
 function receiptHTML(o,test){
   const w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26;
   const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`;
@@ -956,7 +957,7 @@ function receiptHTML(o,test){
     <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[o.branch].name)}</div>
     ${CFG.head?`<div style="text-align:center;font-size:.8em;white-space:pre-line">${esc(CFG.head)}</div>`:''}
     <div style="text-align:center;margin:6px 0 2px">${test?'*** 測試收據 ***':'收　據'}</div>
-    <div style="font-size:.85em">單號 ${esc(recNo(o))}<br>${esc(o.date)} ${hm(o.at)}　結帳 ${esc(o.staff)}</div>
+    <div style="font-size:.85em">單號 ${esc(recNo(o))}<br>${esc(o.date)} ${hm(o.at)}　結帳 ${esc(maskName(o.staff))}</div>
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
     <table style="width:100%;border-collapse:collapse;font-size:1em">${items}</table>
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
@@ -976,7 +977,7 @@ function receiptPNG(o){
   text(B[o.branch].name,34,{b:true,align:'center',gap:8});
   if(CFG.head) text(CFG.head,18,{align:'center'});
   y+=4; text('收　據',24,{align:'center',gap:10});
-  text(`單號 ${recNo(o)}`,20); text(`${o.date} ${hm(o.at)}　結帳 ${o.staff||''}`,20);
+  text(`單號 ${recNo(o)}`,20); text(`${o.date} ${hm(o.at)}　結帳 ${maskName(o.staff)}`,20);
   if(o.cust&&(o.cust.name||o.cust.phone)) text(`顧客 ${[o.cust.name,o.cust.phone].filter(Boolean).join(' ')}`,20);
   hr();
   o.items.forEach(i=>row(i.name,`$${fmt(i.amt)}`,24,{sub:[`$${fmt(i.price)} × ${i.qty}`,...(i.note?[i.note]:[])]}));
