@@ -3,7 +3,6 @@
 const css=`
 .ph-page{display:grid;gap:14px}
 summary.ph{list-style:none;cursor:pointer}
-.wrap:has(.ph-board){max-width:min(1640px,calc(100vw - 32px))}
 summary.ph::-webkit-details-marker{display:none}
 .ph-board{display:block}
 .ph-imp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1.5px dashed var(--mustard);background:var(--gold-soft)}
@@ -244,12 +243,14 @@ header.top .btn{display:inline-flex!important;background:var(--surface);color:va
 .main{padding:0!important;margin:0!important}
 .mnav,#importBtn{display:none!important}
 table{min-width:0!important}
-th{padding:12px 4px!important;letter-spacing:.06em!important}
-td{padding:8px 4px!important}
-td.name{min-width:104px!important}
-td.plancell{min-width:130px!important;max-width:190px!important}
-td.notecell{min-width:80px!important}
-td:nth-child(7){max-width:76px;white-space:normal}
+th{padding:12px 3px!important;letter-spacing:0!important}
+td{padding:8px 3px!important}
+td.name{min-width:90px!important}
+td.plancell{min-width:104px!important;max-width:160px!important}
+td.notecell{min-width:56px!important}
+td:nth-child(7){max-width:60px;white-space:normal;overflow-wrap:anywhere;font-size:12.5px}
+.acts{flex-wrap:wrap;width:78px;gap:0 2px!important;row-gap:0}
+td input.extra{width:2.8em!important}
 .pdetail{font-size:12.5px}
 @media (max-width:820px){.wrap{padding-bottom:12px}header.top{padding:0 0 10px}}
 `;
