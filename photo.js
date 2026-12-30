@@ -231,7 +231,7 @@ window.drawPhoto=function(){
       <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="phClosed"${PH.closed?' checked':''}>顯示已結案</label></div>
     <div class="ph-pipes">${PIPES.map(p=>{ const n=base.filter(p.t).length; return `<button class="chip${PH.pipe===p.k?' on':''}${p.alert&&n?(p.k==='late'?' hot':' warm'):''}${n?'':' zero'}" data-phpipe="${p.k}">${p.l}<em>${n}</em></button>`; }).join('')}</div>
     ${list.length?groups.map(([k,l])=>`<div class="ph-mh">${k?`${+k.slice(0,4)} 年 ${+k.slice(5)} 月`:'未填拍攝日期'}・${l.length} 筆</div><ul class="ph-l">${l.map(rowHTML).join('')}</ul>`).join(''):`<p class="ph-empty">${rows().length?'沒有符合的項目':'還沒有寫真資料。按「同步日曆」從預約日曆帶入，或用下方的匯入把舊進度板的資料搬過來。'}</p>`}
-    <p class="hint">調色出圖日自動算：攝影師＝拍攝日起 20 個工作日，客人＝攝影師日＋1 天（遇週三再＋1）。打開這頁時會自動和預約日曆同步寫真預約。${isBoss()?' <button class="ibtn" data-phimport="1">匯入舊進度板資料</button><input type="file" id="phFile" accept=".json,application/json" hidden>':''}</p>
+    <p class="hint">調色出圖日自動算：攝影師＝拍攝日起 20 個工作日，客人＝攝影師日＋1 天（遇週三再＋1）。打開這頁時會自動和預約日曆同步寫真預約。${W.name?' <button class="ibtn" data-phimport="1">匯入舊進度板資料</button><input type="file" id="phFile" accept=".json,application/json" hidden>':''}</p>
   </section>`;
   if(keep){ const q=$('#phQ'); q.focus(); try{ q.setSelectionRange(keep[0],keep[0]); }catch(e){} }
 };
