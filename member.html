@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>旗跑會員頁</title>
+<link rel="icon" href="img/pos-icon-192.png">
+<link rel="apple-touch-icon" href="img/pos-icon-180.png">
+<style>
+:root{--bg:#f2ece6;--paper:#fffdf9;--ink:#33241e;--ink-2:#6b574c;--ink-3:#9c8a7e;--rule:#e7dcd2;--soft:#f6f0ea;--wine:#732d2e;--jade:#567252;--amber:#b05a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--wine)}
+header h1{margin:0;font-size:22px;letter-spacing:.04em}
+header p{margin:0;color:var(--ink-3);font-size:13px}
+.hi{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:18px 18px 16px;margin-bottom:16px}
+.hi b{font-size:20px}
+.hi p{margin:6px 0 0;color:var(--ink-2);font-size:14.5px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:16px;margin-bottom:16px}
+.card h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{font-weight:400;color:var(--ink-3);font-size:13px}
+.pill{font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;background:#fff4dc;color:var(--amber)}
+.pill.ok{background:#e8eee4;color:#2f6b45}
+.pill.done{background:var(--soft);color:var(--ink-3)}
+.tip{margin:6px 0 12px;color:var(--ink-2);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;background:var(--soft) center/cover no-repeat;cursor:pointer;padding:0;font:inherit}
+.ph[aria-pressed="true"]{border-color:#2f6b45;box-shadow:0 0 0 3px #cfe0c9}
+.ph .ck{position:absolute;left:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid #fff;display:grid;place-items:center;font-size:16px;color:transparent}
+.ph[aria-pressed="true"] .ck{background:#2f6b45;color:#fff}
+.ph .lb{position:absolute;left:0;right:0;bottom:0;background:rgba(47,107,69,.92);color:#fff;font-size:14px;font-weight:600;padding:6px;text-align:center}
+.empty{color:var(--ink-3);text-align:center;padding:40px 10px}
+#view{position:fixed;inset:0;background:rgba(20,14,10,.92);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+#view img{max-width:100%;max-height:calc(100vh - 150px);border-radius:12px;object-fit:contain}
+#view .bar{display:flex;gap:10px;width:min(420px,100%)}
+.btn{flex:1;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink)}
+.btn.pri{background:var(--jade);color:#fff}
+.btn:disabled{opacity:.6}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:15px;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+.foot{color:var(--ink-3);font-size:12.5px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="img/logo-qp.png" alt=""><div><h1>旗跑會員頁</h1><p>旗跑・安平　旗時・永樂</p></div></header>
+  <div id="app"><p class="empty">讀取中…</p></div>
+  <p class="foot">這是您專屬的連結，請不要轉傳給別人。</p>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+/* 客人看自己的試裝照片、點選想租借的款式；選好會通知店家。只讀得到 share/{連結代碼}，沒有登入 */
+const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BRN={qp:'旗跑・安平',yl:'旗時・永樂'}, W='日一二三四五六';
+const md=d=>{ if(!d) return ''; const x=new Date(d+'T00:00:00'); return `${x.getMonth()+1}/${x.getDate()}（${W[x.getDay()]}）`; };
+const toast=(m,ms)=>{ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),ms||2600); };
+const tok=(new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/g,'');
+const S={doc:null,err:'',ph:{},view:null,busy:false};
+let fs=null;
+function phURL(pid){ if(S.ph[pid]!==undefined) return S.ph[pid]||''; S.ph[pid]=''; fs.doc('share/'+tok+'/ph/'+pid).get().then(d=>{ S.ph[pid]=d.exists?d.data().data:''; draw(); }).catch(()=>{}); return ''; }
+function draw(){ const el=$('#app');
+  if(S.err){ el.innerHTML=`<p class="empty">${esc(S.err)}</p>`; return; }
+  if(!S.doc){ el.innerHTML='<p class="empty">讀取中…</p>'; return; }
+  const ts=Object.entries(S.doc.tries||{}).sort((a,b)=>a[1].date<b[1].date?1:-1);
+  const nm=S.doc.name||'';
+  el.innerHTML=`<div class="hi"><b>${nm?esc(nm)+'，':''}您好</b><p>這裡是您在旗跑試裝的照片。看看喜歡哪一套，點照片就能告訴我們您想租借的款式，我們收到後會跟您聯繫租借日期。</p></div>`+
+    (ts.length?ts.map(([oid,t])=>{ const ps=t.photos||[], st=t.done?'<span class="pill done">已租借</span>':t.pick?(t.by==='客人'?'<span class="pill ok">已選好款式・已通知店家</span>':'<span class="pill ok">店家已幫您記下款式</span>'):'<span class="pill">還沒選款式</span>';
+      return `<section class="card"><h2>${esc(md(t.date))} 試裝 <small>${esc(BRN[t.branch]||'')}</small>${st}</h2>
+        <p class="tip">${t.done?'這次試裝的款式已經租借囉，謝謝您！':ps.length?'點照片放大，按「就選這套」告訴我們。':'這次試裝沒有照片。'}</p>
+        <div class="grid">${ps.map(pid=>{ const on=t.pick===pid, u=phURL(pid); return `<button class="ph" data-open="${esc(oid)}" data-pid="${esc(pid)}" aria-pressed="${on}" style="${u?`background-image:url('${u}')`:''}" aria-label="看照片"><span class="ck">✓</span>${on?'<span class="lb">我選這套</span>':''}</button>`; }).join('')}</div></section>`; }).join('')
+    :'<p class="empty">目前還沒有試裝紀錄</p>');
+  drawView(); }
+function drawView(){ let v=$('#view'); if(!S.view){ if(v) v.remove(); return; } const t=(S.doc.tries||{})[S.view.oid]; if(!t){ S.view=null; if(v) v.remove(); return; }
+  if(!v){ document.body.insertAdjacentHTML('beforeend','<div id="view"></div>'); v=$('#view'); }
+  const on=t.pick===S.view.pid;
+  v.innerHTML=`<img src="${S.ph[S.view.pid]||''}" alt="試裝照片"><div class="bar"><button class="btn" data-close="1">返回</button>${t.done?'':on?'<button class="btn pri" disabled>✓ 已選這套</button>':`<button class="btn pri" data-pick="1" ${S.busy?'disabled':''}>${S.busy?'送出中…':'就選這套'}</button>`}</div>`; }
+async function pick(){ const {oid,pid}=S.view; if(S.busy) return; S.busy=true; drawView();
+  try{ await fs.doc('share/'+tok).update({['tries.'+oid+'.pick']:pid,['tries.'+oid+'.by']:'客人',pickNew:true,pickAt:new Date().toISOString(),pickOid:oid});
+    S.view=null; toast('已通知店家，我們會再跟您聯繫租借日期',3500); }
+  catch(e){ toast('沒有送出，請再試一次',3000); }
+  S.busy=false; draw(); }
+document.addEventListener('click',ev=>{ const b=ev.target.closest('button');
+  if(ev.target.id==='view'||(b&&b.dataset.close)){ S.view=null; drawView(); return; }
+  if(!b) return;
+  if(b.dataset.open){ S.view={oid:b.dataset.open,pid:b.dataset.pid}; drawView(); return; }
+  if(b.dataset.pick){ pick(); return; } });
+if(!tok||tok.length<16){ S.err='連結不完整，請跟店家索取您的會員連結'; draw(); }
+else { try{ const app=firebase.initializeApp(window.FIREBASE_CONFIG); fs=firebase.firestore(app);
+  fs.doc('share/'+tok).onSnapshot(d=>{ if(!d.exists){ S.err='找不到這個會員連結，請跟店家確認'; } else { S.doc=d.data(); S.err=''; } draw(); },()=>{ S.err='暫時讀不到資料，請稍後再試'; draw(); }); }
+  catch(e){ S.err='暫時讀不到資料，請稍後再試'; draw(); } }
+</script>
+</body>
+</html>

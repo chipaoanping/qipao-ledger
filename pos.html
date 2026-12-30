@@ -98,6 +98,11 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 /* 試裝客人：清單只放日期、姓名；點進去看詳細 */
 .tt-panel{padding:20px 22px;max-width:1100px;margin:0 auto}
 .tt-rows{display:grid;gap:8px;margin-top:14px}
+#shBan{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;display:grid;gap:8px;width:min(560px,calc(100vw - 24px))}
+.sh-n{display:flex;align-items:center;gap:10px;background:#fff4dc;border:1px solid #e9c46a;border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-size:15px}.sh-n .ic{font-size:20px}.sh-n>span:nth-child(2){flex:1;min-width:0}.sh-n .btn{white-space:nowrap}
+.sh-link{display:grid;gap:8px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft)}.sh-link .lab{font-weight:700;font-size:14px}.sh-link .lab small{font-weight:400;color:var(--ink-3);margin-left:8px;font-size:12.5px}.sh-link .row2{gap:8px}.sh-link input{flex:1;min-width:0;font-size:13px}.sh-link>.btn{justify-self:start}
+.tt-ph .ck-l.cu{background:#b05a00}
+.tt-row .cu{font-size:12.5px;color:#b05a00;background:#fff4dc;border-radius:99px;padding:2px 10px;white-space:nowrap}
 .tt-row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:1px solid var(--rule);border-radius:14px;background:#fffdf9;padding:14px 18px;font:inherit;color:var(--ink);cursor:pointer;border-left:5px solid var(--bc,var(--wine))}
 .tt-row:hover{background:#fbf5ec}.tt-row.done{border-left-color:#8fb59c;opacity:.7}
 .tt-row .d{font-size:15px;color:var(--ink-2);min-width:96px;font-variant-numeric:tabular-nums}.tt-row b{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tt-row .go{color:var(--ink-3);font-size:20px}
@@ -913,7 +918,7 @@ setInterval(()=>{ const c=document.getElementById('cartClock'); if(c) c.textCont
 const qinW=v=>`width:${Math.max(44,String(v).length*10+22)}px`;  /* 數量格依位數加寬 */
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
-  subRent(); subMembers();
+  subRent(); subMembers(); subShare(); shBan();
   return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
   ${rentBanHTML()}<div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>
     <div class="gt-btns">${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${gtList().length?`<button class="btn ghost bk-btn" data-gtopen="1">${GT.open?'收起今日客人':`今日客人 ${gtList().length}`}${gtDue()?`<span class="req">・${gtDue()} 筆押金未退</span>`:''}</button>`:''}</div>${CO.open?'':bkPickHTML()}${CO.open?'':gtListHTML()}</div>
@@ -1025,7 +1030,7 @@ function ttSteps(o){ const g=ttTarget(o), r=ttRentOf(o), st=o.tryon.style||{}, t
   const picked=!!st.photo||!!st.ok||!!o.tryon.used, rented=!!o.tryon.used, pk=!!g.pickup, fin=!!g.yjBack||(pk&&!(+g.yajin>0)&&g.rent&&g.rent.to<t);
   const S=[
     {n:'試裝',ok:true,sub:`${md2(o.at)}・$${fmt(o.tryon.amt)}`},
-    {n:'確認款式',ok:picked,sub:picked?(st.photo?'已選照片':'已確認'):'點照片選款式'},
+    {n:'確認款式',ok:picked,sub:picked?(st.by==='客人'?'客人在會員頁選的':st.photo?'已選照片':'已確認'):'點照片選款式'},
     {n:'租借結帳',ok:rented,sub:rented?(r?`$${fmt(r.total)}・已折抵`:'已折抵'):'試裝費待折抵'},
     {n:'取衣',ok:pk,sub:pk?`${md2(g.pickup.at)} 已取`:(g.rent&&g.rent.from?`預計 ${mdw(g.rent.from)}`:'日期未定'),warn:!pk&&g.rent&&g.rent.from&&g.rent.from<t},
     {n:'歸還・退押金',ok:fin,sub:g.yjBack?`已退 $${fmt(g.yjBack.amt)}`:+g.yajin>0?`押金 $${fmt(g.yajin)} 未退`:(g.rent&&g.rent.to?`${mdw(g.rent.to)} 歸還`:'—'),warn:!fin&&g.rent&&g.rent.to&&g.rent.to<t}];
@@ -1036,8 +1041,9 @@ function ttCard(o){ const g=ttTarget(o), st=o.tryon.style||{}, [sn,sl]=ttState(o
   return `<div class="tt${sn===4?' done':''}"><div class="tt-top"><span class="tt-av">${esc((c.name||'客').slice(0,1))}</span><div class="tt-who"><b>${esc(c.name||'（沒有姓名）')}</b><span class="num">${esc(c.phone||'')}・${esc(B[o.branch]?B[o.branch].short:'')} ${esc(md2(o.at))} 試裝</span></div><span class="tt-st s${sn}">${esc(sl)}</span><button class="btn${act==='看明細'?'':' primary'}" data-ttopen="${esc(g.id)}">${act}</button><button class="btn tt-x" data-ttclose="1">返回</button></div>
     ${ttSteps(o)}
     <div class="tt-sec"><span class="lab">試裝照片<small>${ps.length?'點照片選定款式，再點一次取消':'沒有試裝照片'}</small></span>
-      ${ps.length?`<div class="tt-phs">${ps.map(pid=>{ const on=st.photo===pid; return `<button class="tt-ph" data-ttpick="${esc(o.id)}" data-pid="${esc(pid)}" aria-pressed="${on}" style="background-image:url('${phURL(pid)}')" aria-label="選這個款式"><span class="ck">✓</span>${on?'<span class="ck-l">確認款式</span>':''}<span class="tt-zoom" data-photo="${esc(pid)}" data-ord="${esc(o.id)}" role="button" aria-label="放大">⤢</span></button>`; }).join('')}</div>`:''}</div>
+      ${ps.length?`<div class="tt-phs">${ps.map(pid=>{ const on=st.photo===pid; return `<button class="tt-ph" data-ttpick="${esc(o.id)}" data-pid="${esc(pid)}" aria-pressed="${on}" style="background-image:url('${phURL(pid)}')" aria-label="選這個款式"><span class="ck">✓</span>${on?(st.by==='客人'?'<span class="ck-l cu">客人選的</span>':'<span class="ck-l">確認款式</span>'):''}<span class="tt-zoom" data-photo="${esc(pid)}" data-ord="${esc(o.id)}" role="button" aria-label="放大">⤢</span></button>`; }).join('')}</div>`:''}</div>
     <div class="tt-dates"><label>租借日期${g.pickup?`<b>${esc(mdw(g.rent&&g.rent.from))}</b>`:`<input class="tin num" type="date" data-ttfrom="${esc(o.id)}" value="${esc(g.rent&&g.rent.from||'')}">`}</label><label>歸還日期<input class="tin num" type="date" data-ttto="${esc(o.id)}" value="${esc(g.rent&&g.rent.to||'')}" min="${esc(g.rent&&g.rent.from||'')}"></label></div>
+    ${c.key||memKey(c.phone||'')?shLinkHTML(c.key||memKey(c.phone)):''}
   </div>`; }
 function ttHTML(){ subTry(); if(TT.list===null) return '<section class="panel"><p class="hint">讀取試裝客人中…</p></section>';
   if(TT.err) return `<section class="panel"><p class="hint">${esc(TT.err)}</p></section>`;
@@ -1045,16 +1051,48 @@ function ttHTML(){ subTry(); if(TT.list===null) return '<section class="panel"><
   const n=TT.list.filter(o=>ttState(o)[0]<4).length;
   return `<section class="panel tt-panel"><div class="tt-head"><div><h2>試裝客人</h2><p class="hint" style="margin:4px 0 0">結帳有試裝的客人會自動出現在這裡：選定款式 → 租借結帳 → 取衣 → 歸還退押金</p></div>
     <div class="seg"><button data-ttall="0" aria-pressed="${!TT.all}">進行中 ${n}</button><button data-ttall="1" aria-pressed="${TT.all}">全部 ${TT.list.length}</button></div></div>
-    <div class="tt-rows">${ls.map(o=>`<button class="tt-row${ttState(o)[0]===4?' done':''}" data-ttsel="${esc(o.id)}"><span class="d">${esc(mdw(o.date||(o.at||'').slice(0,10)))}</span><b>${esc((o.cust&&o.cust.name)||(o.cust&&o.cust.phone)||'（沒有姓名）')}</b><span class="go">›</span></button>`).join('')||'<p class="empty">目前沒有進行中的試裝客人</p>'}</div></section>`; }
+    <div class="tt-rows">${ls.map(o=>`<button class="tt-row${ttState(o)[0]===4?' done':''}" data-ttsel="${esc(o.id)}"><span class="d">${esc(mdw(o.date||(o.at||'').slice(0,10)))}</span><b>${esc((o.cust&&o.cust.name)||(o.cust&&o.cust.phone)||'（沒有姓名）')}</b>${(o.tryon.style||{}).by==='客人'&&!o.tryon.used?'<span class="cu">客人已選款式</span>':''}<span class="go">›</span></button>`).join('')||'<p class="empty">目前沒有進行中的試裝客人</p>'}</div></section>`; }
 function drawTt(){ let el=$('#ttBox'); const o=TT.sel&&(TT.list||[]).find(x=>x.id===TT.sel); if(!o||T.tab!=='try'){ TT.sel=null; if(el) el.remove(); return; }
   if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="ttBox"></div>'); el=$('#ttBox'); } const sc=el.firstElementChild?el.firstElementChild.scrollTop:0; el.innerHTML=ttCard(o); el.firstElementChild.scrollTop=sc; }
 function ttRender(){ if(T.tab!=='try'){ drawTt(); return; } const a=document.activeElement; if(a&&a.closest&&a.closest('.tt')&&a.matches('input')) return; $('#main').innerHTML=ttHTML(); drawTt(); }
 async function ttSave(id,f,v){ const o=(TT.list||[]).find(x=>x.id===id); if(!o) return; const g=ttTarget(o);
-  try{ if(f==='ok'||f==='style'||f==='photo'){ const st={...(o.tryon.style||{}),[f==='ok'?'ok':f==='photo'?'photo':'name']:v}; if(f==='photo') st.ok=!!v; await FB.fs.doc('posorders/'+o.id).update({tryon:{...o.tryon,style:st}}); o.tryon={...o.tryon,style:st}; }
+  try{ if(f==='ok'||f==='style'||f==='photo'){ const st={...(o.tryon.style||{}),[f==='ok'?'ok':f==='photo'?'photo':'name']:v}; if(f==='photo'){ st.ok=!!v; st.by=v?'店員':''; } await FB.fs.doc('posorders/'+o.id).update({tryon:{...o.tryon,style:st}}); o.tryon={...o.tryon,style:st}; if(f==='photo') shPush(o); }
     else { const rt={...(g.rent||{}),[f]:v}; if(rt.to&&rt.from&&rt.to<rt.from){ toast('歸還日期不能早於租借日期'); ttRender(); return; } await FB.fs.doc('posorders/'+g.id).update({rent:rt}); g.rent=rt; }
     toast('已儲存'); }
   catch(e){ toast('儲存失敗，請再試一次'); }
   ttRender(); }
+/* 客人會員頁：share/{tok} 只放這位客人的姓名、試裝照片和選的款式（不放電話、店內備註），客人不用登入，點連結就能看、自己選款式 */
+const SH={unsub:null,list:[],seen:{},busy:false,link:null};
+const shTok=()=>{ const a=new Uint8Array(20); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join(''); };
+const shURL=t=>new URL('member.html?k='+t,location.href).href;
+const shMem=k=>(MB.list||[]).find(x=>x.key===k);
+async function shEnsure(k){ let m=shMem(k); if(!m||!m.tok){ const d=await FB.fs.doc('members/'+k).get(); m=d.exists?{key:k,...d.data()}:null; }
+  if(m&&m.tok) return m.tok; const t=shTok(); await FB.fs.doc('members/'+k).set({tok:t,phone:k},{merge:true}); return t; }
+async function shSync(k,tok){ tok=tok||await shEnsure(k);
+  const sn=await FB.fs.collection('posorders').where('cust.key','==',k).get(), os=sn.docs.map(d=>d.data()).filter(o=>o.tryon&&!o.void);
+  const ref=FB.fs.doc('share/'+tok), cur=await ref.get().catch(()=>null), old=cur&&cur.exists?(cur.data().tries||{}):{}, tries={};
+  for(const o of os){ const ps=o.photos||[], st=o.tryon.style||{};
+    for(const pid of ps){ if((old[o.id]&&old[o.id].photos||[]).includes(pid)) continue; const d=await FB.fs.doc('wearphotos/'+pid).get(); if(d.exists) await ref.collection('ph').doc(pid).set({data:d.data().data}); }
+    tries[o.id]={date:o.date||(o.at||'').slice(0,10),branch:o.branch,photos:ps,pick:st.photo||null,by:st.photo?(st.by||'店員'):'',done:!!o.tryon.used}; }
+  const m=shMem(k)||{}, nm=((os.find(o=>o.cust&&o.cust.name)||{}).cust||{}).name||m.name||'';
+  await ref.set({name:nm,tries,updatedAt:new Date().toISOString()},{mergeFields:['name','tries','updatedAt']}); return tok; }
+function shPush(o){ const k=o.cust&&(o.cust.key||memKey(o.cust.phone||'')), m=k&&shMem(k); if(!m||!m.tok) return; const st=o.tryon.style||{};
+  FB.fs.doc('share/'+m.tok).update({['tries.'+o.id+'.pick']:st.photo||null,['tries.'+o.id+'.by']:st.photo?'店員':''}).catch(()=>{}); }
+async function shMake(k){ if(SH.busy) return; SH.busy=true; shRedraw();
+  try{ const t=await shSync(k); SH.link={k,u:shURL(t)}; }
+  catch(e){ toast(e&&e.code==='permission-denied'?'沒有權限：Firebase 規則需要開放 share':'會員連結建立失敗，請再試一次',4000); }
+  SH.busy=false; shRedraw(); }
+function shRedraw(){ if(T.tab==='try') ttRender(); else if(T.tab==='mem') memRender(); }
+const shLinkHTML=k=>`<div class="sh-link"><span class="lab">客人會員頁<small>客人點連結就能看試裝照片、自己選款式；看不到店內備註</small></span>${SH.link&&SH.link.k===k?`<div class="row2"><input class="tin" readonly value="${esc(SH.link.u)}" onfocus="this.select()">${navigator.share?'<button class="btn primary" data-shshare="1">分享</button>':''}<button class="btn" data-shcopy="1">複製</button></div>`:`<button class="btn" data-shmake="${esc(k)}" ${SH.busy?'disabled':''}>${SH.busy?'準備中…':'產生會員連結（可傳 LINE 給客人）'}</button>`}</div>`;
+/* 客人在會員頁選好款式：自動寫回試裝那筆，並跳出提醒，按「知道了」才消失 */
+function subShare(){ if(SH.unsub||!FB.fs) return;
+  SH.unsub=FB.fs.collection('share').where('pickNew','==',true).onSnapshot(sn=>{ SH.list=sn.docs.map(d=>({tok:d.id,...d.data()})); SH.list.forEach(shApply); shBan(); },()=>{}); }
+async function shApply(s){ for(const [oid,x] of Object.entries(s.tries||{})){ if(x.by!=='客人'||!x.pick) continue; const key=s.tok+oid+x.pick; if(SH.seen[key]) continue; SH.seen[key]=1;
+  try{ const r=FB.fs.doc('posorders/'+oid), d=await r.get(); if(!d.exists) continue; const o=d.data(), st=o.tryon&&o.tryon.style||{}; if(!o.tryon||(st.photo===x.pick&&st.by==='客人')) continue;
+    await r.update({tryon:{...o.tryon,style:{...st,photo:x.pick,ok:true,by:'客人',at:s.pickAt||new Date().toISOString()}}}); }catch(e){} } }
+function shBan(){ let el=$('#shBan'); if(!W.name||!SH.list.length){ if(el) el.remove(); return; } if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="shBan" role="alert"></div>'); el=$('#shBan'); }
+  el.innerHTML=SH.list.map(s=>`<div class="sh-n"><span class="ic">🔔</span><span><b>${esc(s.name||'客人')}</b> 在會員頁選好款式了</span><button class="btn" data-shsee="${esc(s.pickOid||'')}" data-tok="${esc(s.tok)}">看一下</button><button class="btn primary" data-shok="${esc(s.tok)}">知道了</button></div>`).join(''); }
+const shOk=tok=>{ SH.list=SH.list.filter(s=>s.tok!==tok); shBan(); FB.fs.doc('share/'+tok).update({pickNew:false,seenBy:W.name||'',seenAt:new Date().toISOString()}).catch(()=>toast('沒有存到，請再按一次')); };
 const gtFind=id=>T.orders[id]||RM.map[id]||(TT.list||[]).find(o=>o.id===id)||Object.values(TT.rent).find(o=>o&&o.id===id);
 /* 取衣：租借日期當天自動跳出訂單，選道具配件、收押金後按「已取衣」 */
 const PU={props:{},amt:'',ed:false,popped:new Set()};
@@ -1448,7 +1486,7 @@ function memHTML(){ subMembers();
     <div class="mem-st"><div><span>電話</span><b class="num">${esc(sel.key)}</b></div><div><span>來店</span><b class="num">${sel.visits||0} 次</b></div><div><span>累計消費</span><b class="num">$${fmt(sel.spent||0)}</b></div>${PTS.on?`<div><span>點數</span><b class="num">${sel.points||0} 點</b></div>`:''}<div><span>第一次</span><b class="num">${sel.firstAt?new Date(sel.firstAt).toLocaleDateString("sv"):"—"}</b></div></div>
     <div class="mem-f"><label><span class="fl">姓名</span><input class="tin" id="memName" maxlength="40" value="${esc(MB.edit?MB.edit.name:sel.name||'')}"></label><label><span class="fl">生日</span><input class="tin" id="memBday" type="date" value="${esc(MB.edit?MB.edit.bday:sel.bday||'')}"></label><label class="wide"><span class="fl">備註</span><input class="tin" id="memNote" maxlength="120" placeholder="例：喜歡淺色旗袍、對花粉過敏" value="${esc(MB.edit?MB.edit.note:sel.note||'')}"></label>
       ${PTS.on&&isBossPos()?`<div class="wide row2"><span class="fl" style="white-space:nowrap">調整點數</span><input class="tin num" id="ptsAdj" type="text" inputmode="numeric" placeholder="例：+20 或 -5" style="max-width:140px"><button class="btn" data-ptsadj="${esc(sel.key)}">調整</button></div>`:''}
-      <div class="wide row2" style="justify-content:flex-end"><button class="btn primary" data-memsave="${esc(sel.key)}" ${MB.busy?'disabled':''}>${MB.busy?'儲存中…':'儲存'}</button></div></div>
+      <div class="wide row2" style="justify-content:flex-end"><button class="btn primary" data-memsave="${esc(sel.key)}" ${MB.busy?'disabled':''}>${MB.busy?'儲存中…':'儲存'}</button></div></div>${shLinkHTML(sel.key)}
     ${(()=>{ const w=[...new Set((MB.hist||[]).filter(o=>!o.void&&o.wear).map(o=>o.wear))]; return w.length?`<p class="mem-wears"><span>穿過的款式</span>${w.map(x=>`<b>${esc(x)}</b>`).join('')}</p>`:''; })()}<h3 class="mem-h3">消費紀錄<small>穿著款式和備註打完會自動儲存</small></h3>${MB.hist==null?'<p class="hint">讀取中…</p>':MB.hist.length?MB.hist.map(o=>`<div class="mem-o${o.void?' void':''}"><span class="num">${esc(o.date||'')}</span><span>${esc(B[o.branch]?B[o.branch].short:'')}</span><span class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}${o.void?'（已作廢）':''}</span><b class="num">$${fmt(o.total)}</b>
       <div class="mo-x"><span>穿著照片</span><div class="ph-row">${(o.photos||[]).map(pid=>`<button class="ph-th" data-photo="${esc(pid)}" data-ord="${esc(o.id)}" style="background-image:url('${phURL(pid)}')" aria-label="看照片"></button>`).join('')}<label class="ph-add">＋ 照片<input type="file" accept="image/*" data-phup="${esc(o.id)}" hidden></label></div></div><label class="mo-x"><span>穿著款式</span><input class="tin" data-mwear="${esc(o.id)}" maxlength="60" placeholder="例：銅款旗袍・墨綠" value="${esc(o.wear||'')}"></label><label class="mo-x"><span>備註</span><input class="tin" data-mnote="${esc(o.id)}" maxlength="200" placeholder="例：拍照喜歡側臉、下次想試短版" value="${esc(o.mnote||'')}"></label></div>`).join(''):'<p class="hint">還沒有消費紀錄</p>'}</section>`:'';
   return `<div class="mem">${MB.err?`<p class="panel" style="padding:14px 16px;color:var(--neg)">${esc(MB.err)}</p>`:''}
@@ -1524,7 +1562,7 @@ async function checkout(){
   if(tsrc){ const u={...tsrc.tryon,used:{by:id,at:o.at}}; FB.fs.doc('posorders/'+tsrc.id).update({tryon:u,...(tsrc.rent?{rent:null}:{})}).catch(()=>{}); tsrc.rent=null; tsrc.tryon=u; const k=o.cust&&o.cust.key; if(k&&TRY[k]) TRY[k]=TRY[k].filter(x=>x.id!==tsrc.id); }
   if(o.tryon&&o.cust&&o.cust.key) delete TRY[o.cust.key];
   if(tph.length) (async()=>{ const ids=[]; for(const url of tph){ const pid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); try{ await FB.fs.doc('wearphotos/'+pid).set({data:url,order:id,member:(o.cust&&o.cust.key)||'',by:W.name||'',at:new Date().toISOString(),kind:'tryon'}); PH[pid]=url; ids.push(pid); }catch(e){} }
-    if(ids.length){ FB.fs.doc('posorders/'+id).update({photos:firebase.firestore.FieldValue.arrayUnion(...ids)}).catch(()=>{}); o.photos=ids; toast(`試裝照片 ${ids.length} 張已儲存`); } else toast('試裝照片上傳失敗，請到會員中心補傳',4000); })();
+    if(ids.length){ FB.fs.doc('posorders/'+id).update({photos:firebase.firestore.FieldValue.arrayUnion(...ids)}).then(()=>{ const k=o.cust&&o.cust.key, m=k&&shMem(k); if(m&&m.tok) shSync(k,m.tok).catch(()=>{}); }).catch(()=>{}); o.photos=ids; toast(`試裝照片 ${ids.length} 張已儲存`); } else toast('試裝照片上傳失敗，請到會員中心補傳',4000); })();
   toast(`第 ${no} 號 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
   if(CFG.auto) printReceipt(o);
 }
@@ -1617,6 +1655,11 @@ document.addEventListener('click',ev=>{
   { const b=ev.target.closest('[data-ttcheckout]'); if(b){ const o=gtFind(b.dataset.ttcheckout); if(o&&o.cust){ C.cust={...C.cust,name:o.cust.name||'',phone:o.cust.phone||''}; } GT.sel=null; drawGt(); TT.sel=null; T.tab='reg'; render(); drawTt(); memLook(); toast('請加入要租借的旗袍後按結帳'); return; } }
   if(ev.target.id==='ttBox'){ TT.sel=null; drawTt(); return; }
   { const b=ev.target.closest('[data-ttsel]'); if(b){ TT.sel=b.dataset.ttsel; drawTt(); return; } }
+  { const b=ev.target.closest('[data-shmake]'); if(b){ shMake(b.dataset.shmake); return; } }
+  if(t0(ev,'shshare')){ if(SH.link) navigator.share({title:'旗跑會員頁',text:'您好，這是您的旗跑會員頁，可以看試裝照片、選擇想租借的款式',url:SH.link.u}).catch(()=>{}); return; }
+  if(t0(ev,'shcopy')){ if(SH.link){ const ok=()=>toast('連結已複製，可以貼到 LINE 傳給客人',3000); if(navigator.clipboard) navigator.clipboard.writeText(SH.link.u).then(ok,()=>{ const i=document.querySelector('.sh-link input'); if(i){ i.select(); document.execCommand('copy'); ok(); } }); } return; }
+  { const b=ev.target.closest('[data-shok]'); if(b){ shOk(b.dataset.shok); return; } }
+  { const b=ev.target.closest('[data-shsee]'); if(b){ const oid=b.dataset.shsee; shOk(b.dataset.tok); if(T.tab!=='try'){ const tb=document.querySelector('#tabs [data-tab=try]'); if(tb) tb.click(); } if(oid){ TT.sel=oid; setTimeout(drawTt,50); } return; } }
   if(t0(ev,'ttclose')){ TT.sel=null; drawTt(); return; }
   { const z=ev.target.closest('.tt-zoom'); if(z){ ev.stopPropagation(); PHV.id=z.dataset.photo; drawPhv(); return; } }
   { const b=ev.target.closest('[data-ttpick]'); if(b){ const o=(TT.list||[]).find(x=>x.id===b.dataset.ttpick); if(o){ const cur=(o.tryon.style||{}).photo; ttSave(o.id,'photo',cur===b.dataset.pid?null:b.dataset.pid); } return; } }
