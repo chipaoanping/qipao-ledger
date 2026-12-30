@@ -2,10 +2,12 @@
 (function(){
 const css=`
 .ph-page{display:grid;gap:14px}
-.ph-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--rule);border-radius:14px;background:#fff}
+summary.ph{list-style:none;cursor:pointer}
+summary.ph::-webkit-details-marker{display:none}
+.ph-board{display:block}
 .ph-imp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1.5px dashed var(--mustard);background:var(--gold-soft)}
 .ph-imp>div{display:grid;gap:2px;flex:1;min-width:220px}
-@media (max-width:640px){.ph-frame{height:calc(100dvh - 170px);border-radius:10px}}
+
 .ph-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ph-bar .tin{flex:1;min-width:160px;padding:8px 12px}
 .ph-sync{font-size:12.5px;color:var(--ink-3)}.ph-sync.err{color:var(--accent)}
@@ -110,7 +112,7 @@ window.photoStart=function(db){
     photoRedraw(); if(first&&S.mode==='photo') maybeSync();
   },e=>{ PH.loaded=true; PH.err=(e&&e.code)||'error'; photoRedraw(); }));
 };
-window.photoStop=function(){ PH.rows={}; PH.loaded=false; };
+window.photoStop=function(){ PH.rows={}; PH.loaded=false; photoBoardReset(); };
 function upd(id,patch){
   if(!FB.fs) return Promise.resolve();
   const p={...patch,updatedAt:Date.now(),by:W.name||''};
@@ -227,22 +229,83 @@ function importBar(){
   const done=rows().some(r=>r.importedAt);
   return done?'':`<div class="panel ph-imp"><div><b>還沒匯入舊進度板的資料</b><span class="hint">選「寫真進度板-匯出.json」，舊進度板的所有寫真紀錄就會搬進來（已存在的會跳過）。</span></div><button class="btn primary" data-phimport="1">匯入舊進度板資料</button><input type="file" id="phFile" accept=".json,application/json" hidden></div>`;
 }
+/* 原本的寫真進度板直接畫在分頁裡（Shadow DOM 隔開樣式，不是內嵌網頁） */
+let BOARD=null, boardLoading=null;
+const BOARD_CSS=`
+:host{display:block;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5;border-radius:14px}
+.wrap{padding:0 0 24px;max-width:none}
+header.top{position:static;background:none;color:var(--fg);padding:0 0 12px;margin:0;border:0;gap:10px 14px}
+header.top::after,header.top::before,.brand{display:none!important}
+header.top .tabs{background:var(--surface-2)}
+header.top .tabs button{color:var(--muted)}
+header.top .tabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg)}
+header.top .btn{display:inline-flex!important;background:var(--surface);color:var(--fg);border-color:var(--line)}
+.main{padding:0!important;margin:0!important}
+.mnav,#importBtn{display:none!important}
+@media (max-width:820px){.wrap{padding-bottom:12px}header.top{padding:0 0 10px}}
+`;
+function boardDoc(root){
+  const pick={querySelector:s=>root.querySelector(s),querySelectorAll:s=>root.querySelectorAll(s),getElementById:i=>root.getElementById(i)};
+  return new Proxy(document,{get(t,k){ if(k in pick) return pick[k]; const v=t[k]; return typeof v==='function'?v.bind(t):v; }});
+}
+function boardDB(){
+  const fs=FB.fs, who=()=>W.name||'', subs=[];
+  const map=p=>p==='config/holidays'?'photos/_holidays':String(p).replace(/^bookings\//,'photos/');
+  const keep=u=>{ subs.push(u); (FB.unsubs||[]).push(u); return u; };
+  const doc=p=>{ const ref=fs.doc(map(p)); return {
+    set:(d,o)=>o?ref.set(d,o):ref.set(d), update:d=>ref.update({...d,by:who()}), delete:()=>ref.delete(),
+    onSnapshot:(f,e)=>keep(ref.onSnapshot(f,e)) }; };
+  const collection=c=>{ const col=fs.collection(c==='bookings'?'photos':c); return {
+    add:d=>col.add({...d,by:who()}),
+    onSnapshot:(f,e)=>keep(col.onSnapshot(s=>f({docs:s.docs.filter(d=>d.id.charAt(0)!=='_')}),e)) }; };
+  return {db:{doc,collection},subs};
+}
+async function mountBoard(){
+  if(BOARD) return BOARD;
+  if(boardLoading) return boardLoading;
+  boardLoading=(async()=>{
+    const html=await (await fetch('photo-board.html',{cache:'no-cache'})).text();
+    const d=new DOMParser().parseFromString(html,'text/html');
+    let css=[...d.querySelectorAll('style')].slice(1).map(x=>x.textContent).join('\n');
+    css=css.replace(/@media \(prefers-color-scheme: dark\)\{:root:not\(\[data-theme="light"\]\)/g,'@media (min-width:99999px){:host')
+           .replace(/:root\[data-theme="dark"\]/g,':host([data-never])').replace(/:root/g,':host').replace(/(^|\})\s*body\{/g,'$1:host{');
+    const code=d.querySelector('script').textContent.replace(/window\.claude/g,'claude');
+    const em=d.querySelector('#empty'); if(em) em.innerHTML='<b>還沒有預約資料</b>按上面的「匯入舊進度板資料」把舊資料搬進來；新的寫真預約會從預約日曆自動帶進來，也可以手動新增。';
+    d.querySelectorAll('script,style,title,link,meta').forEach(x=>x.remove());
+    if(!document.getElementById('phFonts')){ const l=document.createElement('link'); l.id='phFonts'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap'; document.head.appendChild(l); }
+    const host=document.createElement('div'); host.className='ph-board';
+    const root=host.attachShadow({mode:'open'});
+    root.innerHTML=`<style>${css}${BOARD_CSS}</style>`+d.body.innerHTML;
+    const {db,subs}=boardDB();
+    const claude={use:k=>Promise.resolve(k==='db'?db:k==='user'?{can:()=>Promise.resolve(true)}:null)};
+    const tail=`
+;refresh=async function(){ syncLine('正在檢查預約日曆有沒有新的寫真預約…'); await __sync(); syncLine(__PH.syncMsg,__PH.syncErr); };
+maybeAutoRefresh=function(){ if(__PH.syncMsg) syncLine(__PH.syncMsg,__PH.syncErr); };`;
+    new Function('document','claude','__sync','__PH',code+tail)(boardDoc(root),claude,()=>sync(true),PH);
+    BOARD={host,subs};
+    return BOARD;
+  })();
+  try{ return await boardLoading; } finally{ boardLoading=null; }
+}
+window.photoBoardReset=function(){ if(BOARD){ BOARD.subs.forEach(u=>{try{u();}catch(e){}}); BOARD=null; } };
 window.drawPhoto=function(){
   if(!W.name){ renderLogin(); return; }
   const main=$('#main');
   if(PH.err){ main.innerHTML=`<div class="panel emptyb">讀不到寫真進度資料（${esc(PH.err)}）。${PH.err==='permission-denied'?'資料庫還沒開放 photos 的讀寫權限。':''}</div>`; return; }
   if(!PH.loaded){ main.innerHTML='<div class="panel emptyb">正在讀取寫真進度…</div>'; return; }
   const bar=$('#phBar');
-  if(bar&&$('#phFrame')){ bar.innerHTML=importBar(); return; }
-  main.innerHTML=`<div id="phBar">${importBar()}</div><iframe id="phFrame" class="ph-frame" src="photo-board.html" title="寫真進度"></iframe>`;
+  if(bar&&$('#phSlot')){ bar.innerHTML=importBar(); if(BOARD&&!BOARD.host.isConnected) $('#phSlot').appendChild(BOARD.host); return; }
+  main.innerHTML=`<div id="phBar">${importBar()}</div><div id="phSlot" class="ph-slot"><div class="panel emptyb">正在打開寫真進度…</div></div>`;
+  mountBoard().then(b=>{ const slot=$('#phSlot'); if(slot&&S.mode==='photo'){ slot.innerHTML=''; slot.appendChild(b.host); } })
+    .catch(e=>{ const slot=$('#phSlot'); if(slot) slot.innerHTML=`<div class="panel emptyb">寫真進度打不開（${esc(e&&e.message||e)}），請重新整理。</div>`; });
 };
 window.photoSync=()=>sync(true);
 window.photoHomeHTML=function(){
   if(!PH.loaded||PH.err) return '<span id="phHome" hidden></span>';
   const it=dueItems(); if(!it.length) return '<span id="phHome" hidden></span>';
   const late=it.filter(x=>x.n<0).length;
-  return `<div class="panel ph-due" id="phHome"><div class="ph"><h2>出圖提醒</h2><span class="hint">2 天內 ${it.length-late} 項・逾期 ${late} 項</span><button class="btn" data-home="photo" style="margin-left:auto">寫真進度 →</button></div>
-    ${BRANCHES.map(b=>{ const l=it.filter(x=>x.r.branch===b); return l.length?`<h4>${b}</h4><ul>${l.map(x=>`<li class="${x.n<0?'late':''}"><span><b>${esc(x.r.name)}</b><small>${esc(x.lb)}</small></span><em>${mdx(x.d)}　${dueText(x.n)}</em></li>`).join('')}</ul>`:''; }).join('')}</div>`;
+  return `<details class="panel ph-due" id="phHome"><summary class="ph"><h2>出圖提醒</h2><span class="hint">2 天內 ${it.length-late} 項・逾期 ${late} 項・點開看</span><button class="btn" data-home="photo" style="margin-left:auto">寫真進度 →</button></summary>
+    ${BRANCHES.map(b=>{ const l=it.filter(x=>x.r.branch===b); return l.length?`<h4>${b}</h4><ul>${l.map(x=>`<li class="${x.n<0?'late':''}"><span><b>${esc(x.r.name)}</b><small>${esc(x.lb)}</small></span><em>${mdx(x.d)}　${dueText(x.n)}</em></li>`).join('')}</ul>`:''; }).join('')}</details>`;
 };
 function photoRedraw(){
   if(document.querySelector('dialog.ph-dlg[open]')) return;
