@@ -207,7 +207,11 @@ tbody tr:hover .acts a,tbody tr:hover .acts button,.acts button.danger{opacity:1
 @media (prefers-reduced-motion:reduce){.pipe button,tbody tr,input[type=checkbox],input[type=checkbox]::after{transition:none}}
 /* 出圖提醒 (also embedded in 收支總覽 as #due) */
 .duebox{margin-top:18px;background:var(--surface);border-radius:14px;padding:12px 16px 14px;box-shadow:0 1px 0 var(--line),0 6px 20px -12px rgba(20,24,32,.25)}
-.duebox .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.duebox .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.duebox .dh .tg{margin-left:auto;color:var(--muted);font-size:12px}
+.duebox .dh .tg::after{content:" ▾"}
+.duebox.open .dh .tg::after{content:" ▴"}
+.duebox:not(.open) .db{display:none}
 .duebox .dh b{font-family:var(--display);font-size:16px;letter-spacing:.08em}
 .duebox .dh small{color:var(--muted);font-size:12px}
 .duebox .dg{margin-top:8px}
@@ -1059,6 +1063,7 @@ function renderRows() {
   $("#mnDueN").textContent = dn; $("#mnDueN").hidden = !dn;
 }
 
+let dueOpen = false;
 function renderDue() {
   const box = $("#due"); if (!box) return;
   const t = today(), lim = addDays(t, 2), items = [];
@@ -1072,13 +1077,15 @@ function renderDue() {
   items.sort((a, b) => a.d.localeCompare(b.d));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const late = items.filter((x) => x.n < 0).length;
-  let h = `<div class="dh"><b>出圖提醒</b><small>${state.db ? (items.length ? `2 天內要出圖 ${items.length - late} 項・已逾期 ${late} 項` : "") : "讀取中…"}</small></div>`;
+  let h = `<button type="button" class="dh" aria-expanded="${dueOpen}"><b>出圖提醒</b><small>${state.db ? (items.length ? `2 天內要出圖 ${items.length - late} 項・已逾期 ${late} 項` : "") : "讀取中…"}</small><span class="tg">${dueOpen ? "收合" : "展開"}</span></button><div class="db">`;
   if (state.db && !items.length) h += `<div class="none">✓ 目前沒有 2 天內要出圖或逾期的項目</div>`;
   BRANCHES.forEach((b) => {
     const li = items.filter((x) => x.r.branch === b); if (!li.length) return;
     h += `<div class="dg"><h4>${esc(b)}</h4><ul>` + li.map((x) => `<li class="${x.n < 0 ? "late" : "soon"}"><span><span class="dn">${esc(x.r.name)}</span><span class="dp">${esc(x.lb)}・${esc(x.r.plan || x.r.type || "")}</span></span><span class="dw">${Number(x.d.slice(5, 7))}/${Number(x.d.slice(8, 10))}　${x.n < 0 ? "逾期 " + -x.n + " 天" : x.n === 0 ? "今天到期" : "剩 " + x.n + " 天"}</span></li>`).join("") + `</ul></div>`;
   });
-  box.innerHTML = h;
+  box.innerHTML = h + "</div>";
+  box.classList.toggle("open", dueOpen);
+  box.querySelector(".dh").onclick = () => { dueOpen = !dueOpen; renderDue(); };
 }
 
 function renderAll() { renderDue(); fillTypeSelect($("#fType"), "全部方案"); fillTypeSelect($("#aType")); renderTabs(); renderPipe(); renderMonths(); renderRows(); }
