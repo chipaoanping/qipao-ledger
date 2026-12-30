@@ -466,21 +466,6 @@ th{border-bottom-color:var(--accent)}
   </div>
 </dialog>
 
-<style>#importBtn,#importDlg{display:none!important}</style>
-<script>
-/* 帳本版：資料改存在帳本的 Firestore（photos），由上層頁面提供連線 */
-(function(){
-  var P=window.parent, fs=P&&P!==window&&P.FB&&P.FB.fs;
-  var who=function(){ return (P.W&&P.W.name)||''; };
-  var map=function(p){ return p==='config/holidays'?'photos/_holidays':String(p).replace(/^bookings\//,'photos/'); };
-  var wrapDoc=function(ref){ return { set:function(d,o){ return o?ref.set(d,o):ref.set(d); }, update:function(d){ return ref.update(Object.assign({},d,{by:who()})); }, delete:function(){ return ref.delete(); }, onSnapshot:function(f,e){ return ref.onSnapshot(f,e); } }; };
-  var db=fs&&{ doc:function(p){ return wrapDoc(fs.doc(map(p))); },
-    collection:function(c){ var col=fs.collection(c==='bookings'?'photos':c);
-      return { add:function(d){ return col.add(Object.assign({},d,{by:who()})); },
-        onSnapshot:function(f,e){ return col.onSnapshot(function(s){ f({docs:s.docs.filter(function(d){ return d.id.charAt(0)!=='_'; })}); },e); } }; } };
-  window.claude={ use:function(k){ return Promise.resolve(k==='db'?(db||null):k==='user'?{can:function(){ return Promise.resolve(true); }}:null); } };
-})();
-</script>
 <script>
 const BRANCHES = ["旗時", "旗跑"];
 const TYPES = ["雙套寫真", "沙龍寫真", "單套寫真"];
@@ -1275,11 +1260,7 @@ boot();
 setInterval(() => { if (document.visibilityState === "visible" && state.loaded) maybeAutoRefresh(); }, 15 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.loaded) maybeAutoRefresh(); });
 </script>
-<script>
-/* 重新整理：改用帳本的預約日曆連結同步 */
-refresh=async function(auto){ var p=window.parent; if(!p||!p.photoSync) return; syncLine('正在檢查預約日曆有沒有新的寫真預約…'); await p.photoSync(); syncLine(p.PH.syncMsg,p.PH.syncErr); };
-maybeAutoRefresh=function(){ var p=window.parent; if(p&&p.PH&&p.PH.syncMsg) syncLine(p.PH.syncMsg,p.PH.syncErr); };
-</script>
+
 
 
 </body></html>
