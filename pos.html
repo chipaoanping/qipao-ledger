@@ -195,6 +195,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-cust{padding:10px 16px;border-bottom:1px solid var(--rule);display:grid;gap:6px}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
 .mem-chip{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px}.mem-chip:empty{display:none}
+.cust-sug{flex:1 1 100%;display:grid;gap:4px;border:1px solid var(--rule);border-radius:12px;padding:6px;background:var(--paper);box-shadow:0 6px 18px rgba(40,28,22,.12)}.cust-sug button{display:flex;gap:10px;align-items:baseline;text-align:left;border:0;background:none;border-radius:8px;padding:6px 8px;font:inherit;color:var(--ink);cursor:pointer}.cust-sug button:hover,.cust-sug button:active{background:#f6efe6}.cust-sug .num{color:var(--ink-2)}.cust-sug small{color:var(--ink-3);margin-left:auto;white-space:nowrap}
 .mem-c{color:var(--ink-2)}.mem-c b{display:inline-block;background:var(--bc,var(--wine));color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:12px}.mem-c.new{color:var(--ink-3,#8a7d72)}
 .mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.mem>p{grid-column:1/-1;margin:0}
 .mem-l,.mem-d{padding:16px;display:grid;gap:10px}.mem .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mem h2{margin:0;font-size:18px}
@@ -874,7 +875,7 @@ setInterval(()=>{ const c=document.getElementById('cartClock'); if(c) c.textCont
 const qinW=v=>`width:${Math.max(44,String(v).length*10+22)}px`;  /* 數量格依位數加寬 */
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
-  subRent();
+  subRent(); subMembers();
   return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
   ${rentBanHTML()}<div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>
     <div class="gt-btns">${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${gtList().length?`<button class="btn ghost bk-btn" data-gtopen="1">${GT.open?'收起今日客人':`今日客人 ${gtList().length}`}${gtDue()?`<span class="req">・${gtDue()} 筆押金未退</span>`:''}</button>`:''}</div>${CO.open?'':bkPickHTML()}${CO.open?'':gtListHTML()}</div>
@@ -1324,7 +1325,15 @@ const md2=iso=>{ if(!iso) return ''; const d=new Date(iso); return `${d.getMonth
 function memLook(){ clearTimeout(MB.t); const k=memKey(C.cust.phone); if(!k){ memDraw(); return; } tryLoad(k);
   if(k in MB.cache){ memDraw(); return; }
   MB.t=setTimeout(()=>{ FB.fs.doc('members/'+k).get().then(d=>{ MB.cache[k]=d.exists?d.data():null; memDraw(); },()=>{ MB.cache[k]=undefined; }); },350); }
-function memChipHTML(){ const k=memKey(C.cust.phone); if(!k||!(k in MB.cache)||MB.cache[k]===undefined) return '';
+/* 輸入姓名或電話時，從會員資料自動跳出符合的客人 */
+const SUG={q:'',f:''};
+function sugList(){ const q=SUG.q.trim(); if(!q||!MB.list||(C.cust[SUG.f]||'')!==SUG.q) return [];
+  const dg=q.replace(/\D/g,''), cur=memKey(C.cust.phone);
+  const hit=SUG.f==='phone'?(dg.length>=3?m=>(m.key||'').includes(dg):null):m=>(m.name||'').includes(q)||(dg.length>=3&&(m.key||'').includes(dg));
+  if(!hit) return []; return MB.list.filter(m=>m.key!==cur&&hit(m)).slice(0,6); }
+function sugHTML(){ const ls=sugList(); if(!ls.length) return '';
+  return `<div class="cust-sug">${ls.map(m=>`<button data-sugpick="${esc(m.key)}"><b>${esc(m.name||'（沒有姓名）')}</b><span class="num">${esc(m.phone||m.key)}</span><small>來店 ${m.visits||0} 次${m.lastAt?'・上次 '+md2(m.lastAt):''}</small></button>`).join('')}</div>`; }
+function memChipHTML(){ const sg=sugHTML(); if(sg) return sg; const k=memKey(C.cust.phone); if(!k||!(k in MB.cache)||MB.cache[k]===undefined) return '';
   const m=MB.cache[k];
   if(!m) return `<span class="mem-c new">新客人・結帳後自動加入會員</span>`;
   const nm=(m.name||'').trim(), fill=nm&&!C.cust.name.trim()?`<button class="lopt" data-memfill="${esc(k)}">帶入 ${esc(nm)}</button>`:'';
@@ -1338,7 +1347,7 @@ function memAfterSale(o,sign){ const c=o.cust, k=c&&memKey(c.phone); if(!k) retu
   FB.fs.doc('members/'+k).set(d,{merge:true}).then(()=>{ delete MB.cache[k]; },e=>{ if(e&&e.code==='permission-denied') toast('會員沒有存到：Firebase 規則需要開放 members',4000); }); }
 function subMembers(){ if(!MB.cfgUnsub&&FB.fs) MB.cfgUnsub=FB.fs.doc('misc/posmember').onSnapshot(d=>{ const v=d.exists?d.data():{}; PTS.per=+v.per>0?+v.per:100; PTS.val=+v.val>0?+v.val:1; PTS.on=v.on!==false; if(T.tab==='mem') memRender(); },()=>{});
   if(MB.unsub||!FB.fs) return;
-  MB.unsub=FB.fs.collection('members').orderBy('lastAt','desc').limit(500).onSnapshot(sn=>{ MB.list=sn.docs.map(d=>({key:d.id,...d.data()})); MB.err=''; if(T.tab==='mem') memRender(); },
+  MB.unsub=FB.fs.collection('members').orderBy('lastAt','desc').limit(500).onSnapshot(sn=>{ MB.list=sn.docs.map(d=>({key:d.id,...d.data()})); MB.err=''; if(T.tab==='mem') memRender(); else if(SUG.q) memDraw(); },
     e=>{ MB.err=e&&e.code==='permission-denied'?'沒有讀取會員的權限：Firebase 規則需要開放 members':'讀取會員失敗'; MB.list=[]; if(T.tab==='mem') memRender(); }); }
 function memRender(){ const a=document.activeElement, f=a&&a.id, v=f==='memQ'; $('#main').innerHTML=memHTML(); if(v){ const i=$('#memQ'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }
 function memLoadHist(k,phone){ MB.hist=null;
@@ -1515,6 +1524,7 @@ document.addEventListener('click',ev=>{
   { const b=ev.target.closest('[data-rmsel]'); if(b){ GT.sel=b.dataset.rmsel; GT.amt=''; PU.props={}; PU.amt=''; PU.ed=false; drawGt(); return; } }
   { const b=ev.target.closest('[data-puprop]'); if(b){ const id=b.dataset.puprop; PU.props[id]=Math.max(0,(PU.props[id]||0)+(+b.dataset.d||0)); drawGt(); return; } }
   { const b=ev.target.closest('[data-pickup]'); if(b){ puDone(b.dataset.pickup==='yes'); return; } }
+  { const b=ev.target.closest('[data-sugpick]'); if(b){ const m=(MB.list||[]).find(x=>x.key===b.dataset.sugpick); if(m){ C.cust={...C.cust,name:m.name||C.cust.name,phone:m.phone||m.key}; ['#cartName','#custName'].forEach(s=>{ const i=$(s); if(i) i.value=C.cust.name; }); ['#cartPhone','#custPhone'].forEach(s=>{ const i=$(s); if(i) i.value=C.cust.phone; }); } SUG.q=''; memLook(); memDraw(); if(CO.open) drawCo(); return; } }
   if(t0(ev,'gtback')){ gtBack(false); return; }
   if(t0(ev,'gtundo')){ gtBack(true); return; }
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
@@ -1616,7 +1626,7 @@ document.addEventListener('input',ev=>{
   else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.parentElement.classList.toggle('miss',GUESTS.includes(t.dataset.cin)&&v===''); t.style.cssText=qinW(v||'000'); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
   else if(t.dataset.dv!=null){ const k=t.dataset.dv; if(k==='_order') C.odisc={...C.odisc,v:t.value}; else C.ldisc={...C.ldisc,[k]:{...(C.ldisc[k]||{t:'amt'}),v:t.value}}; drawCart(); }
   else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
-  else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; const o=t.dataset.cust==='name'?null:document.querySelector(t.id==='cartPhone'?'#custPhone':'#cartPhone'); if(o) o.value=t.value; if(t.dataset.cust==='phone') memLook(); else memDraw(); }
+  else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; SUG.q=t.value; SUG.f=t.dataset.cust; subMembers(); const o=t.dataset.cust==='name'?null:document.querySelector(t.id==='cartPhone'?'#custPhone':'#cartPhone'); if(o) o.value=t.value; if(t.dataset.cust==='phone') memLook(); else memDraw(); }
   else if(t.id==='memQ'){ MB.q=t.value; memRender(); }
   else if(['memName','memBday','memNote'].includes(t.id)){ MB.edit={name:$('#memName').value,bday:$('#memBday').value,note:$('#memNote').value}; }
   else if(t.dataset.dcf){ DC[t.dataset.dcf]=t.value; DC.ed[t.dataset.dcf]=1; const el=$('.dc-diff'); if(el) el.innerHTML=dcDiffHTML(); const sec=$('.dayclose'), bn=$('.dc-ban'); if(sec&&bn){ const [st,h]=dcBan(); sec.className='panel dayclose dc-'+st; bn.outerHTML=h; } }
