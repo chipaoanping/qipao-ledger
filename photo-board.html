@@ -195,6 +195,8 @@ tbody tr:hover .req,.req:focus-visible{opacity:.6}
 .plus{font:inherit;font-size:11px;line-height:1;width:20px;height:20px;border-radius:50%;border:1px dashed var(--line);background:transparent;color:var(--muted);cursor:pointer;padding:0;opacity:0;transition:opacity .12s}
 tbody tr:hover .plus,.plus:focus-visible{opacity:.8}
 :is(td,.bcard) input.space{width:7em;text-align:center}
+.pdetail.space{min-width:0;font-size:12.5px;color:var(--fg)}
+.pdetail.space:empty::before{content:attr(data-ph);color:var(--muted)}
 :is(td,.bcard) input.cnt{width:4.5em;text-align:center;font-family:var(--mono);font-size:13px}
 select.ptype,select.stage{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding:3px 12px!important;cursor:pointer}
 .acts a,.acts button{opacity:.35;transition:opacity .12s}
@@ -901,7 +903,11 @@ function rowParts(r) {
 
   P.photo = [staffCell(r.photographer, r.photographerReq, PHOTOGRAPHERS, "攝影師", (v) => writeDoc(r.id, { photographer: v }), (v) => writeDoc(r.id, { photographerReq: v })), ""];
   P.stylist = [staffCell(r.stylist, r.stylistReq, STYLISTS, "造型師", (v) => writeDoc(r.id, { stylist: v }), (v) => writeDoc(r.id, { stylistReq: v }), true), ""];
-  P.space = [input("text", r.space, (v) => writeDoc(r.id, { space: v.trim() }), { className: "space", placeholder: "—" }), "center"];
+  const sp = document.createElement("div"); sp.className = "pdetail space"; sp.textContent = r.space || ""; sp.dataset.ph = "—";
+  if (state.canWrite) { try { sp.contentEditable = "plaintext-only"; } catch (e) { sp.contentEditable = "true"; } sp.title = "點一下可修改空間";
+    sp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sp.blur(); } });
+    sp.addEventListener("blur", () => { const v = sp.textContent.trim(); if (v !== (r.space || "")) writeDoc(r.id, { space: v }); }); }
+  P.space = [sp, "center"];
   P.color = [delivCell(r, "colorDate", "colorDone"), "sep"];
   P.retouch = [delivCell(r, "retouchDate", "retouchDone"), ""];
 

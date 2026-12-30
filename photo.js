@@ -249,7 +249,6 @@ td.name{min-width:90px!important}
 td.plancell{min-width:104px!important;max-width:160px!important}
 td.notecell{min-width:56px!important}
 td:nth-child(7){width:64px}
-td input.space{width:100%!important;min-width:0;font-size:12.5px}
 .acts{flex-wrap:wrap;width:78px;gap:0 2px!important;row-gap:0}
 td input.extra{width:2.8em!important}
 .pdetail{font-size:12.5px}
