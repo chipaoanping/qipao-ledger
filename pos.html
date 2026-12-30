@@ -95,6 +95,11 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .tph{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tph img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--rule)}.tph .x{position:relative}.tph .x button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:12px;line-height:22px;padding:0}
 .tph-add{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1px dashed var(--ink-3);border-radius:8px;font-size:13px;color:var(--ink-2);cursor:pointer}.tph-add input{display:none}.sec.miss-b{border:1px solid var(--neg);border-radius:12px;padding:10px 12px}
 .rdate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rdate input{width:150px}
+.tt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tt-list{display:grid;gap:10px;margin-top:10px}
+.tt{border:1px solid var(--rule);border-radius:14px;padding:12px 14px;background:var(--paper);display:grid;gap:8px}.tt-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.tt-top b{font-size:17px}.tt-top .num{color:var(--ink-2)}
+.tt-st{margin-left:auto;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:#f2ece4;color:var(--ink-2)}.tt-st.s1{background:#fde8e4;color:var(--neg)}.tt-st.s2{background:#fff4dc;color:#8a5a00}.tt-st.s3{background:#e8eefc;color:#33508f}.tt-st.s4{background:#e6f1ea;color:#2f6b45}
+.tt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 14px;font-size:14.5px}.tt-g>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tt-g .k{color:var(--ink-3);min-width:56px}.tt-g input[type=date]{width:150px}.tt-g .tin{padding:4px 8px}
+.tt .ph-row{display:flex;gap:6px;flex-wrap:wrap}.tt .ok{color:#2f6b45;font-weight:600}.tt .no{color:var(--neg);font-weight:600}
 #gtBox{position:fixed;inset:0;z-index:26;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .gt-btns{display:flex;gap:10px;flex-wrap:wrap}.gt-row{min-width:0}.gt-row .who{flex:1;min-width:0}.gt-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-row .gt-yj{flex-shrink:0}.gt-row .gt-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-row .gt-yj{margin-left:auto;white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:999px;background:#f2ece4;color:var(--ink-2)}.gt-yj.due{background:#fde8e4;color:var(--neg);font-weight:600}.gt-yj.back{background:#e6f1ea;color:#2f6b45}
 .gt-sum{font-size:13px;color:var(--ink-3)}.gt-it{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--rule)}.gt-it small{color:var(--ink-3);display:block}
@@ -362,6 +367,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
     <button data-tab="reg" aria-pressed="true">收銀</button>
     <button data-tab="today" aria-pressed="false">今日交易</button>
     <button data-tab="menu" aria-pressed="false" hidden>品項管理</button>
+    <button data-tab="try" aria-pressed="false">試裝客人</button>
     <button data-tab="mem" aria-pressed="false">會員中心</button>
     <button data-tab="set" aria-pressed="false">設定</button>
   </nav>
@@ -826,6 +832,7 @@ function render(){
   if(T.tab==='today') $('#main').innerHTML=todayHTML();
   else if(T.tab==='set') $('#main').innerHTML=setHTML();
   else if(T.tab==='mem') $('#main').innerHTML=memHTML();
+  else if(T.tab==='try') $('#main').innerHTML=ttHTML();
   else if(T.tab==='menu') $('#main').innerHTML=canEdit()?menuEditHTML()+(BR===VEND_BR?vendSetHTML():''):'<p class="empty">只有妃妃和郁雯可以改品項</p>';
   else { $('#main').innerHTML=`<div class="reg"><section class="panel menu">${menuHTML()}</section><aside class="panel cart" id="cart">${cartHTML()}</aside></div>`; }
 }
@@ -968,8 +975,49 @@ function subRent(){ const t=todayStr(), e=addDay(t,2), k=t; if(RM.key===k||!FB.f
   RM.unsub=FB.fs.collection('posorders').where('rent.from','>=',t).where('rent.from','<=',e).onSnapshot(sn=>{ const m={}; sn.docs.forEach(d=>{ const o=d.data(); if(!o.void) m[d.id]=o; }); RM.map=m; if(T.tab==='reg') drawCart(); puPop(); },()=>{}); }
 function rentBanHTML(){ const t=todayStr(), ls=Object.values(RM.map).filter(o=>o.branch===BR&&o.rent&&o.rent.from>=t).sort((a,b)=>a.rent.from<b.rent.from?-1:1); if(!ls.length) return '';
   const wh=d=>d===t?'今天':d===addDay(t,1)?'明天':'後天';
-  return `<div class="rent-ban"><b>取衣提醒</b>${ls.map(o=>`<button data-rmsel="${esc(o.id)}"><span class="when">${wh(o.rent.from)} ${esc(mdw(o.rent.from))}</span><span>${esc(gtWho(o))}・${esc(o.items.filter(i=>RENTCATS.includes(i.cat)&&!isTry(i)).map(i=>i.name).join('、'))}・${esc(mdw(o.rent.to))} 歸還${o.pickup?'・<b style="color:#2f6b45">已取衣</b>':''}</span></button>`).join('')}</div>`; }
-const gtFind=id=>T.orders[id]||RM.map[id];
+  return `<div class="rent-ban"><b>取衣提醒</b>${ls.map(o=>`<button data-rmsel="${esc(o.id)}"><span class="when">${wh(o.rent.from)} ${esc(mdw(o.rent.from))}</span><span>${esc(gtWho(o))}・${esc(o.items.filter(i=>RENTCATS.includes(i.cat)&&!isTry(i)).map(i=>i.name).join('、')||(o.tryon?'試裝客人'+(o.tryon.style&&o.tryon.style.name?'（'+o.tryon.style.name+'）':'')+'・還沒結帳':''))}・${esc(mdw(o.rent.to))} 歸還${o.pickup?'・<b style="color:#2f6b45">已取衣</b>':''}</span></button>`).join('')}</div>`; }
+/* 試裝客人：追蹤款式確認、租借日期、取衣、押金退還 */
+const TT={list:null,rent:{},unsub:null,all:false,busy:false};
+function subTry(){ if(TT.unsub||!FB.fs) return;
+  TT.unsub=FB.fs.collection('posorders').where('tryon.amt','>=',1).onSnapshot(sn=>{ TT.list=sn.docs.map(d=>d.data()).filter(o=>!o.void); TT.list.forEach(o=>{ const r=o.tryon&&o.tryon.used&&o.tryon.used.by; if(r&&!TT.rent[r]) FB.fs.doc('posorders/'+r).onSnapshot(d=>{ TT.rent[r]=d.exists?d.data():null; if(T.tab==='try') ttRender(); },()=>{}); }); if(T.tab==='try') ttRender(); },
+    e=>{ TT.list=[]; TT.err=e&&e.code==='permission-denied'?'沒有讀取權限':'讀取失敗'; if(T.tab==='try') ttRender(); }); }
+const ttRentOf=o=>{ const r=o.tryon&&o.tryon.used&&o.tryon.used.by; return r?TT.rent[r]||null:null; };
+const ttTarget=o=>ttRentOf(o)||o;  /* 日期、取衣、押金記在租借那筆；還沒租借就先記在試裝那筆 */
+function ttState(o){ const g=ttTarget(o), st=o.tryon.style||{}, t=todayStr();
+  if(g.yjBack) return [4,'押金已退・結案'];
+  if(g.pickup&&!(+g.yajin>0)&&g.rent&&g.rent.to<t) return [4,'已歸還・結案'];
+  if(g.pickup) return [3,+g.yajin>0?'租借中・押金未退':'租借中'];
+  if(!st.ok) return [1,'待確認款式'];
+  if(!g.rent||!g.rent.from) return [2,'待排租借日期'];
+  return [2,`待取衣 ${mdw(g.rent.from)}`]; }
+function ttCard(o){ const g=ttTarget(o), r=ttRentOf(o), st=o.tryon.style||{}, [sn,sl]=ttState(o), c=o.cust||{};
+  const ph=(o.photos||[]).map(pid=>`<button class="ph-th" data-photo="${esc(pid)}" data-ord="${esc(o.id)}" style="background-image:url('${phURL(pid)}')" aria-label="看照片"></button>`).join('');
+  return `<div class="tt"><div class="tt-top"><b>${esc(c.name||'（沒有姓名）')}</b><span class="num">${esc(c.phone||'')}</span><span class="hint">${esc(B[o.branch]?B[o.branch].short:'')}・${esc(md2(o.at))} 試裝 $${fmt(o.tryon.amt)}</span><span class="tt-st s${sn}">${esc(sl)}</span></div>
+    ${ph?`<div class="ph-row">${ph}</div>`:'<span class="hint">沒有試裝照片</span>'}
+    <div class="tt-g">
+      <div><span class="k">款式</span><button class="lopt" data-ttok="${esc(o.id)}" aria-pressed="${!!st.ok}">${st.ok?'✓ 已確認':'未確認'}</button><input class="tin" data-ttstyle="${esc(o.id)}" maxlength="40" placeholder="確認的款式" value="${esc(st.name||'')}" style="flex:1;min-width:120px"></div>
+      <div><span class="k">租借日期</span>${g.pickup?`<b>${esc(mdw(g.rent&&g.rent.from))}</b>`:`<input class="tin num" type="date" data-ttfrom="${esc(o.id)}" value="${esc(g.rent&&g.rent.from||'')}">`}</div>
+      <div><span class="k">歸還日期</span><input class="tin num" type="date" data-ttto="${esc(o.id)}" value="${esc(g.rent&&g.rent.to||'')}" min="${esc(g.rent&&g.rent.from||'')}"></div>
+      <div><span class="k">試裝費</span>${o.tryon.used?`<span class="ok">已折抵</span>${r?`<span class="hint">租借 $${fmt(r.total)}</span>`:''}`:'<span class="no">還沒折抵</span>'}</div>
+      <div><span class="k">取衣</span>${g.pickup?`<span class="ok">已取 ${esc(md2(g.pickup.at))}</span>`:'<span class="hint">還沒取</span>'}</div>
+      <div><span class="k">押金</span>${!(+g.yajin>0)?(g.pickup?'<span class="hint">沒收</span>':'<span class="hint">取衣時收</span>'):g.yjBack?`<span class="ok">已退 $${fmt(g.yjBack.amt)}</span>${g.yjBack.amt<g.yajin?`<span class="hint">扣 $${fmt(g.yajin-g.yjBack.amt)}</span>`:''}`:`<span class="no">收 $${fmt(g.yajin)} 未退</span>`}</div>
+    </div>
+    <div class="gt-btns"><button class="btn" data-ttopen="${esc(g.id)}">${g.rent&&!g.pickup&&g.rent.from<=todayStr()?'取衣':(+g.yajin>0&&!g.yjBack&&g.pickup?'退押金':'看明細')}</button></div></div>`; }
+function ttHTML(){ subTry(); if(TT.list===null) return '<section class="panel"><p class="hint">讀取試裝客人中…</p></section>';
+  if(TT.err) return `<section class="panel"><p class="hint">${esc(TT.err)}</p></section>`;
+  const ls=TT.list.filter(o=>TT.all||ttState(o)[0]<4).sort((a,b)=>ttState(a)[0]-ttState(b)[0]||(a.at<b.at?1:-1));
+  const n=TT.list.filter(o=>ttState(o)[0]<4).length;
+  return `<section class="panel"><div class="tt-head"><div><h2 style="margin:0">試裝客人</h2><p class="hint" style="margin:4px 0 0">結帳有試裝的客人會自動出現在這裡，追蹤款式、租借日期、取衣到押金退還</p></div>
+    <div class="seg"><button data-ttall="0" aria-pressed="${!TT.all}">進行中 ${n}</button><button data-ttall="1" aria-pressed="${TT.all}">全部 ${TT.list.length}</button></div></div>
+    <div class="tt-list">${ls.map(ttCard).join('')||'<p class="empty">目前沒有進行中的試裝客人</p>'}</div></section>`; }
+function ttRender(){ if(T.tab!=='try') return; const a=document.activeElement; if(a&&a.closest&&a.closest('.tt')&&a.matches('input')) return; $('#main').innerHTML=ttHTML(); }
+async function ttSave(id,f,v){ const o=(TT.list||[]).find(x=>x.id===id); if(!o) return; const g=ttTarget(o);
+  try{ if(f==='ok'||f==='style'){ const st={...(o.tryon.style||{}),[f==='ok'?'ok':'name']:v}; await FB.fs.doc('posorders/'+o.id).update({tryon:{...o.tryon,style:st}}); o.tryon={...o.tryon,style:st}; }
+    else { const rt={...(g.rent||{}),[f]:v}; if(rt.to&&rt.from&&rt.to<rt.from){ toast('歸還日期不能早於租借日期'); ttRender(); return; } await FB.fs.doc('posorders/'+g.id).update({rent:rt}); g.rent=rt; }
+    toast('已儲存'); }
+  catch(e){ toast('儲存失敗，請再試一次'); }
+  ttRender(); }
+const gtFind=id=>T.orders[id]||RM.map[id]||(TT.list||[]).find(o=>o.id===id)||Object.values(TT.rent).find(o=>o&&o.id===id);
 /* 取衣：租借日期當天自動跳出訂單，選道具配件、收押金後按「已取衣」 */
 const PU={props:{},amt:'',ed:false,popped:new Set()};
 const puNeed=o=>o&&o.rent&&!o.pickup&&!o.void;
@@ -987,7 +1035,7 @@ async function puDone(withYj){ const o=gtFind(GT.sel); if(!puNeed(o)||GT.busy) r
   GT.busy=true; drawGt();
   try{ await FB.fs.doc('posorders/'+o.id).update({pickup:pk,...(a?{yajin:a}:{})}); o.pickup=pk; if(a) o.yajin=a; toast(a?`已取衣，收押金 $${fmt(a)}`:'已取衣'); PU.props={}; PU.amt=''; PU.ed=false; }
   catch(e){ toast('儲存失敗，請再試一次'); }
-  GT.busy=false; drawGt(); drawCart(); if(T.tab==='today') render(); }
+  GT.busy=false; drawGt(); drawCart(); if(T.tab==='today') render(); ttRender(); }
 function puPop(){ if(T.tab!=='reg'||GT.sel||CO.open||!W.name) return; const t=todayStr();
   const o=Object.values(RM.map).find(o=>o.branch===BR&&o.rent&&o.rent.from===t&&puNeed(o)&&!PU.popped.has(o.id)); if(!o) return;
   PU.popped.add(o.id); PU.props={}; PU.amt=''; PU.ed=false; GT.sel=o.id; drawGt(); }
@@ -1007,7 +1055,7 @@ function gtHTML(o){
     <div class="sec"><span class="lab">道具配件</span>${props.map(it).join('')||'<p class="hint" style="margin:0">沒有借道具配件</p>'}</div>
     ${o.rent?`<div class="sec"><span class="lab">租借日期</span><div><b>${esc(mdw(o.rent.from))}</b> 取衣 ～ <b>${esc(mdw(o.rent.to))}</b> 歸還</div></div>`:''}${o.tryon?`<div class="sec"><span class="lab">試裝</span><div>試裝費 $${fmt(o.tryon.amt)}・${o.tryon.used?'已折抵':'還沒折抵'}${(o.photos||[]).length?`・照片 ${o.photos.length} 張（會員中心可看）`:''}</div></div>`:''}${o.tryUse?`<div class="sec"><span class="lab">試裝折抵</span><div>折抵上次試裝費 $${fmt(o.tryUse.amt)}</div></div>`:''}
     ${o.wear?`<div class="sec"><span class="lab">穿著款式</span><div>${esc(o.wear)}</div></div>`:''}${o.note?`<div class="sec"><span class="lab">備註</span><div>${esc(o.note)}</div></div>`:''}
-    ${puNeed(o)&&o.rent.from<=todayStr()?`<div class="sec">${puHTML(o)}</div>`:o.pickup?`<div class="sec"><span class="lab">取衣</span><div>已取衣 ${esc(md2(o.pickup.at))} ${hm(o.pickup.at)}・${esc(o.pickup.by||'')}${(o.pickup.props||[]).length?`<br>道具配件：${esc(o.pickup.props.map(x=>x.name+'×'+x.qty).join('、'))}`:''}</div></div>`:''}
+    ${puNeed(o)&&o.tryon&&!o.tryon.used?`<div class="sec"><div class="gt-yjbox due"><b>還沒結帳租借</b><span>請先在收銀加入要租的旗袍結帳，會自動折抵試裝費 $${fmt(o.tryon.amt)}、帶入租借日期；結帳後會再跳出取衣畫面收押金。</span><button class="btn primary" data-ttcheckout="${esc(o.id)}">帶到收銀結帳</button></div></div>`:puNeed(o)&&o.rent.from<=todayStr()?`<div class="sec">${puHTML(o)}</div>`:o.pickup?`<div class="sec"><span class="lab">取衣</span><div>已取衣 ${esc(md2(o.pickup.at))} ${hm(o.pickup.at)}・${esc(o.pickup.by||'')}${(o.pickup.props||[]).length?`<br>道具配件：${esc(o.pickup.props.map(x=>x.name+'×'+x.qty).join('、'))}`:''}</div></div>`:''}
     <div class="sec"><span class="lab">押金</span>${puNeed(o)?'<p class="hint" style="margin:0">取衣時收</p>':!yj?'<p class="hint" style="margin:0">這筆沒有收押金</p>'
       :bk?`<div class="gt-yjbox back"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div><div class="co-line"><span>已退 ${hm(bk.at)}・${esc(bk.by||"")}</span><b class="num">$${fmt(bk.amt)}</b></div>${bk.amt<yj?`<div class="co-line"><span>扣留</span><b class="num">$${fmt(yj-bk.amt)}</b></div>`:''}${bk.note?`<div class="hint">${esc(bk.note)}</div>`:''}<button class="btn ghost" data-gtundo="1" style="justify-self:start">復原（改回未退）</button></div>`
       :`<div class="gt-yjbox due"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div>
@@ -1024,7 +1072,7 @@ async function gtBack(undo){ const o=gtFind(GT.sel); if(!o||GT.busy) return;
   GT.busy=true; drawGt();
   try{ await FB.fs.doc('posorders/'+o.id).update({yjBack:v}); o.yjBack=v; toast(undo?'已改回未退':`已退押金 $${fmt(v.amt)}`); }
   catch(e){ toast('儲存失敗，請再試一次'); }
-  GT.busy=false; GT.amt=''; drawGt(); drawCart(); if(T.tab==='today') render(); }
+  GT.busy=false; GT.amt=''; drawGt(); drawCart(); if(T.tab==='today') render(); ttRender(); }
 
 /* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
 const DC={cash:'',note:'',deposit:'',yajin:'',yajinBack:'',ed:{},busy:false,doc:null,key:null,unsub:null};
@@ -1380,7 +1428,7 @@ async function memAdjPts(k){ const v=parseInt(($('#ptsAdj').value||'').replace(/
   try{ await FB.fs.doc('members/'+k).set({points:FV&&FV.increment?FV.increment(v):(m.points||0)+v,ptsAdj:FV&&FV.increment?FV.increment(v):(m.ptsAdj||0)+v,updatedAt:new Date().toISOString()},{merge:true}); delete MB.cache[k]; toast(`已${v>0?'加':'扣'} ${Math.abs(v)} 點`); }catch(e){ toast('調整失敗',3000); } }
 /* 穿著照片：壓縮成 JPEG 存在 wearphotos/{id}（跟收支總覽的收據照片一樣存 Firestore） */
 const PH={}, PHq=new Set(), PHV={id:null}, GIF1='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-const phURL=id=>{ if(PH[id]) return PH[id]; if(FB.fs&&!PHq.has(id)){ PHq.add(id); FB.fs.doc('wearphotos/'+id).get().then(d=>{ if(d.exists){ PH[id]=d.data().data; if(T.tab==='mem') memRender(); } }).catch(()=>{}); } return GIF1; };
+const phURL=id=>{ if(PH[id]) return PH[id]; if(FB.fs&&!PHq.has(id)){ PHq.add(id); FB.fs.doc('wearphotos/'+id).get().then(d=>{ if(d.exists){ PH[id]=d.data().data; if(T.tab==='mem') memRender(); else if(T.tab==='try') ttRender(); } }).catch(()=>{}); } return GIF1; };
 async function phShrink(file,max,q){ const img=await createImageBitmap(file), k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); }
 async function phUpload(oid,file){ toast('照片上傳中…');
   try{ let url=await phShrink(file,1280,.72); if(url.length>900000) url=await phShrink(file,900,.6); if(url.length>1000000){ toast('照片太大，請再拍一次'); return; }
@@ -1435,7 +1483,7 @@ async function checkout(){
   const tph=C.tph.slice(), tsrc=tryAsk()&&C.tryUse==='yes'?curTry():null;
   T.orders[id]=o; MO.map=null; C=newCart(); CO.open=false; drawCo(); render();
   ylRecordSale(o,ls); markDuty(); memAfterSale(o,1);
-  if(tsrc){ const u={...tsrc.tryon,used:{by:id,at:o.at}}; FB.fs.doc('posorders/'+tsrc.id).update({tryon:u}).catch(()=>{}); tsrc.tryon=u; const k=o.cust&&o.cust.key; if(k&&TRY[k]) TRY[k]=TRY[k].filter(x=>x.id!==tsrc.id); }
+  if(tsrc){ const u={...tsrc.tryon,used:{by:id,at:o.at}}; FB.fs.doc('posorders/'+tsrc.id).update({tryon:u,...(tsrc.rent?{rent:null}:{})}).catch(()=>{}); tsrc.rent=null; tsrc.tryon=u; const k=o.cust&&o.cust.key; if(k&&TRY[k]) TRY[k]=TRY[k].filter(x=>x.id!==tsrc.id); }
   if(o.tryon&&o.cust&&o.cust.key) delete TRY[o.cust.key];
   if(tph.length) (async()=>{ const ids=[]; for(const url of tph){ const pid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); try{ await FB.fs.doc('wearphotos/'+pid).set({data:url,order:id,member:(o.cust&&o.cust.key)||'',by:W.name||'',at:new Date().toISOString(),kind:'tryon'}); PH[pid]=url; ids.push(pid); }catch(e){} }
     if(ids.length){ FB.fs.doc('posorders/'+id).update({photos:firebase.firestore.FieldValue.arrayUnion(...ids)}).catch(()=>{}); o.photos=ids; toast(`試裝照片 ${ids.length} 張已儲存`); } else toast('試裝照片上傳失敗，請到會員中心補傳',4000); })();
@@ -1521,13 +1569,17 @@ document.addEventListener('click',ev=>{
   if(t0(ev,'gtopen')){ GT.open=!GT.open; drawCart(); return; }
   { const b=ev.target.closest('[data-gtsel]'); if(b){ GT.sel=b.dataset.gtsel; GT.amt=''; drawGt(); return; } }
   if(t0(ev,'gtclose')){ GT.sel=null; drawGt(); return; }
-  { const b=ev.target.closest('[data-tryuse]'); if(b){ C.tryUse=b.dataset.tryuse; drawCart(); return; } }
+  { const b=ev.target.closest('[data-tryuse]'); if(b){ C.tryUse=b.dataset.tryuse; { const t=curTry(); if(t&&t.rent){ if(!C.rFrom) C.rFrom=t.rent.from||''; if(!C.rTo) C.rTo=t.rent.to||''; } } drawCart(); return; } }
   { const b=ev.target.closest('[data-tphdel]'); if(b){ C.tph.splice(+b.dataset.tphdel,1); drawCart(); return; } }
   { const b=ev.target.closest('[data-rmsel]'); if(b){ GT.sel=b.dataset.rmsel; GT.amt=''; PU.props={}; PU.amt=''; PU.ed=false; drawGt(); return; } }
   { const b=ev.target.closest('[data-puprop]'); if(b){ const id=b.dataset.puprop; PU.props[id]=Math.max(0,(PU.props[id]||0)+(+b.dataset.d||0)); drawGt(); return; } }
   { const b=ev.target.closest('[data-pickup]'); if(b){ puDone(b.dataset.pickup==='yes'); return; } }
   { const b=ev.target.closest('[data-sugpick]'); if(b){ const m=(MB.list||[]).find(x=>x.key===b.dataset.sugpick); if(m){ C.cust={...C.cust,name:m.name||C.cust.name,phone:m.phone||m.key}; ['#cartName','#custName'].forEach(s=>{ const i=$(s); if(i) i.value=C.cust.name; }); ['#cartPhone','#custPhone'].forEach(s=>{ const i=$(s); if(i) i.value=C.cust.phone; }); } SUG.q=''; memLook(); memDraw(); if(CO.open) drawCo(); return; } }
   { const b=ev.target.closest('[data-gtdel]'); if(b){ const id=b.dataset.gtdel; voidOrder(id).then(()=>{ if(!T.orders[id]){ GT.sel=null; drawGt(); drawCart(); } }); return; } }
+  { const b=ev.target.closest('[data-ttcheckout]'); if(b){ const o=gtFind(b.dataset.ttcheckout); if(o&&o.cust){ C.cust={...C.cust,name:o.cust.name||'',phone:o.cust.phone||''}; } GT.sel=null; drawGt(); T.tab='reg'; render(); memLook(); toast('請加入要租借的旗袍後按結帳'); return; } }
+  { const b=ev.target.closest('[data-ttok]'); if(b){ const o=(TT.list||[]).find(x=>x.id===b.dataset.ttok); if(o) ttSave(o.id,'ok',!(o.tryon.style&&o.tryon.style.ok)); return; } }
+  { const b=ev.target.closest('[data-ttall]'); if(b){ TT.all=b.dataset.ttall==='1'; ttRender(); return; } }
+  { const b=ev.target.closest('[data-ttopen]'); if(b){ GT.sel=b.dataset.ttopen; GT.amt=''; PU.props={}; PU.amt=''; PU.ed=false; drawGt(); return; } }
   if(t0(ev,'gtback')){ gtBack(false); return; }
   if(t0(ev,'gtundo')){ gtBack(true); return; }
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
@@ -1651,6 +1703,7 @@ document.addEventListener('submit',async ev=>{
 });
 document.addEventListener('change',e=>{ const t=e.target; if(t.id!=='hdIn'||!t.value) return; T.hday=t.value>=todayStr()?null:t.value; render(); });
 document.addEventListener('change',async e=>{ const t=e.target;
+  if(t.dataset&&(t.dataset.ttstyle||t.dataset.ttfrom||t.dataset.ttto)){ const id=t.dataset.ttstyle||t.dataset.ttfrom||t.dataset.ttto; t.blur(); ttSave(id,t.dataset.ttstyle?'style':t.dataset.ttfrom?'from':'to',t.value.trim()); return; }
   if(t.id==='rFrom'||t.id==='rTo'){ C[t.id]=t.value; if(C.rFrom&&C.rTo&&C.rTo<C.rFrom) C.rTo=''; drawCart(); return; }
   if(t.id!=='tphIn'||!t.files||!t.files.length) return; const fs=[...t.files]; t.value=''; toast('照片處理中…');
   for(const f of fs){ try{ let u=await phShrink(f,1280,.72); if(u.length>900000) u=await phShrink(f,900,.6); if(u.length<=1000000) C.tph.push(u); }catch(x){} } drawCart(); });
