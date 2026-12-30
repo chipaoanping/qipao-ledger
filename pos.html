@@ -91,6 +91,14 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 #whoBox{position:fixed;inset:0;z-index:30;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .who-card{width:min(520px,100%)}
 .lg-name[aria-pressed="true"]{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+.rent-ban{display:grid;gap:4px;margin:10px 12px 0;padding:8px 12px;border-radius:12px;background:#fff4dc;border:1px solid #e9c46a}.rent-ban b{font-size:14px;color:#8a5a00}.rent-ban button{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:2px 0;font:inherit;color:var(--ink);cursor:pointer}.rent-ban .when{font-weight:700;color:#b05a00;white-space:nowrap}
+.tph{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tph img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--rule)}.tph .x{position:relative}.tph .x button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:12px;line-height:22px;padding:0}
+.tph-add{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1px dashed var(--ink-3);border-radius:8px;font-size:13px;color:var(--ink-2);cursor:pointer}.tph-add input{display:none}.sec.miss-b{border:1px solid var(--neg);border-radius:12px;padding:10px 12px}
+.rdate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rdate input{width:150px}
+#gtBox{position:fixed;inset:0;z-index:26;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.gt-btns{display:flex;gap:6px;flex-wrap:wrap}.gt-row{min-width:0}.gt-row .who{flex:1;min-width:0}.gt-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-row .gt-yj{flex-shrink:0}.gt-row .gt-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-row .gt-yj{margin-left:auto;white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:999px;background:#f2ece4;color:var(--ink-2)}.gt-yj.due{background:#fde8e4;color:var(--neg);font-weight:600}.gt-yj.back{background:#e6f1ea;color:#2f6b45}
+.gt-sum{font-size:13px;color:var(--ink-3)}.gt-it{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--rule)}.gt-it small{color:var(--ink-3);display:block}
+.gt-yjbox{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:#fbf6ee}.gt-yjbox.due{border-color:var(--neg)}.gt-yjbox.back{border-color:#2f6b45;background:#f1f7f3}
 #coBox{position:fixed;inset:0;z-index:25;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .co-card{width:min(560px,100%);display:flex;flex-direction:column;padding:16px 18px 16px;overflow:hidden}
 .co-card .pick-h{position:static;margin-bottom:6px}
@@ -170,7 +178,8 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-f .tot.sub{font-size:14px;color:var(--ink-2)}.lnote{margin-top:4px;width:100%;padding:4px 8px;font-size:13px}
 .lopts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lopt{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink-2)}
 .lopt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.me-opt{grid-column:1/-1;font-size:14px}
+.me-opt{grid-column:1/-1;font-size:14px}.me-row:has(.me-yjf) .me-opt{grid-column:1/-3}.me-row .me-yjf{grid-column:-3/-1;display:flex;flex-direction:row;align-items:center;gap:4px;font-size:14px;color:var(--ink-2);white-space:nowrap}.me-yjf input{width:90px}
+@media (max-width:560px){ .me-row:has(.me-yjf) .me-opt,.me-yjf{grid-column:1/-1} }
 .me-grps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}.me-grps>b{font-size:14px;margin-right:4px}
 .me-gchip{border:1px solid var(--bc);background:var(--bc);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}.me-gchip span{margin-left:6px;font-size:12px;opacity:.8;font-weight:400}
 .me-gadd{border:1px dashed var(--bc);background:transparent;color:var(--bc);border-radius:999px;padding:6px 12px;font-size:14px}
@@ -387,6 +396,7 @@ const MENU_DEF={
     {id:'rent-wd', name:'文定款式', mark:'文定款式', price:3800, tone:'red'},
     {id:'kid', name:'小童體驗', mark:'小童', price:350, tone:'green'},
     {id:'tryon', name:'試穿費', mark:'試穿費', price:200, tone:'white'},
+    {id:'tryfit', name:'試裝', mark:'試裝', price:400, tone:'white'},
     {id:'acc-west', name:'西式配件', mark:'西式', price:350, tone:'green'},
     {id:'shoes', name:'繡花鞋', mark:'繡花鞋', price:80, tone:'copper'},
     {id:'studio', name:'攝影棚', mark:'攝影棚', price:380, tone:'copper'},
@@ -483,6 +493,7 @@ const MENU_DEF={
     {id:'yr-updo', name:'盤髮造型', mark:'盤髮造型', price:400, tone:'white'},
     {id:'yr-extra', name:'其它加價', mark:'其它加價', price:1, tone:'white'},
     {id:'yr-tryon', name:'試穿費', mark:'試穿', price:200, tone:'white'},
+    {id:'yr-tryfit', name:'試裝', mark:'試裝', price:400, tone:'white'},
     {id:'yr-deposit', name:'預付訂金', mark:'預付訂金', price:1, tone:'white'},
     {id:'yr-razor', name:'刮鬍刀', mark:'刮鬍', price:20, tone:'white'},
     {id:'yr-mu-men', name:'男士彩妝', mark:'男士彩妝', price:900, tone:'white'},
@@ -564,7 +575,7 @@ const MENU_DEF={
 };
 const CATS_DEF={qp:['日租旗袍','平台費用','道具配件','彩妝和寫真','寫真加價項目','快閃寫真','商品販售','盧經堂合作體驗'],yl:['日租體驗','台式證件照','台式沙龍照','世界漂亮在台協會','選物販售','配件','二手旗袍','木子花花','D.ZACK','日日野餐','特殊活動','禮物派對']};  /* 預設分類 */
 const TONES={'':'預設',green:'綠框',copper:'銅框',red:'紅底',white:'白底',klook:'Klook',kkday:'KKday',creamred:'米底紅字',creamgreen:'米底綠字',creambrown:'米底咖啡字',bday:'生日',pet:'寵物',olive:'橄欖綠底白字',idred:'紅框米底',idteal:'綠框米底',idpink:'粉紅底白字',salon:'咖啡框米底',darkgreen:'墨綠底白字'};
-const MENU_SEED=19;  /* 預設品項版本：舊的已存品項會補上新預設品項一次 */
+const MENU_SEED=20;  /* 預設品項版本：舊的已存品項會補上新預設品項一次 */
 let MENUS=JSON.parse(JSON.stringify(MENU_DEF));
 function seedMenu(v){
   if((v.seed||0)>=MENU_SEED||!canEdit()) return;
@@ -572,6 +583,9 @@ function seedMenu(v){
   const add=['rent-mg','rent-wd','kid','tryon','deposit','acc-west','shoes','studio'];  /* 第 2 版新增的品項 */
   if((v.seed||0)<2) MENU_DEF.qp.forEach(dc=>dc.items.forEach(it=>{ if(!add.includes(it.id)||has.has(it.id)) return; let c=qp.find(c=>c.cat===dc.cat); if(!c){ c={cat:dc.cat,items:[]}; qp.push(c); } c.items.push({...it}); }));
   const yl=JSON.parse(JSON.stringify(MENUS.yl||[]));
+  if((v.seed||0)<20) [[qp,'tryfit',['日租旗袍','旗袍租借']],[yl,'yr-tryfit',['日租體驗']]].forEach(([m,id,cs])=>{  /* 第 20 版：試裝 $400 */
+    if(m.some(c=>c.items.some(i=>i.id===id||i.name==='試裝'))) return; const c=m.find(c=>cs.includes(c.cat)); if(!c) return;
+    const k=c.items.findIndex(i=>/試穿/.test(i.name)); const it={...MENU_DEF[m===qp?'qp':'yl'].flatMap(c=>c.items).find(i=>i.id===id)}; c.items.splice(k<0?c.items.length:k+1,0,it); });
   if((v.seed||0)<19){ const to=qp.find(c=>c.cat==='旗袍租借')||qp.find(c=>c.cat==='日租旗袍');  /* 第 19 版：阿媽的珠寶盒移到旗袍租借 */
     if(to) qp.forEach(c=>{ if(c===to) return; const k=c.items.findIndex(i=>i.id==='prop-jewel'||/阿[媽嬤]的珠寶/.test(i.name||'')); if(k>=0) to.items.push(...c.items.splice(k,1)); }); }
   if((v.seed||0)<18) MENU_DEF.yl.forEach(dc=>dc.items.forEach(it=>{ if(!it.id.startsWith('yp-')||yl.some(c=>c.items.some(i=>i.id===it.id))) return; let c=yl.find(c=>c.cat===dc.cat); if(!c){ c={cat:dc.cat,items:[]}; const od=n=>{ const k=CATS_DEF.yl.indexOf(n); return k<0?99:k; }, k=yl.findIndex(x=>od(x.cat)>od(dc.cat)); yl.splice(k<0?yl.length:k,0,c); } c.items.push({...it}); }));  /* 第 18 版：旗時禮物派對 */
@@ -704,7 +718,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',noguest:false,note:'',wear:'',pts:'',yj:null,yjAmt:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',noguest:false,note:'',wear:'',pts:'',yj:null,yjAmt:'',yjEd:false,tph:[],tryUse:null,rFrom:'',rTo:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -729,7 +743,29 @@ const PTS={per:100,val:1,on:true};  /* 點數規則：misc/posmember {per:每消
 const curMem=()=>{ const k=memKey(C.cust.phone); return k&&MB.cache&&MB.cache[k]?MB.cache[k]:null; };
 const ptsUse=()=>{ const m=curMem(); if(!PTS.on||!m) return 0; const have=Math.max(0,m.points||0), u=Math.max(0,Math.floor(+C.pts||0)); return Math.min(u,have,Math.floor((cartSub()-orderOff())/PTS.val)); };
 const ptsOff=()=>ptsUse()*PTS.val;
-const cartTotal=()=>cartSub()-orderOff()-ptsOff();
+/* 試裝：試裝費當訂金，下次租借可以折抵；結帳要上傳當天試裝照片 */
+const isTry=l=>/試裝|試穿/.test(l.name||'');
+const tryLines=()=>cartLines().filter(isTry);
+const TRY={};  /* 會員電話 → 還沒折抵的試裝訂單 */
+const curTry=()=>{ const k=memKey(C.cust.phone); const ls=k&&TRY[k]; return ls&&ls.length?ls[0]:null; };
+const tryAsk=()=>!!curTry()&&cartLines().some(l=>RENTCATS.includes(l.cat)&&!isTry(l));
+const tryOff=()=>tryAsk()&&C.tryUse==='yes'?Math.max(0,Math.min(+curTry().tryon.amt||0,cartSub()-orderOff()-ptsOff())):0;
+const rentOK=()=>!tryAsk()||(C.tryUse&&C.rFrom&&C.rTo&&C.rTo>=C.rFrom);
+const tryOK=()=>!tryLines().length||(C.tph.length>0&&!!memKey(C.cust.phone));
+function tryLoad(k){ if(!k||k in TRY||!FB.fs) return; TRY[k]=null;
+  FB.fs.collection('posorders').where('cust.key','==',k).get().then(sn=>{ TRY[k]=sn.docs.map(d=>d.data()).filter(o=>o.tryon&&!o.tryon.used&&!o.void).sort((a,b)=>a.at<b.at?-1:1); if(CO.open) drawCo(); },()=>{ delete TRY[k]; }); }
+const mdw=d=>{ if(!d) return ''; const x=new Date(d+'T12:00:00'); return `${x.getMonth()+1}/${x.getDate()}（${'日一二三四五六'[x.getDay()]}）`; };
+function tryHTML(){ let h='';
+  if(tryLines().length){ const miss=!C.tph.length||!memKey(C.cust.phone);
+    h+=`<div class="sec${miss?' miss-b':''}"><span class="lab">試裝照片<span class="req">必填</span></span><div class="tph">${C.tph.map((u,i)=>`<span class="x"><img src="${u}" alt="試裝照片"><button data-tphdel="${i}" aria-label="刪除">✕</button></span>`).join('')}<label class="tph-add">＋ 照片<input type="file" id="tphIn" accept="image/*" multiple></label></div>
+      <p class="hint" style="margin:4px 0 0">${memKey(C.cust.phone)?`試裝費 $${fmt(sum(tryLines().map(l=>l.amt)))} 會記在這位客人，下次租借可以折抵`:'<span style="color:var(--neg)">請填客人電話，下次租借才能折抵試裝費</span>'}</p></div>`; }
+  if(tryAsk()){ const t=curTry(), a=+t.tryon.amt||0, miss=!rentOK();
+    h+=`<div class="sec${miss?' miss-b':''}"><span class="lab">試裝客人</span><p style="margin:0 0 6px">${esc(md2(t.at))} 試裝已收 <b>$${fmt(a)}</b>，這次要折抵嗎？</p>
+      <div class="yj${C.tryUse?'':' miss'}"><button data-tryuse="yes" aria-pressed="${C.tryUse==='yes'}">折抵 $${fmt(a)}，只收尾款</button><button data-tryuse="no" aria-pressed="${C.tryUse==='no'}">不折抵</button></div>
+      <div class="rdate" style="margin-top:8px"><span class="lab">租借日期</span><input class="tin num" type="date" id="rFrom" value="${esc(C.rFrom)}"><span class="lab">歸還日期</span><input class="tin num" type="date" id="rTo" value="${esc(C.rTo)}" min="${esc(C.rFrom)}"></div>
+      <p class="hint" style="margin:4px 0 0">租借日期前兩天，收銀畫面會提醒有客人要來取衣</p></div>`; }
+  return h; }
+const cartTotal=()=>cartSub()-orderOff()-ptsOff()-tryOff();
 function ptsRowHTML(){ const m=curMem(); if(!PTS.on||!memKey(C.cust.phone)) return '';
   const earn=ptsEarn(cartTotal());
   if(!m) return `<div class="co-line pts"><span class="lab">點數</span><span class="hint">新會員，這筆可得 ${earn} 點</span></div>`;
@@ -740,15 +776,18 @@ const ptsEarn=t=>PTS.on&&PTS.per>0?Math.floor(Math.max(0,t)/PTS.per):0;
 const PROPCATS=['道具配件','配件'], RENTCATS=['日租旗袍','旗袍租借','日租體驗','平台費用'];
 const isProp=id=>!!ITEMS[id]&&PROPCATS.includes(ITEMS[id].cat);
 const propItems=()=>Object.values(ITEMS).filter(i=>PROPCATS.includes(i.cat));
-const needProps=()=>propItems().length>0&&cartLines().some(l=>RENTCATS.includes(l.cat));
-const yjAmt=()=>C.yj==='yes'?Math.max(0,Math.round(+C.yjAmt||0)):0;
-const coOK=()=>cartLines().length>0&&!C.busy&&payOK()&&guestOK()&&yjOK();
+const needProps=()=>propItems().length>0&&cartLines().some(l=>RENTCATS.includes(l.cat)&&!isTry(l))&&!tryAsk();  /* 試裝、預約租借不用選道具、押金（預約租借在取衣時收） */
+/* 押金自動算：品項管理裡每個品項可設「押金」，依數量加總；手動改過就用手動的 */
+const yjLines=()=>cartLines().filter(l=>+l.yj>0);
+const yjAuto=()=>sum(yjLines().map(l=>Math.round(+l.yj)*l.qty));
+const yjAmt=()=>C.yj!=='yes'?0:Math.max(0,Math.round(C.yjEd||!yjAuto()?+C.yjAmt||0:yjAuto()));
+const coOK=()=>cartLines().length>0&&!C.busy&&payOK()&&guestOK()&&yjOK()&&tryOK()&&rentOK();
 const yjOK=()=>!needProps()||C.yj==='no'||(C.yj==='yes'&&yjAmt()>0);
 function propsHTML(){ if(!needProps()) return '';
   const ps=propItems(), miss=!C.yj||(C.yj==='yes'&&!yjAmt());
   return `<div class="sec"><span class="lab">道具配件</span><div class="props">${ps.map(i=>{ const q=qtyOf(i.id); return `<div class="prop${q?' on':''}"><span class="pn">${esc(i.name)}${i.price?`<small>$${fmt(i.price)}</small>`:''}</span><div class="step"><button data-prop="${esc(i.id)}" data-d="-1" aria-label="減少"${q?'':' disabled'}>−</button><span class="num">${q}</span><button data-prop="${esc(i.id)}" data-d="1" aria-label="增加">+</button></div></div>`; }).join('')}</div>
-    <div class="row2" style="margin-top:8px"><span class="lab" style="white-space:nowrap">押金</span><div class="yj${miss?' miss':''}"><button data-yj="yes" aria-pressed="${C.yj==='yes'}">有收押金</button><button data-yj="no" aria-pressed="${C.yj==='no'}">沒收押金</button>${C.yj==='yes'?`<input class="tin num" id="yjIn" type="text" inputmode="numeric" placeholder="金額" value="${esc(C.yjAmt)}" style="width:100px" onfocus="this.select()">`:''}</div></div>
-    <p class="hint" style="margin:4px 0 0">押金另外收現金，不算營收，會自動帶到日結的「收押金」</p></div>`; }
+    <div class="row2" style="margin-top:8px"><span class="lab" style="white-space:nowrap">押金</span><div class="yj${miss?' miss':''}"><button data-yj="yes" aria-pressed="${C.yj==='yes'}">有收押金</button><button data-yj="no" aria-pressed="${C.yj==='no'}">沒收押金</button>${C.yj==='yes'?`<input class="tin num" id="yjIn" type="text" inputmode="numeric" placeholder="金額" value="${esc(C.yjEd||!yjAuto()?C.yjAmt:String(yjAuto()))}" style="width:100px" onfocus="this.select()">${C.yjEd&&yjAuto()?`<button class="lopt" data-yjauto="1">改回自動 $${fmt(yjAuto())}</button>`:''}`:''}</div></div>
+    <p class="hint" style="margin:4px 0 0">${yjAuto()?`押金自動算：${yjLines().map(l=>`${esc(l.name)} ${l.qty}×$${fmt(Math.round(+l.yj))}`).join('、')}＝$${fmt(yjAuto())}。`:''}押金另外收現金，不算營收，會自動帶到日結的「收押金」</p></div>`; }
 const cartQty=()=>sum(cartLines().filter(l=>!PROPCATS.includes(l.cat)).map(l=>l.qty));  /* 道具配件不算件數 */
 const peopleOf=()=>C.noguest?0:Math.max(0,parseInt(C.people,10)||0);
 const GUESTS=['people'];  /* 只有人數必填；外國旅客、回流客選填，空白算 0 */
@@ -835,9 +874,10 @@ setInterval(()=>{ const c=document.getElementById('cartClock'); if(c) c.textCont
 const qinW=v=>`width:${Math.max(44,String(v).length*10+22)}px`;  /* 數量格依位數加寬 */
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
+  subRent();
   return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
-  <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>
-    ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
+  ${rentBanHTML()}<div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>
+    <div class="gt-btns">${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${gtList().length?`<button class="btn ghost bk-btn" data-gtopen="1">${GT.open?'收起今日客人':`今日客人 ${gtList().length}`}${gtDue()?`<span class="req">・${gtDue()} 筆押金未退</span>`:''}</button>`:''}</div>${CO.open?'':bkPickHTML()}${CO.open?'':gtListHTML()}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n" title="${esc(l.name)}">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div><div class="ln-x"><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="text" inputmode="numeric" pattern="[0-9]*" data-qin="${l.id}" value="${l.qty}" style="${qinW(l.qty)}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
@@ -887,9 +927,11 @@ function coHTML(){
       <div class="ci-x">${l.note?`<span class="hint ci-note">備註：${esc(l.note)}</span>`:''}${discUI('ld-'+l.id,l.id,C.ldisc[l.id],C.dopen[l.id]||l.disc)}${l.disc?`<span class="hint">−$${fmt(l.disc)}</span>`:''}</div></div>`).join('')}
       <div class="co-line"><span class="lab">整筆優惠</span>${discUI('od','_order',C.odisc,C.dopen._order||orderOff())}</div>
       ${ptsRowHTML()}
+      ${tryOff()?`<div class="co-line"><span>試裝費折抵</span><span class="num">−$${fmt(tryOff())}</span></div>`:''}
       ${orderOff()?`<div class="co-line"><span>小計</span><span class="num">$${fmt(cartSub())}</span></div><div class="co-line"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     ${propsHTML()}
+    ${tryHTML()}
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">來客 <button class="ng-btn" data-noguest="1" aria-pressed="${!!C.noguest}">${C.noguest?'✓ ':''}非體驗不計算人數</button></span></div><div class="cnts"${C.noguest?' hidden':''}>
       ${[['people','人數'],['foreign','外國旅客'],['returning','回流客']].map(([k,n])=>`<div class="cnt">${n}<div class="step${!C.noguest&&GUESTS.includes(k)&&String(C[k]??'').trim()===''?' miss':''}"><button data-cnt="${k}" data-d="-1" aria-label="減少">−</button><input class="num qin cin" id="cin-${k}" data-cin="${k}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="${GUESTS.includes(k)?'':'0'}" autocomplete="off" value="${esc(String(C[k]??''))}" style="${qinW(String(C[k]??'')||'000')}" aria-label="${n}"><button data-cnt="${k}" data-d="1" aria-label="增加">+</button></div></div>`).join('')}</div>
 </div>
@@ -918,11 +960,76 @@ function splitHTML(){
 function remHTML(){ const r=splitAmts()[C.sel[C.sel.length-1]]; return r>0?`$${fmt(r)}`:`<span style="color:var(--neg)">金額超過合計</span>`; }
 function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span>找零</span><b class="num">$0</b>`;  /* 預設收剛好 */ if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
 
+/* 今日客人：今天結帳過的客人（有填姓名電話或有押金），點進去看租借明細、退押金 */
+const GT={open:false,sel:null,amt:'',busy:false};
+const RM={map:{},key:'',unsub:null};  /* 取衣提醒：租借日期在今天到兩天後的訂單 */
+function subRent(){ const t=todayStr(), e=addDay(t,2), k=t; if(RM.key===k||!FB.fs) return; if(RM.unsub) RM.unsub(); RM.key=k;
+  RM.unsub=FB.fs.collection('posorders').where('rent.from','>=',t).where('rent.from','<=',e).onSnapshot(sn=>{ const m={}; sn.docs.forEach(d=>{ const o=d.data(); if(!o.void) m[d.id]=o; }); RM.map=m; if(T.tab==='reg') drawCart(); puPop(); },()=>{}); }
+function rentBanHTML(){ const t=todayStr(), ls=Object.values(RM.map).filter(o=>o.branch===BR&&o.rent&&o.rent.from>=t).sort((a,b)=>a.rent.from<b.rent.from?-1:1); if(!ls.length) return '';
+  const wh=d=>d===t?'今天':d===addDay(t,1)?'明天':'後天';
+  return `<div class="rent-ban"><b>取衣提醒</b>${ls.map(o=>`<button data-rmsel="${esc(o.id)}"><span class="when">${wh(o.rent.from)} ${esc(mdw(o.rent.from))}</span><span>${esc(gtWho(o))}・${esc(o.items.filter(i=>RENTCATS.includes(i.cat)&&!isTry(i)).map(i=>i.name).join('、'))}・${esc(mdw(o.rent.to))} 歸還${o.pickup?'・<b style="color:#2f6b45">已取衣</b>':''}</span></button>`).join('')}</div>`; }
+const gtFind=id=>T.orders[id]||RM.map[id];
+/* 取衣：租借日期當天自動跳出訂單，選道具配件、收押金後按「已取衣」 */
+const PU={props:{},amt:'',ed:false,popped:new Set()};
+const puNeed=o=>o&&o.rent&&!o.pickup&&!o.void;
+const puAuto=o=>sum(o.items.filter(i=>!PROPCATS.includes(i.cat)).map(i=>Math.round(+((ITEMS[i.id]||{}).yj)||0)*i.qty))+sum(Object.entries(PU.props).map(([id,q])=>Math.round(+((ITEMS[id]||{}).yj)||0)*q));
+const puAmt=o=>PU.ed?Math.max(0,Math.round(+PU.amt||0)):puAuto(o);
+function puHTML(o){ const ps=propItems();
+  return `<div class="gt-yjbox due"><b>今天取衣</b>${ps.length?`<span class="lab">道具配件</span><div class="props">${ps.map(i=>{ const q=PU.props[i.id]||0; return `<div class="prop${q?' on':''}"><span class="pn">${esc(i.name)}${i.price?`<small>$${fmt(i.price)}</small>`:''}</span><div class="step"><button data-puprop="${esc(i.id)}" data-d="-1" aria-label="減少"${q?'':' disabled'}>−</button><span class="num">${q}</span><button data-puprop="${esc(i.id)}" data-d="1" aria-label="增加">+</button></div></div>`; }).join('')}</div>`:''}
+    <div class="row2"><span class="lab" style="white-space:nowrap">收押金</span><input class="tin num" id="puAmt" type="text" inputmode="numeric" value="${esc(PU.ed?PU.amt:String(puAuto(o)||''))}" placeholder="金額" style="width:110px" onfocus="this.select()">${puAuto(o)?`<span class="hint">自動算 $${fmt(puAuto(o))}</span>`:''}</div>
+    ${ps.some(i=>i.price&&PU.props[i.id])?'<p class="hint" style="margin:0">有價格的配件（例如耳環）請另外在收銀結帳收費</p>':''}
+    <div class="gt-btns"><button class="btn primary" data-pickup="yes" ${GT.busy?'disabled':''}>已取衣並收押金</button><button class="btn" data-pickup="no" ${GT.busy?'disabled':''}>已取衣（沒收押金）</button></div></div>`; }
+async function puDone(withYj){ const o=gtFind(GT.sel); if(!puNeed(o)||GT.busy) return; const a=withYj?puAmt(o):0;
+  if(withYj&&!a){ toast('請填押金金額'); return; }
+  const props=Object.entries(PU.props).filter(([,q])=>q>0).map(([id,q])=>({id,name:(ITEMS[id]||{}).name||id,qty:q}));
+  const pk={at:new Date().toISOString(),date:todayStr(),by:W.name||'',yajin:a,...(props.length?{props}:{})};
+  GT.busy=true; drawGt();
+  try{ await FB.fs.doc('posorders/'+o.id).update({pickup:pk,...(a?{yajin:a}:{})}); o.pickup=pk; if(a) o.yajin=a; toast(a?`已取衣，收押金 $${fmt(a)}`:'已取衣'); PU.props={}; PU.amt=''; PU.ed=false; }
+  catch(e){ toast('儲存失敗，請再試一次'); }
+  GT.busy=false; drawGt(); drawCart(); if(T.tab==='today') render(); }
+function puPop(){ if(T.tab!=='reg'||GT.sel||CO.open||!W.name) return; const t=todayStr();
+  const o=Object.values(RM.map).find(o=>o.branch===BR&&o.rent&&o.rent.from===t&&puNeed(o)&&!PU.popped.has(o.id)); if(!o) return;
+  PU.popped.add(o.id); PU.props={}; PU.amt=''; PU.ed=false; GT.sel=o.id; drawGt(); }
+const gtList=()=>dayOrders().filter(o=>!o.void&&((o.cust&&(o.cust.name||o.cust.phone))||+o.yajin>0)).reverse();
+const gtDue=()=>gtList().filter(o=>+o.yajin>0&&!o.yjBack).length;
+const gtWho=o=>o.cust&&(o.cust.name||o.cust.phone)?[o.cust.name,o.cust.phone].filter(Boolean).join(' '):`第 ${mno(o)} 號`;
+const gtTag=o=>!(+o.yajin>0)?'':o.yjBack?`<span class="gt-yj back">押金已退</span>`:`<span class="gt-yj due">押金 $${fmt(o.yajin)} 未退</span>`;
+function gtListHTML(){ if(!GT.open) return ''; const ls=gtList(); if(!ls.length) return '<p class="hint" style="margin:6px 0 0">今天還沒有客人結帳</p>';
+  return `<div class="bk-list">${ls.map(o=>`<button class="bk-row gt-row" data-gtsel="${esc(o.id)}"><span class="num tm">${hm(o.at)}</span><span class="who"><b>${esc(gtWho(o))}</b><span class="gt-sum">${esc(o.items.filter(i=>!PROPCATS.includes(i.cat)).map(i=>i.name+(i.qty>1?'×'+i.qty:'')).join('、'))}</span></span>${gtTag(o)}</button>`).join('')}</div>`; }
+function gtHTML(o){
+  const main=o.items.filter(i=>!PROPCATS.includes(i.cat)), props=o.items.filter(i=>PROPCATS.includes(i.cat)), yj=+o.yajin||0, bk=o.yjBack;
+  const it=i=>`<div class="gt-it"><span>${esc(i.name)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><span class="num">× ${i.qty}</span></div>`;
+  return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="租借明細">
+  <div class="pick-h"><div><span class="hint">第 ${mno(o)} 號・${hm(o.at)}・${esc(o.staff||"")} 結帳</span><b>${esc(gtWho(o))}</b></div><button class="btn" data-gtclose="1">返回</button></div>
+  <div class="co-body">
+    <div class="sec"><span class="lab">消費品項</span>${main.map(it).join('')||'<p class="hint">（沒有）</p>'}<div class="co-line co-tot"><span>合計</span><b class="num">$${fmt(o.total)}</b></div></div>
+    <div class="sec"><span class="lab">道具配件</span>${props.map(it).join('')||'<p class="hint" style="margin:0">沒有借道具配件</p>'}</div>
+    ${o.rent?`<div class="sec"><span class="lab">租借日期</span><div><b>${esc(mdw(o.rent.from))}</b> 取衣 ～ <b>${esc(mdw(o.rent.to))}</b> 歸還</div></div>`:''}${o.tryon?`<div class="sec"><span class="lab">試裝</span><div>試裝費 $${fmt(o.tryon.amt)}・${o.tryon.used?'已折抵':'還沒折抵'}${(o.photos||[]).length?`・照片 ${o.photos.length} 張（會員中心可看）`:''}</div></div>`:''}${o.tryUse?`<div class="sec"><span class="lab">試裝折抵</span><div>折抵上次試裝費 $${fmt(o.tryUse.amt)}</div></div>`:''}
+    ${o.wear?`<div class="sec"><span class="lab">穿著款式</span><div>${esc(o.wear)}</div></div>`:''}${o.note?`<div class="sec"><span class="lab">備註</span><div>${esc(o.note)}</div></div>`:''}
+    ${puNeed(o)&&o.rent.from<=todayStr()?`<div class="sec">${puHTML(o)}</div>`:o.pickup?`<div class="sec"><span class="lab">取衣</span><div>已取衣 ${esc(md2(o.pickup.at))} ${hm(o.pickup.at)}・${esc(o.pickup.by||'')}${(o.pickup.props||[]).length?`<br>道具配件：${esc(o.pickup.props.map(x=>x.name+'×'+x.qty).join('、'))}`:''}</div></div>`:''}
+    <div class="sec"><span class="lab">押金</span>${puNeed(o)?'<p class="hint" style="margin:0">取衣時收</p>':!yj?'<p class="hint" style="margin:0">這筆沒有收押金</p>'
+      :bk?`<div class="gt-yjbox back"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div><div class="co-line"><span>已退 ${hm(bk.at)}・${esc(bk.by||"")}</span><b class="num">$${fmt(bk.amt)}</b></div>${bk.amt<yj?`<div class="co-line"><span>扣留</span><b class="num">$${fmt(yj-bk.amt)}</b></div>`:''}${bk.note?`<div class="hint">${esc(bk.note)}</div>`:''}<button class="btn ghost" data-gtundo="1" style="justify-self:start">復原（改回未退）</button></div>`
+      :`<div class="gt-yjbox due"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div>
+        <div class="row2"><span class="lab" style="white-space:nowrap">退還金額</span><input class="tin num" id="gtAmt" type="text" inputmode="numeric" value="${esc(GT.amt===''?String(yj):GT.amt)}" style="width:110px" onfocus="this.select()"></div>
+        <input class="tin" id="gtNote" maxlength="60" placeholder="備註（有扣款時寫原因，例：扇子損壞）">
+        <button class="btn primary" data-gtback="1" ${GT.busy?'disabled':''}>確認退押金</button></div>`}</div>
+  </div></div>`; }
+function drawGt(){ let el=$('#gtBox'); const o=GT.sel&&gtFind(GT.sel); if(!o){ GT.sel=null; if(el) el.remove(); return; }
+  if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="gtBox"></div>'); el=$('#gtBox'); } el.innerHTML=gtHTML(o); }
+async function gtBack(undo){ const o=gtFind(GT.sel); if(!o||GT.busy) return;
+  let v=null; if(!undo){ const a=Math.round(+String(GT.amt===''?o.yajin:GT.amt).replace(/[^0-9]/g,'')||0); if(a>+o.yajin){ toast('退還金額不能超過押金'); return; } const n=(($('#gtNote')||{}).value||'').trim(); v={amt:a,at:new Date().toISOString(),date:todayStr(),by:W.name||'',...(n?{note:n}:{})}; }
+  else if(!confirm('改回押金未退？')) return;
+  GT.busy=true; drawGt();
+  try{ await FB.fs.doc('posorders/'+o.id).update({yjBack:v}); o.yjBack=v; toast(undo?'已改回未退':`已退押金 $${fmt(v.amt)}`); }
+  catch(e){ toast('儲存失敗，請再試一次'); }
+  GT.busy=false; GT.amt=''; drawGt(); drawCart(); if(T.tab==='today') render(); }
+
 /* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
 const DC={cash:'',note:'',deposit:'',yajin:'',yajinBack:'',ed:{},busy:false,doc:null,key:null,unsub:null};
 const DCF=['deposit','yajin','yajinBack','note'];
-const posYj=()=>sum(dayOrders().filter(o=>!o.void).map(o=>+o.yajin||0));
-function dcFill(){ const d=DC.doc||{}; DCF.forEach(k=>{ if(DC.ed[k]) return; DC[k]=k==='note'?(d.note||''):(+d[k]?String(+d[k]):k==='yajin'&&posYj()?String(posYj()):''); }); }
+const posYj=()=>{ const t=todayStr(), all={...RM.map,...T.orders}; return sum(Object.values(all).filter(o=>o.branch===BR&&!o.void).map(o=>o.pickup?(o.pickup.date===t?+o.pickup.yajin||0:0):(o.date===t?+o.yajin||0:0))); };
+const posYjBack=()=>sum(Object.values(T.orders).filter(o=>o.branch===BR&&!o.void&&o.yjBack&&o.yjBack.date===todayStr()).map(o=>+o.yjBack.amt||0));
+function dcFill(){ const d=DC.doc||{}; DCF.forEach(k=>{ if(DC.ed[k]) return; DC[k]=k==='note'?(d.note||''):(+d[k]?String(+d[k]):k==='yajin'&&posYj()?String(posYj()):k==='yajinBack'&&posYjBack()?String(posYjBack()):''); }); }
 function dcNum(k){ return DC[k]===''?0:Math.round(+DC[k])||0; }
 function dcExp(s){ return s.pays.cash+dcNum('yajin')-dcNum('yajinBack')-dcNum('deposit'); }
 function dcDirty(){ const d=DC.doc||{}; return DCF.some(k=>DC.ed[k]&&(k==='note'?(DC.note.trim()!==(d.note||'')):(dcNum(k)!==(+d[k]||0)))); }
@@ -952,7 +1059,7 @@ function dayCloseHTML(){
       <div class="dc-diff">${dcDiffHTML()}</div>
       <label class="wide"><span class="fl">台新存款<em>從店內現金存入銀行，會從現金扣除</em></span><input class="tin num" data-dcf="deposit" type="number" inputmode="numeric" min="0" placeholder="今天沒有存款就留空" value="${esc(DC.deposit)}"></label>
       <label><span class="fl">收押金（現金）<em>不算營收，會算進店內現金${posYj()?`・收銀今天記了 $${fmt(posYj())}`:''}</em></span><input class="tin num" data-dcf="yajin" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajin)}"></label>
-      <label><span class="fl">退押金（現金）<em>從店內現金退給客人</em></span><input class="tin num" data-dcf="yajinBack" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajinBack)}"></label>
+      <label><span class="fl">退押金（現金）<em>從店內現金退給客人${posYjBack()?`・收銀今天退了 $${fmt(posYjBack())}`:''}</em></span><input class="tin num" data-dcf="yajinBack" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajinBack)}"></label>
       <label><span class="fl">結帳人</span><input class="tin" value="${esc(W.name||'')}" disabled></label>
       <label><span class="fl">備註</span><input class="tin" data-dcf="note" id="dcNote" maxlength="120" placeholder="例：下雨、團體預約、零錢不足" value="${esc(DC.note)}"></label>
     </div>
@@ -1073,7 +1180,7 @@ function menuEditHTML(){
         <button class="btn ghost" data-me="cup" data-ci="${ci}" ${ci?'':'disabled'} aria-label="分類往上">${up}</button><button class="btn ghost" data-me="cdn" data-ci="${ci}" ${ci<cats.length-1?'':'disabled'} aria-label="分類往下">${dn}</button><button class="btn ghost danger" data-me="cdel" data-ci="${ci}">刪除分類</button></div>
       <div class="me-gpick"><span class="hint">屬於大項目</span>${['',...ME.grps].map(g=>`<button data-mepk="${ci}" data-g="${esc(g)}" aria-pressed="${(c.grp||'').trim()===g}">${(c.grp||'').trim()===g?'✓ ':''}${g?esc(g):'不放大項目'}</button>`).join('')}${ME.grps.length?'':'<span class="hint">（先在上面按「＋ 新增大項目」）</span>'}</div>
       ${c.items.map((it,ii)=>`<div class="me-row"><input class="tin me-mk" data-mei="${ci}.${ii}" data-k="mark" value="${esc(it.mark)}" maxlength="4" aria-label="圖示字" placeholder="自動"><select class="tin me-tn" data-mei="${ci}.${ii}" data-k="tone" aria-label="圖示顏色">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${(it.tone||'')===k?' selected':''}>${v}</option>`).join('')}</select><input class="tin" data-mei="${ci}.${ii}" data-k="name" value="${esc(it.name)}" maxlength="30" placeholder="品項名稱" aria-label="品項名稱"><select class="tin me-sel" data-memv="${ci}.${ii}" aria-label="分類">${cats.map((o,oi)=>`<option value="${oi}"${oi===ci?' selected':''}>${esc(o.cat||'（未命名）')}</option>`).join('')}</select><span class="me-pr">$<input class="tin num" data-mei="${ci}.${ii}" data-k="price" type="number" inputmode="numeric" min="0" step="1" value="${esc(it.price)}" aria-label="價格"></span>
-        <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項"></div>`).join('')}
+        <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項">${PROPCATS.includes(c.cat)||RENTCATS.includes(c.cat)||+it.yj?`<label class="me-yjf">押金 $<input class="tin num" data-mei="${ci}.${ii}" data-k="yj" type="number" inputmode="numeric" min="0" step="1" value="${+it.yj||''}" placeholder="0" aria-label="押金"></label>`:''}</div>`).join('')}
       <button class="btn" data-me="iadd" data-ci="${ci}">＋ 新增品項</button></div>`).join('')}
   </section>`;
 }
@@ -1096,8 +1203,8 @@ function meAction(d){
   if(d.me==='iadd'||d.me==='cadd'){ const ins=document.querySelectorAll(d.me==='cadd'?'[data-mec]':`[data-mei^="${ci}."][data-k="name"]`); const el=ins[ins.length-1]; el&&el.focus(); }
 }
 async function saveMenu(){
-  const cats=meDraft().map(c=>({cat:(c.cat||'').trim()||'未分類',...((c.grp||'').trim()?{grp:c.grp.trim()}:{}),items:c.items.filter(i=>(i.name||'').trim()).map(i=>{ const name=i.name.trim(); return {id:i.id||newId(),name,mark:((i.mark||'').trim()||name.slice(0,1)).slice(0,4),price:Math.max(0,Math.round(+i.price||0)),...(TONES[i.tone]&&i.tone?{tone:i.tone}:{}),...(i.img?{img:i.img}:{}),...(optsOf(i.opts).length?{opts:optsOf(i.opts)}:{})}; })})).filter(c=>c.items.length||(CATS_DEF[BR]||[]).includes(c.cat));
-  const bad=cats.flatMap(c=>c.items).filter(i=>!i.price&&!i.id.startsWith('lu-')&&i.id!=='yg-bag-gift'&&!i.id.startsWith('ya-'));  /* 盧經堂月結品項、滿額贈品、旗時配件本來就是 $0 */
+  const cats=meDraft().map(c=>({cat:(c.cat||'').trim()||'未分類',...((c.grp||'').trim()?{grp:c.grp.trim()}:{}),items:c.items.filter(i=>(i.name||'').trim()).map(i=>{ const name=i.name.trim(); return {id:i.id||newId(),name,mark:((i.mark||'').trim()||name.slice(0,1)).slice(0,4),price:Math.max(0,Math.round(+i.price||0)),...(TONES[i.tone]&&i.tone?{tone:i.tone}:{}),...(i.img?{img:i.img}:{}),...(optsOf(i.opts).length?{opts:optsOf(i.opts)}:{}),...(Math.round(+i.yj||0)>0?{yj:Math.round(+i.yj)}:{})}; })})).filter(c=>c.items.length||(CATS_DEF[BR]||[]).includes(c.cat));
+  const bad=cats.filter(c=>!PROPCATS.includes(c.cat)).flatMap(c=>c.items).filter(i=>!i.price&&!i.id.startsWith('lu-')&&i.id!=='yg-bag-gift'&&!i.id.startsWith('ya-'));  /* 盧經堂月結品項、滿額贈品、旗時配件本來就是 $0 */
   if(bad.length&&!confirm(`${bad.map(i=>i.name).join('、')} 的價格是 0，確定要儲存嗎？`)) return;
   ME.busy=true; render();
   try{ await FB.fs.doc('misc/posmenu').set({[BR]:cats,grps:{...GRPS,[BR]:ME.grps||[]},updatedAt:new Date().toISOString(),by:W.name||''},{merge:true}); MENUS[BR]=cats; GRPS={...GRPS,[BR]:ME.grps||[]}; buildItems(); ME.draft=null; ME.busy=false; render(); toast('品項已儲存'); }
@@ -1141,7 +1248,7 @@ function receiptHTML(o,test){
   const w=CFG.paper==58?384:576, fs=CFG.paper==58?22:26;
   const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td style="text-align:right;white-space:nowrap">${r}</td></tr>`;
   const items=o.items.map(i=>row(`${esc(i.name)}<br><span style="font-size:.85em">$${fmt(i.price)} × ${i.qty}${i.disc?`<br>優惠 ${esc(i.dlabel||'')} −$${fmt(i.disc)}`:''}${i.note?'<br>'+esc(i.note):''}</span>`,`$${fmt(i.amt)}`)).join('');
-  const cashRow=(o.pay==='cash'&&o.paid?row('收現金',`$${fmt(o.paid)}`)+row('找零',`$${fmt(o.paid-o.total)}`):'')+(o.yajin?row('押金（另收，歸還時退）',`$${fmt(o.yajin)}`):'');
+  const cashRow=(o.rent?row('租借日期',`${esc(o.rent.from)} ～ ${esc(o.rent.to)}`):'')+(o.pay==='cash'&&o.paid?row('收現金',`$${fmt(o.paid)}`)+row('找零',`$${fmt(o.paid-o.total)}`):'')+(o.yajin?row('押金（另收，歸還時退）',`$${fmt(o.yajin)}`):'');
   return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
     <div style="text-align:center;font-size:1.5em;font-weight:700">${esc(B[o.branch].name)}</div>
     ${CFG.head?`<div style="text-align:center;font-size:.8em;white-space:pre-line">${esc(CFG.head)}</div>`:''}
@@ -1150,7 +1257,7 @@ function receiptHTML(o,test){
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
     <table style="width:100%;border-collapse:collapse;font-size:1em">${items}</table>
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
-    <table style="width:100%;border-collapse:collapse">${o.odisc?row('小計',`$${fmt(o.sub)}`)+row(`整筆優惠 ${esc(o.odisc.label||'')}`,`−$${fmt(o.odisc.amt)}`):''}${o.pts&&o.pts.off?row(`點數折抵 ${o.pts.used} 點`,`−$${fmt(o.pts.off)}`):''}${row('<b>合計</b>',`<b>$${fmt(o.total)}</b>`,'font-size:1.25em')}${o.pays&&Object.keys(o.pays).length>1?PAY.filter(([k])=>o.pays[k]).map(([k,n])=>row(n,`$${fmt(o.pays[k])}`)).join(''):row('付款方式',esc(payLabel(o)))}${cashRow}${o.pts&&o.pts.earn?row('本次獲得點數',`${o.pts.earn} 點`):''}</table>
+    <table style="width:100%;border-collapse:collapse">${o.odisc?row('小計',`$${fmt(o.sub)}`)+row(`整筆優惠 ${esc(o.odisc.label||'')}`,`−$${fmt(o.odisc.amt)}`):''}${o.pts&&o.pts.off?row(`點數折抵 ${o.pts.used} 點`,`−$${fmt(o.pts.off)}`):''}${o.tryUse?row('試裝費折抵',`−$${fmt(o.tryUse.amt)}`):''}${row('<b>合計</b>',`<b>$${fmt(o.total)}</b>`,'font-size:1.25em')}${o.pays&&Object.keys(o.pays).length>1?PAY.filter(([k])=>o.pays[k]).map(([k,n])=>row(n,`$${fmt(o.pays[k])}`)).join(''):row('付款方式',esc(payLabel(o)))}${cashRow}${o.pts&&o.pts.earn?row('本次獲得點數',`${o.pts.earn} 點`):''}</table>
     ${CFG.foot?`<div style="text-align:center;margin-top:12px">${esc(CFG.foot)}</div>`:''}
     <div style="text-align:center;font-size:.75em;margin-top:6px">此為收據，非統一發票</div></div>`;
 }
@@ -1173,10 +1280,12 @@ function receiptPNG(o){
   hr();
   if(o.odisc){ row('小計',`$${fmt(o.sub)}`,22); row(`整筆優惠 ${o.odisc.label||''}`,`−$${fmt(o.odisc.amt)}`,22); }
   if(o.pts&&o.pts.off) row(`點數折抵 ${o.pts.used} 點`,`−$${fmt(o.pts.off)}`,22);
+  if(o.tryUse) row('試裝費折抵',`−$${fmt(o.tryUse.amt)}`,22);
   row('合計',`$${fmt(o.total)}`,30,{b:true});
   if(o.pays&&Object.keys(o.pays).length>1) PAY.filter(([k])=>o.pays[k]).forEach(([k,n])=>row(n,`$${fmt(o.pays[k])}`,22)); else row('付款方式',payLabel(o),22);
   if(o.pay==='cash'&&o.paid){ row('收現金',`$${fmt(o.paid)}`,22); row('找零',`$${fmt(o.paid-o.total)}`,22); }
   if(o.yajin) row('押金（另收，歸還時退）',`$${fmt(o.yajin)}`,22);
+  if(o.rent) row('租借日期',`${o.rent.from} ～ ${o.rent.to}`,22);
   if(o.pts&&o.pts.earn) row('本次獲得點數',`${o.pts.earn} 點`,22);
   if(o.void) text('（此筆已作廢）',22,{b:true,align:'center'});
   y+=10; if(CFG.foot) text(CFG.foot,22,{align:'center'});
@@ -1212,7 +1321,7 @@ function printHTML(html,drawer,test){
 const MB={cache:{},list:null,err:'',q:'',sel:null,hist:null,edit:null,busy:false,unsub:null,t:null};
 const memKey=p=>{ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('886')) d='0'+d.slice(3); return d.length>=8?d:''; };
 const md2=iso=>{ if(!iso) return ''; const d=new Date(iso); return `${d.getMonth()+1}/${d.getDate()}`; };
-function memLook(){ clearTimeout(MB.t); const k=memKey(C.cust.phone); if(!k){ memDraw(); return; }
+function memLook(){ clearTimeout(MB.t); const k=memKey(C.cust.phone); if(!k){ memDraw(); return; } tryLoad(k);
   if(k in MB.cache){ memDraw(); return; }
   MB.t=setTimeout(()=>{ FB.fs.doc('members/'+k).get().then(d=>{ MB.cache[k]=d.exists?d.data():null; memDraw(); },()=>{ MB.cache[k]=undefined; }); },350); }
 function memChipHTML(){ const k=memKey(C.cust.phone); if(!k||!(k in MB.cache)||MB.cache[k]===undefined) return '';
@@ -1296,6 +1405,8 @@ async function checkout(){
   const tot=cartTotal(), paid=!C.split&&C.pay==='cash'?(C.paid===''?tot:Math.round(+C.paid)):0;
   if(!guestOK()){ toast('請填好來客人數'); return; }
   if(!payOK()){ toast(C.split?'分開付款的金額不對':'收的現金不夠'); return; }
+  if(!tryOK()){ toast(C.tph.length?'試裝客人請填電話':'請上傳試裝照片'); return; }
+  if(!rentOK()){ toast('請選擇是否折抵試裝費，並填租借、歸還日期'); return; }
   if(!yjOK()){ toast(C.yj==='yes'?'請填押金金額':'請選擇有沒有收押金'); return; }
   const pays=C.split?splitAmts():{[C.pay]:tot};
   const now=new Date(), date=todayStr(), seq=nextSeq(), no=nextNo();
@@ -1304,15 +1415,20 @@ async function checkout(){
     items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt,...(l.note.trim()?{note:l.note.trim()}:{}),...(l.disc?{gross:l.gross,disc:l.disc,dlabel:l.dlabel}:{})})),
     ...(orderOff()?{sub:cartSub(),odisc:{amt:orderOff(),label:discLabel(C.odisc)}}:{}),
     total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.noguest?0:Math.max(0,parseInt(C.foreign,10)||0),returning:C.noguest?0:Math.max(0,parseInt(C.returning,10)||0),...(C.noguest?{noguest:true}:{}),cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||'',...(memKey(C.cust.phone)?{key:memKey(C.cust.phone)}:{})}:null,
-    note:C.note.trim(),...(C.wear.trim()?{wear:C.wear.trim()}:{}),...(memKey(C.cust.phone)&&PTS.on?{pts:{used:ptsUse(),off:ptsOff(),earn:ptsEarn(tot)}}:{}),...(yjAmt()?{yajin:yjAmt()}:{}),staff:W.name,by:W.uid,void:null};
-  if(yjAmt()) try{ localStorage.setItem('pos.yj',String(yjAmt())); }catch(e){}
+    note:C.note.trim(),...(C.wear.trim()?{wear:C.wear.trim()}:{}),...(memKey(C.cust.phone)&&PTS.on?{pts:{used:ptsUse(),off:ptsOff(),earn:ptsEarn(tot)}}:{}),...(yjAmt()?{yajin:yjAmt()}:{}),...(tryLines().length?{tryon:{amt:sum(tryLines().map(l=>l.amt)),used:null}}:{}),...(tryOff()?{tryUse:{id:curTry().id,amt:tryOff()}}:{}),...(tryAsk()?{rent:{from:C.rFrom,to:C.rTo}}:{}),staff:W.name,by:W.uid,void:null};
+  if(yjAmt()&&!yjAuto()) try{ localStorage.setItem('pos.yj',String(yjAmt())); }catch(e){}
   C.busy=true; drawCart();
   /* 沒有網路時 Firestore 會先存在這台 iPad，連線後自動上傳；不讓結帳卡住 */
   const w=FB.fs.doc('posorders/'+id).set(o);
   const r=await Promise.race([w.then(()=>'ok',e=>e),new Promise(res=>setTimeout(()=>res('later'),2500))]);
   if(r!=='ok'&&r!=='later'){ C.busy=false; drawCart(); toast(r&&r.code==='permission-denied'?'沒有寫入權限：Firebase 規則需要開放 posorders':'結帳失敗，請再試一次',4000); return; }
+  const tph=C.tph.slice(), tsrc=tryAsk()&&C.tryUse==='yes'?curTry():null;
   T.orders[id]=o; MO.map=null; C=newCart(); CO.open=false; drawCo(); render();
   ylRecordSale(o,ls); markDuty(); memAfterSale(o,1);
+  if(tsrc){ const u={...tsrc.tryon,used:{by:id,at:o.at}}; FB.fs.doc('posorders/'+tsrc.id).update({tryon:u}).catch(()=>{}); tsrc.tryon=u; const k=o.cust&&o.cust.key; if(k&&TRY[k]) TRY[k]=TRY[k].filter(x=>x.id!==tsrc.id); }
+  if(o.tryon&&o.cust&&o.cust.key) delete TRY[o.cust.key];
+  if(tph.length) (async()=>{ const ids=[]; for(const url of tph){ const pid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); try{ await FB.fs.doc('wearphotos/'+pid).set({data:url,order:id,member:(o.cust&&o.cust.key)||'',by:W.name||'',at:new Date().toISOString(),kind:'tryon'}); PH[pid]=url; ids.push(pid); }catch(e){} }
+    if(ids.length){ FB.fs.doc('posorders/'+id).update({photos:firebase.firestore.FieldValue.arrayUnion(...ids)}).catch(()=>{}); o.photos=ids; toast(`試裝照片 ${ids.length} 張已儲存`); } else toast('試裝照片上傳失敗，請到會員中心補傳',4000); })();
   toast(`第 ${no} 號 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
   if(CFG.auto) printReceipt(o);
 }
@@ -1390,6 +1506,17 @@ document.addEventListener('click',ev=>{
   if(ev.target.id==='pickBox'){ PICK=null; drawPick(); return; }
   if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(t0(ev,'coopen')){ CO.open=true; BKP.open=!!BKP.url&&!C.cust.name&&!C.cust.phone; drawCo(); if(BKP.open) bkLoadToday(); return; }  /* 還沒填顧客：自動列出今日預約 */
+  if(ev.target.id==='gtBox'){ GT.sel=null; drawGt(); return; }
+  if(t0(ev,'gtopen')){ GT.open=!GT.open; drawCart(); return; }
+  { const b=ev.target.closest('[data-gtsel]'); if(b){ GT.sel=b.dataset.gtsel; GT.amt=''; drawGt(); return; } }
+  if(t0(ev,'gtclose')){ GT.sel=null; drawGt(); return; }
+  { const b=ev.target.closest('[data-tryuse]'); if(b){ C.tryUse=b.dataset.tryuse; drawCart(); return; } }
+  { const b=ev.target.closest('[data-tphdel]'); if(b){ C.tph.splice(+b.dataset.tphdel,1); drawCart(); return; } }
+  { const b=ev.target.closest('[data-rmsel]'); if(b){ GT.sel=b.dataset.rmsel; GT.amt=''; PU.props={}; PU.amt=''; PU.ed=false; drawGt(); return; } }
+  { const b=ev.target.closest('[data-puprop]'); if(b){ const id=b.dataset.puprop; PU.props[id]=Math.max(0,(PU.props[id]||0)+(+b.dataset.d||0)); drawGt(); return; } }
+  { const b=ev.target.closest('[data-pickup]'); if(b){ puDone(b.dataset.pickup==='yes'); return; } }
+  if(t0(ev,'gtback')){ gtBack(false); return; }
+  if(t0(ev,'gtundo')){ gtBack(true); return; }
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
   { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; } BKP.open=false; drawCart(); memLook(); return; } }
   if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
@@ -1430,7 +1557,8 @@ document.addEventListener('click',ev=>{
   else if(d.qty){ C.lines[d.qty]=Math.max(0,qtyOf(d.qty)+(+d.d)); if(!C.lines[d.qty]) delete C.lines[d.qty]; drawCart(); }
   else if(d.noguest){ C.noguest=!C.noguest; drawCart(); }
   else if(d.prop){ C.lines[d.prop]=Math.max(0,qtyOf(d.prop)+(+d.d||0)); if(!C.lines[d.prop]) delete C.lines[d.prop]; drawCart(); }
-  else if(d.yj){ C.yj=d.yj; if(d.yj==='yes'&&C.yjAmt===''){ let v=''; try{ v=localStorage.getItem('pos.yj')||''; }catch(e){} C.yjAmt=v; } drawCart(); }
+  else if(d.yjauto){ C.yjEd=false; C.yjAmt=''; drawCart(); }
+  else if(d.yj){ C.yj=d.yj; if(d.yj==='yes'&&C.yjAmt===''&&!yjAuto()){ let v=''; try{ v=localStorage.getItem('pos.yj')||''; }catch(e){} C.yjAmt=v; } drawCart(); }
   else if(d.cnt){ const k=d.cnt, cur=parseInt(C[k],10)||0; C[k]=String(Math.max(0,cur+(+d.d))); drawCart(); }
   else if(d.mix){  /* 混合支付：按下才可以選兩種以上；再按一次回到單選 */
     if(C.split){ C.split=false; C.pay=C.sel[0]||C.pay||'cash'; C.sel=[]; C.amt={}; } else { C.split=true; C.sel=[C.pay]; C.amt={}; }
@@ -1480,7 +1608,9 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='noteIn') C.note=t.value;
-  else if(t.id==='yjIn'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.yjAmt=v; const y=t.closest('.yj'); if(y) y.classList.toggle('miss',!yjAmt()); const ts=$('.co-f .tot span'); if(ts) ts.innerHTML='應收'+(yjAmt()?'<small class="yj-plus">＋ 押金 $'+fmt(yjAmt())+' 另收</small>':''); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
+  else if(t.id==='puAmt'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; PU.amt=v; PU.ed=true; }
+  else if(t.id==='gtAmt'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; GT.amt=v; }
+  else if(t.id==='yjIn'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.yjAmt=v; C.yjEd=true; const y=t.closest('.yj'); if(y) y.classList.toggle('miss',!yjAmt()); const ts=$('.co-f .tot span'); if(ts) ts.innerHTML='應收'+(yjAmt()?'<small class="yj-plus">＋ 押金 $'+fmt(yjAmt())+' 另收</small>':''); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='wearIn') C.wear=t.value;
   else if(t.dataset.pts){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.pts=v; drawCart(); }
   else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.parentElement.classList.toggle('miss',GUESTS.includes(t.dataset.cin)&&v===''); t.style.cssText=qinW(v||'000'); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
@@ -1507,6 +1637,10 @@ document.addEventListener('submit',async ev=>{
   catch(e){ const c=(e&&e.code)||''; fail(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'密碼不對':c==='auth/email-already-in-use'?'這個名字已經設定過密碼了，請直接登入':c==='auth/network-request-failed'?'網路連線失敗':'登入失敗（'+(c||'未知錯誤')+'）'); }
 });
 document.addEventListener('change',e=>{ const t=e.target; if(t.id!=='hdIn'||!t.value) return; T.hday=t.value>=todayStr()?null:t.value; render(); });
+document.addEventListener('change',async e=>{ const t=e.target;
+  if(t.id==='rFrom'||t.id==='rTo'){ C[t.id]=t.value; if(C.rFrom&&C.rTo&&C.rTo<C.rFrom) C.rTo=''; drawCart(); return; }
+  if(t.id!=='tphIn'||!t.files||!t.files.length) return; const fs=[...t.files]; t.value=''; toast('照片處理中…');
+  for(const f of fs){ try{ let u=await phShrink(f,1280,.72); if(u.length>900000) u=await phShrink(f,900,.6); if(u.length<=1000000) C.tph.push(u); }catch(x){} } drawCart(); });
 document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.phup&&t.files&&t.files[0]){ phUpload(t.dataset.phup,t.files[0]); t.value=''; } });
 document.addEventListener('change',e=>{ const t=e.target, id=t.dataset&&(t.dataset.mwear||t.dataset.mnote); if(!id) return; const f=t.dataset.mwear?'wear':'mnote', v=t.value.trim(), o=(MB.hist||[]).find(x=>x.id===id);
   FB.fs.doc('posorders/'+id).update({[f]:v}).then(()=>{ if(o) o[f]=v; if(T.orders[id]) T.orders[id][f]=v; toast(f==='wear'?'穿著款式已儲存':'備註已儲存');
