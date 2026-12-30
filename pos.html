@@ -170,7 +170,8 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .cart-f .tot.sub{font-size:14px;color:var(--ink-2)}.lnote{margin-top:4px;width:100%;padding:4px 8px;font-size:13px}
 .lopts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lopt{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink-2)}
 .lopt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.me-opt{grid-column:1/-1;font-size:14px}
+.me-opt{grid-column:1/-1;font-size:14px}.me-row:has(.me-yjf) .me-opt{grid-column:1/-3}.me-row .me-yjf{grid-column:-3/-1;display:flex;flex-direction:row;align-items:center;gap:4px;font-size:14px;color:var(--ink-2);white-space:nowrap}.me-yjf input{width:90px}
+@media (max-width:560px){ .me-row:has(.me-yjf) .me-opt,.me-yjf{grid-column:1/-1} }
 .me-grps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}.me-grps>b{font-size:14px;margin-right:4px}
 .me-gchip{border:1px solid var(--bc);background:var(--bc);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}.me-gchip span{margin-left:6px;font-size:12px;opacity:.8;font-weight:400}
 .me-gadd{border:1px dashed var(--bc);background:transparent;color:var(--bc);border-radius:999px;padding:6px 12px;font-size:14px}
@@ -704,7 +705,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',noguest:false,note:'',wear:'',pts:'',yj:null,yjAmt:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',noguest:false,note:'',wear:'',pts:'',yj:null,yjAmt:'',yjEd:false,lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -741,14 +742,17 @@ const PROPCATS=['道具配件','配件'], RENTCATS=['日租旗袍','旗袍租借
 const isProp=id=>!!ITEMS[id]&&PROPCATS.includes(ITEMS[id].cat);
 const propItems=()=>Object.values(ITEMS).filter(i=>PROPCATS.includes(i.cat));
 const needProps=()=>propItems().length>0&&cartLines().some(l=>RENTCATS.includes(l.cat));
-const yjAmt=()=>C.yj==='yes'?Math.max(0,Math.round(+C.yjAmt||0)):0;
+/* 押金自動算：品項管理裡每個品項可設「押金」，依數量加總；手動改過就用手動的 */
+const yjLines=()=>cartLines().filter(l=>+l.yj>0);
+const yjAuto=()=>sum(yjLines().map(l=>Math.round(+l.yj)*l.qty));
+const yjAmt=()=>C.yj!=='yes'?0:Math.max(0,Math.round(C.yjEd||!yjAuto()?+C.yjAmt||0:yjAuto()));
 const coOK=()=>cartLines().length>0&&!C.busy&&payOK()&&guestOK()&&yjOK();
 const yjOK=()=>!needProps()||C.yj==='no'||(C.yj==='yes'&&yjAmt()>0);
 function propsHTML(){ if(!needProps()) return '';
   const ps=propItems(), miss=!C.yj||(C.yj==='yes'&&!yjAmt());
   return `<div class="sec"><span class="lab">道具配件</span><div class="props">${ps.map(i=>{ const q=qtyOf(i.id); return `<div class="prop${q?' on':''}"><span class="pn">${esc(i.name)}${i.price?`<small>$${fmt(i.price)}</small>`:''}</span><div class="step"><button data-prop="${esc(i.id)}" data-d="-1" aria-label="減少"${q?'':' disabled'}>−</button><span class="num">${q}</span><button data-prop="${esc(i.id)}" data-d="1" aria-label="增加">+</button></div></div>`; }).join('')}</div>
-    <div class="row2" style="margin-top:8px"><span class="lab" style="white-space:nowrap">押金</span><div class="yj${miss?' miss':''}"><button data-yj="yes" aria-pressed="${C.yj==='yes'}">有收押金</button><button data-yj="no" aria-pressed="${C.yj==='no'}">沒收押金</button>${C.yj==='yes'?`<input class="tin num" id="yjIn" type="text" inputmode="numeric" placeholder="金額" value="${esc(C.yjAmt)}" style="width:100px" onfocus="this.select()">`:''}</div></div>
-    <p class="hint" style="margin:4px 0 0">押金另外收現金，不算營收，會自動帶到日結的「收押金」</p></div>`; }
+    <div class="row2" style="margin-top:8px"><span class="lab" style="white-space:nowrap">押金</span><div class="yj${miss?' miss':''}"><button data-yj="yes" aria-pressed="${C.yj==='yes'}">有收押金</button><button data-yj="no" aria-pressed="${C.yj==='no'}">沒收押金</button>${C.yj==='yes'?`<input class="tin num" id="yjIn" type="text" inputmode="numeric" placeholder="金額" value="${esc(C.yjEd||!yjAuto()?C.yjAmt:String(yjAuto()))}" style="width:100px" onfocus="this.select()">${C.yjEd&&yjAuto()?`<button class="lopt" data-yjauto="1">改回自動 $${fmt(yjAuto())}</button>`:''}`:''}</div></div>
+    <p class="hint" style="margin:4px 0 0">${yjAuto()?`押金自動算：${yjLines().map(l=>`${esc(l.name)} ${l.qty}×$${fmt(Math.round(+l.yj))}`).join('、')}＝$${fmt(yjAuto())}。`:''}押金另外收現金，不算營收，會自動帶到日結的「收押金」</p></div>`; }
 const cartQty=()=>sum(cartLines().filter(l=>!PROPCATS.includes(l.cat)).map(l=>l.qty));  /* 道具配件不算件數 */
 const peopleOf=()=>C.noguest?0:Math.max(0,parseInt(C.people,10)||0);
 const GUESTS=['people'];  /* 只有人數必填；外國旅客、回流客選填，空白算 0 */
@@ -1073,7 +1077,7 @@ function menuEditHTML(){
         <button class="btn ghost" data-me="cup" data-ci="${ci}" ${ci?'':'disabled'} aria-label="分類往上">${up}</button><button class="btn ghost" data-me="cdn" data-ci="${ci}" ${ci<cats.length-1?'':'disabled'} aria-label="分類往下">${dn}</button><button class="btn ghost danger" data-me="cdel" data-ci="${ci}">刪除分類</button></div>
       <div class="me-gpick"><span class="hint">屬於大項目</span>${['',...ME.grps].map(g=>`<button data-mepk="${ci}" data-g="${esc(g)}" aria-pressed="${(c.grp||'').trim()===g}">${(c.grp||'').trim()===g?'✓ ':''}${g?esc(g):'不放大項目'}</button>`).join('')}${ME.grps.length?'':'<span class="hint">（先在上面按「＋ 新增大項目」）</span>'}</div>
       ${c.items.map((it,ii)=>`<div class="me-row"><input class="tin me-mk" data-mei="${ci}.${ii}" data-k="mark" value="${esc(it.mark)}" maxlength="4" aria-label="圖示字" placeholder="自動"><select class="tin me-tn" data-mei="${ci}.${ii}" data-k="tone" aria-label="圖示顏色">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${(it.tone||'')===k?' selected':''}>${v}</option>`).join('')}</select><input class="tin" data-mei="${ci}.${ii}" data-k="name" value="${esc(it.name)}" maxlength="30" placeholder="品項名稱" aria-label="品項名稱"><select class="tin me-sel" data-memv="${ci}.${ii}" aria-label="分類">${cats.map((o,oi)=>`<option value="${oi}"${oi===ci?' selected':''}>${esc(o.cat||'（未命名）')}</option>`).join('')}</select><span class="me-pr">$<input class="tin num" data-mei="${ci}.${ii}" data-k="price" type="number" inputmode="numeric" min="0" step="1" value="${esc(it.price)}" aria-label="價格"></span>
-        <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項"></div>`).join('')}
+        <span class="me-act"><button class="btn ghost" data-me="iup" data-ci="${ci}" data-ii="${ii}" ${ii?'':'disabled'} aria-label="往上">${up}</button><button class="btn ghost" data-me="idn" data-ci="${ci}" data-ii="${ii}" ${ii<c.items.length-1?'':'disabled'} aria-label="往下">${dn}</button><button class="btn ghost danger" data-me="idel" data-ci="${ci}" data-ii="${ii}" aria-label="刪除">✕</button></span><input class="tin me-opt" data-mei="${ci}.${ii}" data-k="opts" value="${esc(optsOf(it.opts).join('、'))}" maxlength="200" placeholder="備註選項（收銀時可以勾選，用「、」分開，例：加大、不要盤髮）" aria-label="備註選項">${PROPCATS.includes(c.cat)||RENTCATS.includes(c.cat)||+it.yj?`<label class="me-yjf">押金 $<input class="tin num" data-mei="${ci}.${ii}" data-k="yj" type="number" inputmode="numeric" min="0" step="1" value="${+it.yj||''}" placeholder="0" aria-label="押金"></label>`:''}</div>`).join('')}
       <button class="btn" data-me="iadd" data-ci="${ci}">＋ 新增品項</button></div>`).join('')}
   </section>`;
 }
@@ -1096,8 +1100,8 @@ function meAction(d){
   if(d.me==='iadd'||d.me==='cadd'){ const ins=document.querySelectorAll(d.me==='cadd'?'[data-mec]':`[data-mei^="${ci}."][data-k="name"]`); const el=ins[ins.length-1]; el&&el.focus(); }
 }
 async function saveMenu(){
-  const cats=meDraft().map(c=>({cat:(c.cat||'').trim()||'未分類',...((c.grp||'').trim()?{grp:c.grp.trim()}:{}),items:c.items.filter(i=>(i.name||'').trim()).map(i=>{ const name=i.name.trim(); return {id:i.id||newId(),name,mark:((i.mark||'').trim()||name.slice(0,1)).slice(0,4),price:Math.max(0,Math.round(+i.price||0)),...(TONES[i.tone]&&i.tone?{tone:i.tone}:{}),...(i.img?{img:i.img}:{}),...(optsOf(i.opts).length?{opts:optsOf(i.opts)}:{})}; })})).filter(c=>c.items.length||(CATS_DEF[BR]||[]).includes(c.cat));
-  const bad=cats.flatMap(c=>c.items).filter(i=>!i.price&&!i.id.startsWith('lu-')&&i.id!=='yg-bag-gift'&&!i.id.startsWith('ya-'));  /* 盧經堂月結品項、滿額贈品、旗時配件本來就是 $0 */
+  const cats=meDraft().map(c=>({cat:(c.cat||'').trim()||'未分類',...((c.grp||'').trim()?{grp:c.grp.trim()}:{}),items:c.items.filter(i=>(i.name||'').trim()).map(i=>{ const name=i.name.trim(); return {id:i.id||newId(),name,mark:((i.mark||'').trim()||name.slice(0,1)).slice(0,4),price:Math.max(0,Math.round(+i.price||0)),...(TONES[i.tone]&&i.tone?{tone:i.tone}:{}),...(i.img?{img:i.img}:{}),...(optsOf(i.opts).length?{opts:optsOf(i.opts)}:{}),...(Math.round(+i.yj||0)>0?{yj:Math.round(+i.yj)}:{})}; })})).filter(c=>c.items.length||(CATS_DEF[BR]||[]).includes(c.cat));
+  const bad=cats.filter(c=>!PROPCATS.includes(c.cat)).flatMap(c=>c.items).filter(i=>!i.price&&!i.id.startsWith('lu-')&&i.id!=='yg-bag-gift'&&!i.id.startsWith('ya-'));  /* 盧經堂月結品項、滿額贈品、旗時配件本來就是 $0 */
   if(bad.length&&!confirm(`${bad.map(i=>i.name).join('、')} 的價格是 0，確定要儲存嗎？`)) return;
   ME.busy=true; render();
   try{ await FB.fs.doc('misc/posmenu').set({[BR]:cats,grps:{...GRPS,[BR]:ME.grps||[]},updatedAt:new Date().toISOString(),by:W.name||''},{merge:true}); MENUS[BR]=cats; GRPS={...GRPS,[BR]:ME.grps||[]}; buildItems(); ME.draft=null; ME.busy=false; render(); toast('品項已儲存'); }
@@ -1305,7 +1309,7 @@ async function checkout(){
     ...(orderOff()?{sub:cartSub(),odisc:{amt:orderOff(),label:discLabel(C.odisc)}}:{}),
     total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.noguest?0:Math.max(0,parseInt(C.foreign,10)||0),returning:C.noguest?0:Math.max(0,parseInt(C.returning,10)||0),...(C.noguest?{noguest:true}:{}),cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||'',...(memKey(C.cust.phone)?{key:memKey(C.cust.phone)}:{})}:null,
     note:C.note.trim(),...(C.wear.trim()?{wear:C.wear.trim()}:{}),...(memKey(C.cust.phone)&&PTS.on?{pts:{used:ptsUse(),off:ptsOff(),earn:ptsEarn(tot)}}:{}),...(yjAmt()?{yajin:yjAmt()}:{}),staff:W.name,by:W.uid,void:null};
-  if(yjAmt()) try{ localStorage.setItem('pos.yj',String(yjAmt())); }catch(e){}
+  if(yjAmt()&&!yjAuto()) try{ localStorage.setItem('pos.yj',String(yjAmt())); }catch(e){}
   C.busy=true; drawCart();
   /* 沒有網路時 Firestore 會先存在這台 iPad，連線後自動上傳；不讓結帳卡住 */
   const w=FB.fs.doc('posorders/'+id).set(o);
@@ -1430,7 +1434,8 @@ document.addEventListener('click',ev=>{
   else if(d.qty){ C.lines[d.qty]=Math.max(0,qtyOf(d.qty)+(+d.d)); if(!C.lines[d.qty]) delete C.lines[d.qty]; drawCart(); }
   else if(d.noguest){ C.noguest=!C.noguest; drawCart(); }
   else if(d.prop){ C.lines[d.prop]=Math.max(0,qtyOf(d.prop)+(+d.d||0)); if(!C.lines[d.prop]) delete C.lines[d.prop]; drawCart(); }
-  else if(d.yj){ C.yj=d.yj; if(d.yj==='yes'&&C.yjAmt===''){ let v=''; try{ v=localStorage.getItem('pos.yj')||''; }catch(e){} C.yjAmt=v; } drawCart(); }
+  else if(d.yjauto){ C.yjEd=false; C.yjAmt=''; drawCart(); }
+  else if(d.yj){ C.yj=d.yj; if(d.yj==='yes'&&C.yjAmt===''&&!yjAuto()){ let v=''; try{ v=localStorage.getItem('pos.yj')||''; }catch(e){} C.yjAmt=v; } drawCart(); }
   else if(d.cnt){ const k=d.cnt, cur=parseInt(C[k],10)||0; C[k]=String(Math.max(0,cur+(+d.d))); drawCart(); }
   else if(d.mix){  /* 混合支付：按下才可以選兩種以上；再按一次回到單選 */
     if(C.split){ C.split=false; C.pay=C.sel[0]||C.pay||'cash'; C.sel=[]; C.amt={}; } else { C.split=true; C.sel=[C.pay]; C.amt={}; }
@@ -1480,7 +1485,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='noteIn') C.note=t.value;
-  else if(t.id==='yjIn'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.yjAmt=v; const y=t.closest('.yj'); if(y) y.classList.toggle('miss',!yjAmt()); const ts=$('.co-f .tot span'); if(ts) ts.innerHTML='應收'+(yjAmt()?'<small class="yj-plus">＋ 押金 $'+fmt(yjAmt())+' 另收</small>':''); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
+  else if(t.id==='yjIn'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.yjAmt=v; C.yjEd=true; const y=t.closest('.yj'); if(y) y.classList.toggle('miss',!yjAmt()); const ts=$('.co-f .tot span'); if(ts) ts.innerHTML='應收'+(yjAmt()?'<small class="yj-plus">＋ 押金 $'+fmt(yjAmt())+' 另收</small>':''); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='wearIn') C.wear=t.value;
   else if(t.dataset.pts){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.pts=v; drawCart(); }
   else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.parentElement.classList.toggle('miss',GUESTS.includes(t.dataset.cin)&&v===''); t.style.cssText=qinW(v||'000'); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
