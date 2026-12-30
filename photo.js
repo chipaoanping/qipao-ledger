@@ -3,6 +3,7 @@
 const css=`
 .ph-page{display:grid;gap:14px}
 summary.ph{list-style:none;cursor:pointer}
+.wrap:has(.ph-board){max-width:min(1640px,calc(100vw - 32px))}
 summary.ph::-webkit-details-marker{display:none}
 .ph-board{display:block}
 .ph-imp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1.5px dashed var(--mustard);background:var(--gold-soft)}
@@ -242,6 +243,14 @@ header.top .tabs button[aria-pressed="true"]{background:var(--surface);color:var
 header.top .btn{display:inline-flex!important;background:var(--surface);color:var(--fg);border-color:var(--line)}
 .main{padding:0!important;margin:0!important}
 .mnav,#importBtn{display:none!important}
+table{min-width:0!important}
+th{padding:12px 4px!important;letter-spacing:.06em!important}
+td{padding:8px 4px!important}
+td.name{min-width:104px!important}
+td.plancell{min-width:130px!important;max-width:190px!important}
+td.notecell{min-width:80px!important}
+td:nth-child(7){max-width:76px;white-space:normal}
+.pdetail{font-size:12.5px}
 @media (max-width:820px){.wrap{padding-bottom:12px}header.top{padding:0 0 10px}}
 `;
 function boardDoc(root){
