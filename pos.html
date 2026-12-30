@@ -1014,6 +1014,7 @@ function gtHTML(o){
         <div class="row2"><span class="lab" style="white-space:nowrap">退還金額</span><input class="tin num" id="gtAmt" type="text" inputmode="numeric" value="${esc(GT.amt===''?String(yj):GT.amt)}" style="width:110px" onfocus="this.select()"></div>
         <input class="tin" id="gtNote" maxlength="60" placeholder="備註（有扣款時寫原因，例：扇子損壞）">
         <button class="btn primary" data-gtback="1" ${GT.busy?'disabled':''}>確認退押金</button></div>`}</div>
+    ${T.orders[o.id]&&o.date===todayStr()?`<div class="sec" style="text-align:right"><button class="btn danger" data-gtdel="${esc(o.id)}">刪除訂單</button></div>`:''}
   </div></div>`; }
 function drawGt(){ let el=$('#gtBox'); const o=GT.sel&&gtFind(GT.sel); if(!o){ GT.sel=null; if(el) el.remove(); return; }
   if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="gtBox"></div>'); el=$('#gtBox'); } el.innerHTML=gtHTML(o); }
@@ -1526,6 +1527,7 @@ document.addEventListener('click',ev=>{
   { const b=ev.target.closest('[data-puprop]'); if(b){ const id=b.dataset.puprop; PU.props[id]=Math.max(0,(PU.props[id]||0)+(+b.dataset.d||0)); drawGt(); return; } }
   { const b=ev.target.closest('[data-pickup]'); if(b){ puDone(b.dataset.pickup==='yes'); return; } }
   { const b=ev.target.closest('[data-sugpick]'); if(b){ const m=(MB.list||[]).find(x=>x.key===b.dataset.sugpick); if(m){ C.cust={...C.cust,name:m.name||C.cust.name,phone:m.phone||m.key}; ['#cartName','#custName'].forEach(s=>{ const i=$(s); if(i) i.value=C.cust.name; }); ['#cartPhone','#custPhone'].forEach(s=>{ const i=$(s); if(i) i.value=C.cust.phone; }); } SUG.q=''; memLook(); memDraw(); if(CO.open) drawCo(); return; } }
+  { const b=ev.target.closest('[data-gtdel]'); if(b){ const id=b.dataset.gtdel; voidOrder(id).then(()=>{ if(!T.orders[id]){ GT.sel=null; drawGt(); drawCart(); } }); return; } }
   if(t0(ev,'gtback')){ gtBack(false); return; }
   if(t0(ev,'gtundo')){ gtBack(true); return; }
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
