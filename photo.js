@@ -2,6 +2,10 @@
 (function(){
 const css=`
 .ph-page{display:grid;gap:14px}
+.ph-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid var(--rule);border-radius:14px;background:#fff}
+.ph-imp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1.5px dashed var(--mustard);background:var(--gold-soft)}
+.ph-imp>div{display:grid;gap:2px;flex:1;min-width:220px}
+@media (max-width:640px){.ph-frame{height:calc(100dvh - 170px);border-radius:10px}}
 .ph-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ph-bar .tin{flex:1;min-width:160px;padding:8px 12px}
 .ph-sync{font-size:12.5px;color:var(--ink-3)}.ph-sync.err{color:var(--accent)}
@@ -218,23 +222,21 @@ function filtered(ignorePipe){
     return true;
   }).sort((a,b)=>(a.shootDate||'').localeCompare(b.shootDate||'')||(a.shootTime||'').localeCompare(b.shootTime||''));
 }
+function importBar(){
+  if(!PH.loaded||PH.err) return '';
+  const done=rows().some(r=>r.importedAt);
+  return done?'':`<div class="panel ph-imp"><div><b>還沒匯入舊進度板的資料</b><span class="hint">選「寫真進度板-匯出.json」，舊進度板的所有寫真紀錄就會搬進來（已存在的會跳過）。</span></div><button class="btn primary" data-phimport="1">匯入舊進度板資料</button><input type="file" id="phFile" accept=".json,application/json" hidden></div>`;
+}
 window.drawPhoto=function(){
   if(!W.name){ renderLogin(); return; }
-  const main=$('#main'), keep=document.activeElement&&document.activeElement.id==='phQ'?[document.activeElement.selectionStart]:null;
-  if(!PH.loaded){ main.innerHTML='<div class="panel emptyb">正在讀取寫真進度…</div>'; return; }
+  const main=$('#main');
   if(PH.err){ main.innerHTML=`<div class="panel emptyb">讀不到寫真進度資料（${esc(PH.err)}）。${PH.err==='permission-denied'?'資料庫還沒開放 photos 的讀寫權限。':''}</div>`; return; }
-  const base=filtered(true).filter(r=>!isClosed(r)||PIPES[9].t(r)), list=filtered(false);
-  const groups=[]; list.forEach(r=>{ const k=(r.shootDate||'').slice(0,7); if(!groups.length||groups[groups.length-1][0]!==k) groups.push([k,[]]); groups[groups.length-1][1].push(r); });
-  main.innerHTML=`<section class="panel ph-page"><div class="ph"><h2>寫真進度</h2><span class="ph-sync${PH.syncErr?' err':''}">${esc(PH.syncMsg)}</span><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-phsync="1"${PH.syncing?' disabled':''}>⟳ 同步日曆</button><button class="btn primary" data-phnew="1">＋ 新增</button></span></div>
-    <div class="ph-bar"><div class="chips">${[['','全部'],...BRANCHES.map(b=>[b,b])].map(([v,l])=>`<button class="chip${PH.branch===v?' on':''}" data-phbr="${v}">${l}</button>`).join('')}</div>
-      <input class="tin" id="phQ" type="search" placeholder="搜尋姓名、電話、方案、攝影師…" value="${esc(PH.q)}">
-      <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="phClosed"${PH.closed?' checked':''}>顯示已結案</label></div>
-    <div class="ph-pipes">${PIPES.map(p=>{ const n=base.filter(p.t).length; return `<button class="chip${PH.pipe===p.k?' on':''}${p.alert&&n?(p.k==='late'?' hot':' warm'):''}${n?'':' zero'}" data-phpipe="${p.k}">${p.l}<em>${n}</em></button>`; }).join('')}</div>
-    ${list.length?groups.map(([k,l])=>`<div class="ph-mh">${k?`${+k.slice(0,4)} 年 ${+k.slice(5)} 月`:'未填拍攝日期'}・${l.length} 筆</div><ul class="ph-l">${l.map(rowHTML).join('')}</ul>`).join(''):`<p class="ph-empty">${rows().length?'沒有符合的項目':'還沒有寫真資料。按「同步日曆」從預約日曆帶入，或用下方的匯入把舊進度板的資料搬過來。'}</p>`}
-    <p class="hint">調色出圖日自動算：攝影師＝拍攝日起 20 個工作日，客人＝攝影師日＋1 天（遇週三再＋1）。打開這頁時會自動和預約日曆同步寫真預約。${W.name?' <button class="ibtn" data-phimport="1">匯入舊進度板資料</button><input type="file" id="phFile" accept=".json,application/json" hidden>':''}</p>
-  </section>`;
-  if(keep){ const q=$('#phQ'); q.focus(); try{ q.setSelectionRange(keep[0],keep[0]); }catch(e){} }
+  if(!PH.loaded){ main.innerHTML='<div class="panel emptyb">正在讀取寫真進度…</div>'; return; }
+  const bar=$('#phBar');
+  if(bar&&$('#phFrame')){ bar.innerHTML=importBar(); return; }
+  main.innerHTML=`<div id="phBar">${importBar()}</div><iframe id="phFrame" class="ph-frame" src="photo-board.html" title="寫真進度"></iframe>`;
 };
+window.photoSync=()=>sync(true);
 window.photoHomeHTML=function(){
   if(!PH.loaded||PH.err) return '<span id="phHome" hidden></span>';
   const it=dueItems(); if(!it.length) return '<span id="phHome" hidden></span>';
