@@ -41,6 +41,8 @@ header p{margin:0;color:var(--ink-3);font-size:13px}
 .btn.pri{background:var(--jade);color:#fff}
 .btn:disabled{opacity:.6}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:15px;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+.form{display:grid;gap:12px}.form label{display:grid;gap:4px;font-size:14px;color:var(--ink-2)}.form input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:#fff;color:var(--ink)}.form .btn{margin-top:4px}.form .note{font-size:13px;color:var(--ink-3);margin:0}
+.stat{display:flex;gap:10px;margin-top:12px}.stat div{flex:1;background:var(--soft);border-radius:12px;padding:8px 12px}.stat span{display:block;font-size:12.5px;color:var(--ink-3)}.stat b{font-size:20px}
 .foot{color:var(--ink-3);font-size:12.5px;text-align:center;margin-top:24px}
 </style>
 </head>
@@ -51,7 +53,9 @@ header p{margin:0;color:var(--ink-3);font-size:13px}
   <p class="foot">這是您專屬的連結，請不要轉傳給別人。</p>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="config.js"></script>
 <script>
 /* 客人看自己的試裝照片、點選想租借的款式；選好會通知店家。只讀得到 share/{連結代碼}，沒有登入 */
@@ -59,21 +63,25 @@ const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"
 const BRN={qp:'旗跑・安平',yl:'旗時・永樂'}, W='日一二三四五六';
 const md=d=>{ if(!d) return ''; const x=new Date(d+'T00:00:00'); return `${x.getMonth()+1}/${x.getDate()}（${W[x.getDay()]}）`; };
 const toast=(m,ms)=>{ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),ms||2600); };
-const tok=(new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/g,'');
-const S={doc:null,err:'',ph:{},view:null,busy:false};
+const LS={get:k=>{ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
+let tok=(new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/g,'');
+const S={doc:null,err:'',ph:{},view:null,busy:false,join:null,form:false,uid:'',lineName:''};
 let fs=null;
 function phURL(pid){ if(S.ph[pid]!==undefined) return S.ph[pid]||''; S.ph[pid]=''; fs.doc('share/'+tok+'/ph/'+pid).get().then(d=>{ S.ph[pid]=d.exists?d.data().data:''; draw(); }).catch(()=>{}); return ''; }
 function draw(){ const el=$('#app');
   if(S.err){ el.innerHTML=`<p class="empty">${esc(S.err)}</p>`; return; }
+  if(S.form){ const j=S.join||{}; el.innerHTML=`<div class="hi"><b>加入旗跑會員</b><p>${j.status==='no'?'上次的申請沒有通過，請確認資料後再送一次。':'填好資料就能加入會員，之後從官方 LINE 的「會員」按鈕就能看到您的點數和試裝照片。'}</p></div>
+    <section class="card"><form class="form" id="jf"><label>姓名<input id="jName" maxlength="40" required value="${esc(j.name||S.lineName||'')}" autocomplete="name"></label><label>手機號碼<input id="jPhone" type="tel" inputmode="tel" maxlength="20" required placeholder="09xx xxx xxx" value="${esc(j.phone||'')}" autocomplete="tel"></label><label>生日（選填）<input id="jBday" type="date" value="${esc(j.bday||'')}"></label><button class="btn pri" type="submit" ${S.busy?'disabled':''}>${S.busy?'送出中…':'加入會員'}</button><p class="note">資料只用在旗跑・旗時的會員服務。</p></form></section>`; return; }
+  if(S.join&&!S.doc){ el.innerHTML=`<div class="hi"><b>${esc(S.join.name||'')}，謝謝您！</b><p>資料已經送出，店員確認後就會開通，請稍等一下再打開這個頁面。</p></div>`; return; }
   if(!S.doc){ el.innerHTML='<p class="empty">讀取中…</p>'; return; }
   const ts=Object.entries(S.doc.tries||{}).sort((a,b)=>a[1].date<b[1].date?1:-1);
   const nm=S.doc.name||'';
-  el.innerHTML=`<div class="hi"><b>${nm?esc(nm)+'，':''}您好</b><p>這裡是您在旗跑試裝的照片。看看喜歡哪一套，點照片就能告訴我們您想租借的款式，我們收到後會跟您聯繫租借日期。</p></div>`+
+  el.innerHTML=`<div class="hi"><b>${nm?esc(nm)+'，':''}您好</b><p>${ts.length?'這裡是您在旗跑試裝的照片。看看喜歡哪一套，點照片就能告訴我們您想租借的款式，我們收到後會跟您聯繫租借日期。':'歡迎加入旗跑會員！'}</p>${S.doc.visits!=null||S.doc.points!=null?`<div class="stat"><div><span>來店</span><b>${+S.doc.visits||0} 次</b></div><div><span>點數</span><b>${+S.doc.points||0} 點</b></div></div>`:''}</div>`+
     (ts.length?ts.map(([oid,t])=>{ const ps=t.photos||[], st=t.done?'<span class="pill done">已租借</span>':t.pick?(t.by==='客人'?'<span class="pill ok">已選好款式・已通知店家</span>':'<span class="pill ok">店家已幫您記下款式</span>'):'<span class="pill">還沒選款式</span>';
       return `<section class="card"><h2>${esc(md(t.date))} 試裝 <small>${esc(BRN[t.branch]||'')}</small>${st}</h2>
         <p class="tip">${t.done?'這次試裝的款式已經租借囉，謝謝您！':ps.length?'點照片放大，按「就選這套」告訴我們。':'這次試裝沒有照片。'}</p>
         <div class="grid">${ps.map(pid=>{ const on=t.pick===pid, u=phURL(pid); return `<button class="ph" data-open="${esc(oid)}" data-pid="${esc(pid)}" aria-pressed="${on}" style="${u?`background-image:url('${u}')`:''}" aria-label="看照片"><span class="ck">✓</span>${on?'<span class="lb">我選這套</span>':''}</button>`; }).join('')}</div></section>`; }).join('')
-    :'<p class="empty">目前還沒有試裝紀錄</p>');
+    :'');
   drawView(); }
 function drawView(){ let v=$('#view'); if(!S.view){ if(v) v.remove(); return; } const t=(S.doc.tries||{})[S.view.oid]; if(!t){ S.view=null; if(v) v.remove(); return; }
   if(!v){ document.body.insertAdjacentHTML('beforeend','<div id="view"></div>'); v=$('#view'); }
@@ -89,10 +97,33 @@ document.addEventListener('click',ev=>{ const b=ev.target.closest('button');
   if(!b) return;
   if(b.dataset.open){ S.view={oid:b.dataset.open,pid:b.dataset.pid}; drawView(); return; }
   if(b.dataset.pick){ pick(); return; } });
-if(!tok||tok.length<16){ S.err='連結不完整，請跟店家索取您的會員連結'; draw(); }
-else { try{ const app=firebase.initializeApp(window.FIREBASE_CONFIG); fs=firebase.firestore(app);
-  fs.doc('share/'+tok).onSnapshot(d=>{ if(!d.exists){ S.err='找不到這個會員連結，請跟店家確認'; } else { S.doc=d.data(); S.err=''; } draw(); },()=>{ S.err='暫時讀不到資料，請稍後再試'; draw(); }); }
-  catch(e){ S.err='暫時讀不到資料，請稍後再試'; draw(); } }
+/* 進來的方式：1. 店員傳的會員連結 ?k=  2. 官方 LINE 的「會員」按鈕（LIFF + LINE 登入） 3. 這支手機上次記住的連結 */
+const rnd=n=>{ const a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join(''); };
+let shUnsub=null;
+function openShare(t){ tok=t; LS.set('qp.mtok',t); if(shUnsub) shUnsub();
+  shUnsub=fs.doc('share/'+t).onSnapshot(d=>{ if(!d.exists){ if(S.uid){ S.doc=null; draw(); return; } S.err='找不到這個會員連結，請跟店家確認'; } else { S.doc=d.data(); S.err=''; } draw(); },()=>{ S.err='暫時讀不到資料，請稍後再試'; draw(); }); }
+async function lineStart(){ const liffId=window.LIFF_ID;
+  await liff.init({liffId}); if(!liff.isLoggedIn()){ liff.login({redirectUri:location.href}); return; }
+  try{ const p=await liff.getProfile(); S.lineName=p.displayName||''; }catch(e){}
+  const cred=new firebase.auth.OAuthProvider('oidc.line').credential({idToken:liff.getIDToken()});
+  const u=(await firebase.auth().signInWithCredential(cred)).user; S.uid=u.uid;
+  fs.doc('join/'+u.uid).onSnapshot(d=>{ S.join=d.exists?d.data():null;
+    if(S.join&&S.join.status==='ok'&&S.join.tok){ S.form=false; if(tok!==S.join.tok) openShare(S.join.tok); }
+    else { S.form=!S.join||S.join.status==='no'; }
+    draw(); },()=>{ S.form=true; draw(); }); }
+async function joinSend(){ const name=$('#jName').value.trim(), phone=$('#jPhone').value.replace(/[^\d+]/g,''), bday=$('#jBday').value;
+  if(!name){ toast('請填姓名'); return; } if(phone.replace(/\D/g,'').length<8){ toast('請填正確的手機號碼'); return; }
+  S.busy=true; draw();
+  try{ await fs.doc('join/'+S.uid).set({name,phone,bday,tok:(S.join&&S.join.tok)||rnd(20),at:new Date().toISOString(),status:'new',lineName:S.lineName.slice(0,40)}); S.form=false; toast('已送出',2000); }
+  catch(e){ toast('沒有送出，請再試一次',3000); }
+  S.busy=false; draw(); }
+document.addEventListener('submit',ev=>{ if(ev.target.id==='jf'){ ev.preventDefault(); joinSend(); } });
+try{ const app=firebase.initializeApp(window.FIREBASE_CONFIG); fs=firebase.firestore(app);
+  if(tok&&tok.length>=16) openShare(tok);
+  else if(window.LIFF_ID&&window.liff) lineStart().catch(()=>{ const t=LS.get('qp.mtok'); if(t) openShare(t); else { S.err='LINE 登入失敗，請關掉頁面再從官方 LINE 打開一次'; draw(); } });
+  else if(LS.get('qp.mtok')) openShare(LS.get('qp.mtok'));
+  else { S.err='請從旗跑官方 LINE 的「會員」按鈕打開，或跟店家索取您的會員連結'; draw(); } }
+catch(e){ S.err='暫時讀不到資料，請稍後再試'; draw(); }
 </script>
 </body>
 </html>
