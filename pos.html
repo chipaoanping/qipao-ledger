@@ -91,6 +91,10 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 #whoBox{position:fixed;inset:0;z-index:30;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .who-card{width:min(520px,100%)}
 .lg-name[aria-pressed="true"]{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+#gtBox{position:fixed;inset:0;z-index:26;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.gt-btns{display:flex;gap:6px;flex-wrap:wrap}.gt-row{min-width:0}.gt-row .who{flex:1;min-width:0}.gt-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-row .gt-yj{flex-shrink:0}.gt-row .gt-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-row .gt-yj{margin-left:auto;white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:999px;background:#f2ece4;color:var(--ink-2)}.gt-yj.due{background:#fde8e4;color:var(--neg);font-weight:600}.gt-yj.back{background:#e6f1ea;color:#2f6b45}
+.gt-sum{font-size:13px;color:var(--ink-3)}.gt-it{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--rule)}.gt-it small{color:var(--ink-3);display:block}
+.gt-yjbox{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:#fbf6ee}.gt-yjbox.due{border-color:var(--neg)}.gt-yjbox.back{border-color:#2f6b45;background:#f1f7f3}
 #coBox{position:fixed;inset:0;z-index:25;background:rgba(40,28,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .co-card{width:min(560px,100%);display:flex;flex-direction:column;padding:16px 18px 16px;overflow:hidden}
 .co-card .pick-h{position:static;margin-bottom:6px}
@@ -841,7 +845,7 @@ function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結�
   const ls=cartLines(), tot=cartTotal();
   return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
   <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>
-    ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
+    <div class="gt-btns">${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${gtList().length?`<button class="btn ghost bk-btn" data-gtopen="1">${GT.open?'收起今日客人':`今日客人 ${gtList().length}`}${gtDue()?`<span class="req">・${gtDue()} 筆押金未退</span>`:''}</button>`:''}</div>${CO.open?'':bkPickHTML()}${CO.open?'':gtListHTML()}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n" title="${esc(l.name)}">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div><div class="ln-x"><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="text" inputmode="numeric" pattern="[0-9]*" data-qin="${l.id}" value="${l.qty}" style="${qinW(l.qty)}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
@@ -922,11 +926,46 @@ function splitHTML(){
 function remHTML(){ const r=splitAmts()[C.sel[C.sel.length-1]]; return r>0?`$${fmt(r)}`:`<span style="color:var(--neg)">金額超過合計</span>`; }
 function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `<span>找零</span><b class="num">$0</b>`;  /* 預設收剛好 */ if(paid<tot) return `<span style="color:var(--neg)">還差</span><b class="num" style="color:var(--neg)">$${fmt(tot-paid)}</b>`; return `<span>找零</span><b class="num">$${fmt(paid-tot)}</b>`; }
 
+/* 今日客人：今天結帳過的客人（有填姓名電話或有押金），點進去看租借明細、退押金 */
+const GT={open:false,sel:null,amt:'',busy:false};
+const gtList=()=>dayOrders().filter(o=>!o.void&&((o.cust&&(o.cust.name||o.cust.phone))||+o.yajin>0)).reverse();
+const gtDue=()=>gtList().filter(o=>+o.yajin>0&&!o.yjBack).length;
+const gtWho=o=>o.cust&&(o.cust.name||o.cust.phone)?[o.cust.name,o.cust.phone].filter(Boolean).join(' '):`第 ${mno(o)} 號`;
+const gtTag=o=>!(+o.yajin>0)?'':o.yjBack?`<span class="gt-yj back">押金已退</span>`:`<span class="gt-yj due">押金 $${fmt(o.yajin)} 未退</span>`;
+function gtListHTML(){ if(!GT.open) return ''; const ls=gtList(); if(!ls.length) return '<p class="hint" style="margin:6px 0 0">今天還沒有客人結帳</p>';
+  return `<div class="bk-list">${ls.map(o=>`<button class="bk-row gt-row" data-gtsel="${esc(o.id)}"><span class="num tm">${hm(o.at)}</span><span class="who"><b>${esc(gtWho(o))}</b><span class="gt-sum">${esc(o.items.filter(i=>!PROPCATS.includes(i.cat)).map(i=>i.name+(i.qty>1?'×'+i.qty:'')).join('、'))}</span></span>${gtTag(o)}</button>`).join('')}</div>`; }
+function gtHTML(o){
+  const main=o.items.filter(i=>!PROPCATS.includes(i.cat)), props=o.items.filter(i=>PROPCATS.includes(i.cat)), yj=+o.yajin||0, bk=o.yjBack;
+  const it=i=>`<div class="gt-it"><span>${esc(i.name)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><span class="num">× ${i.qty}</span></div>`;
+  return `<div class="pick-card co-card" role="dialog" aria-modal="true" aria-label="租借明細">
+  <div class="pick-h"><div><span class="hint">第 ${mno(o)} 號・${hm(o.at)}・${esc(o.staff||"")} 結帳</span><b>${esc(gtWho(o))}</b></div><button class="btn" data-gtclose="1">返回</button></div>
+  <div class="co-body">
+    <div class="sec"><span class="lab">消費品項</span>${main.map(it).join('')||'<p class="hint">（沒有）</p>'}<div class="co-line co-tot"><span>合計</span><b class="num">$${fmt(o.total)}</b></div></div>
+    <div class="sec"><span class="lab">道具配件</span>${props.map(it).join('')||'<p class="hint" style="margin:0">沒有借道具配件</p>'}</div>
+    ${o.wear?`<div class="sec"><span class="lab">穿著款式</span><div>${esc(o.wear)}</div></div>`:''}${o.note?`<div class="sec"><span class="lab">備註</span><div>${esc(o.note)}</div></div>`:''}
+    <div class="sec"><span class="lab">押金</span>${!yj?'<p class="hint" style="margin:0">這筆沒有收押金</p>'
+      :bk?`<div class="gt-yjbox back"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div><div class="co-line"><span>已退 ${hm(bk.at)}・${esc(bk.by||"")}</span><b class="num">$${fmt(bk.amt)}</b></div>${bk.amt<yj?`<div class="co-line"><span>扣留</span><b class="num">$${fmt(yj-bk.amt)}</b></div>`:''}${bk.note?`<div class="hint">${esc(bk.note)}</div>`:''}<button class="btn ghost" data-gtundo="1" style="justify-self:start">復原（改回未退）</button></div>`
+      :`<div class="gt-yjbox due"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div>
+        <div class="row2"><span class="lab" style="white-space:nowrap">退還金額</span><input class="tin num" id="gtAmt" type="text" inputmode="numeric" value="${esc(GT.amt===''?String(yj):GT.amt)}" style="width:110px" onfocus="this.select()"></div>
+        <input class="tin" id="gtNote" maxlength="60" placeholder="備註（有扣款時寫原因，例：扇子損壞）">
+        <button class="btn primary" data-gtback="1" ${GT.busy?'disabled':''}>確認退押金</button></div>`}</div>
+  </div></div>`; }
+function drawGt(){ let el=$('#gtBox'); const o=GT.sel&&T.orders[GT.sel]; if(!o){ GT.sel=null; if(el) el.remove(); return; }
+  if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="gtBox"></div>'); el=$('#gtBox'); } el.innerHTML=gtHTML(o); }
+async function gtBack(undo){ const o=T.orders[GT.sel]; if(!o||GT.busy) return;
+  let v=null; if(!undo){ const a=Math.round(+String(GT.amt===''?o.yajin:GT.amt).replace(/[^0-9]/g,'')||0); if(a>+o.yajin){ toast('退還金額不能超過押金'); return; } const n=(($('#gtNote')||{}).value||'').trim(); v={amt:a,at:new Date().toISOString(),date:todayStr(),by:W.name||'',...(n?{note:n}:{})}; }
+  else if(!confirm('改回押金未退？')) return;
+  GT.busy=true; drawGt();
+  try{ await FB.fs.doc('posorders/'+o.id).update({yjBack:v}); o.yjBack=v; toast(undo?'已改回未退':`已退押金 $${fmt(v.amt)}`); }
+  catch(e){ toast('儲存失敗，請再試一次'); }
+  GT.busy=false; GT.amt=''; drawGt(); drawCart(); if(T.tab==='today') render(); }
+
 /* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
 const DC={cash:'',note:'',deposit:'',yajin:'',yajinBack:'',ed:{},busy:false,doc:null,key:null,unsub:null};
 const DCF=['deposit','yajin','yajinBack','note'];
 const posYj=()=>sum(dayOrders().filter(o=>!o.void).map(o=>+o.yajin||0));
-function dcFill(){ const d=DC.doc||{}; DCF.forEach(k=>{ if(DC.ed[k]) return; DC[k]=k==='note'?(d.note||''):(+d[k]?String(+d[k]):k==='yajin'&&posYj()?String(posYj()):''); }); }
+const posYjBack=()=>sum(Object.values(T.orders).filter(o=>o.branch===BR&&!o.void&&o.yjBack&&o.yjBack.date===todayStr()).map(o=>+o.yjBack.amt||0));
+function dcFill(){ const d=DC.doc||{}; DCF.forEach(k=>{ if(DC.ed[k]) return; DC[k]=k==='note'?(d.note||''):(+d[k]?String(+d[k]):k==='yajin'&&posYj()?String(posYj()):k==='yajinBack'&&posYjBack()?String(posYjBack()):''); }); }
 function dcNum(k){ return DC[k]===''?0:Math.round(+DC[k])||0; }
 function dcExp(s){ return s.pays.cash+dcNum('yajin')-dcNum('yajinBack')-dcNum('deposit'); }
 function dcDirty(){ const d=DC.doc||{}; return DCF.some(k=>DC.ed[k]&&(k==='note'?(DC.note.trim()!==(d.note||'')):(dcNum(k)!==(+d[k]||0)))); }
@@ -956,7 +995,7 @@ function dayCloseHTML(){
       <div class="dc-diff">${dcDiffHTML()}</div>
       <label class="wide"><span class="fl">台新存款<em>從店內現金存入銀行，會從現金扣除</em></span><input class="tin num" data-dcf="deposit" type="number" inputmode="numeric" min="0" placeholder="今天沒有存款就留空" value="${esc(DC.deposit)}"></label>
       <label><span class="fl">收押金（現金）<em>不算營收，會算進店內現金${posYj()?`・收銀今天記了 $${fmt(posYj())}`:''}</em></span><input class="tin num" data-dcf="yajin" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajin)}"></label>
-      <label><span class="fl">退押金（現金）<em>從店內現金退給客人</em></span><input class="tin num" data-dcf="yajinBack" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajinBack)}"></label>
+      <label><span class="fl">退押金（現金）<em>從店內現金退給客人${posYjBack()?`・收銀今天退了 $${fmt(posYjBack())}`:''}</em></span><input class="tin num" data-dcf="yajinBack" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(DC.yajinBack)}"></label>
       <label><span class="fl">結帳人</span><input class="tin" value="${esc(W.name||'')}" disabled></label>
       <label><span class="fl">備註</span><input class="tin" data-dcf="note" id="dcNote" maxlength="120" placeholder="例：下雨、團體預約、零錢不足" value="${esc(DC.note)}"></label>
     </div>
@@ -1394,6 +1433,12 @@ document.addEventListener('click',ev=>{
   if(ev.target.id==='pickBox'){ PICK=null; drawPick(); return; }
   if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(t0(ev,'coopen')){ CO.open=true; BKP.open=!!BKP.url&&!C.cust.name&&!C.cust.phone; drawCo(); if(BKP.open) bkLoadToday(); return; }  /* 還沒填顧客：自動列出今日預約 */
+  if(ev.target.id==='gtBox'){ GT.sel=null; drawGt(); return; }
+  if(t0(ev,'gtopen')){ GT.open=!GT.open; drawCart(); return; }
+  { const b=ev.target.closest('[data-gtsel]'); if(b){ GT.sel=b.dataset.gtsel; GT.amt=''; drawGt(); return; } }
+  if(t0(ev,'gtclose')){ GT.sel=null; drawGt(); return; }
+  if(t0(ev,'gtback')){ gtBack(false); return; }
+  if(t0(ev,'gtundo')){ gtBack(true); return; }
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
   { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; } BKP.open=false; drawCart(); memLook(); return; } }
   if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
@@ -1485,6 +1530,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.id==='gtAmt'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; GT.amt=v; }
   else if(t.id==='yjIn'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.yjAmt=v; C.yjEd=true; const y=t.closest('.yj'); if(y) y.classList.toggle('miss',!yjAmt()); const ts=$('.co-f .tot span'); if(ts) ts.innerHTML='應收'+(yjAmt()?'<small class="yj-plus">＋ 押金 $'+fmt(yjAmt())+' 另收</small>':''); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='wearIn') C.wear=t.value;
   else if(t.dataset.pts){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.pts=v; drawCart(); }
