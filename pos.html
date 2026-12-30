@@ -238,6 +238,10 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 
 /* today */
 .today{display:grid;gap:16px}
+.dnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.dn-d{display:flex;align-items:center;gap:8px;font-weight:600}
+.dn-d input{width:auto}
+.dc-ban div span+span{display:block}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:16px}
 .sum div{display:grid;gap:2px}
 .sum span{font-size:13px;color:var(--ink-2)}
@@ -966,24 +970,41 @@ async function doDayClose(){
   DC.busy=false; render();
 }
 
+/* ---------- 看其他天的交易（唯讀，可補印） ---------- */
+const HD={day:null,orders:{},doc:null,loaded:false,unsub:null,dunsub:null};
+const addDay=(d,n)=>{ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()+n); return x.toLocaleDateString('sv'); };
+function subHist(d){ if(HD.day===d&&HD.unsub) return; if(HD.unsub) HD.unsub(); if(HD.dunsub) HD.dunsub(); HD.day=d; HD.orders={}; HD.doc=null; HD.loaded=false; HD.dk=null;
+  HD.unsub=FB.fs.collection('posorders').where('date','==',d).onSnapshot(snap=>{ const o={}; snap.docs.forEach(x=>{o[x.id]=x.data();}); HD.orders=o; HD.loaded=true; if(T.tab==='today') render(); },()=>{ HD.loaded=true; if(T.tab==='today') render(); }); }
+function subHistDoc(){ const k=BR+'-'+HD.day; if(HD.dk===k) return; if(HD.dunsub) HD.dunsub(); HD.dk=k; HD.doc=null;
+  HD.dunsub=FB.fs.doc('daily/'+k).onSnapshot(x=>{ HD.doc=x.exists?x.data():null; if(T.tab==='today') render(); },()=>{}); }
+const findOrder=id=>T.orders[id]||HD.orders[id];
+function dayNavHTML(d,isT){ const w='日一二三四五六'[new Date(d+'T12:00:00').getDay()];
+  return `<section class="panel dnav"><button class="btn" data-hday="-1" aria-label="前一天">‹ 前一天</button>
+    <label class="dn-d"><input class="tin num" id="hdIn" type="date" max="${todayStr()}" value="${d}"><span>（${w}）${isT?'今天':''}</span></label>
+    <button class="btn" data-hday="1" ${isT?'disabled':''} aria-label="後一天">後一天 ›</button>${isT?'':'<button class="btn primary" data-hday="0">回到今天</button>'}</section>`; }
+function histCloseHTML(){ const x=HD.doc, pc=x&&x.posClose;
+  const extra=x?[+x.deposit?`台新存款 $${fmt(+x.deposit)}`:'',+x.yajin?`收押金 $${fmt(+x.yajin)}`:'',+x.yajinBack?`退押金 $${fmt(+x.yajinBack)}`:'',x.note?'備註：'+esc(x.note):''].filter(Boolean).join('・'):'';
+  const ban=x&&x.closed?`<div class="dc-ban ok"><span class="ic">✓</span><div><b>這天已日結</b><span>${pc?`${esc(pc.by)}・${hm(pc.at)}・營收 $${fmt(pc.revenue)}・${pc.n} 筆`:`收支總覽已有這天的每日結帳${x.staff?'（'+esc(x.staff)+'）':''}`}</span>${extra?`<span>${extra}</span>`:''}</div></div>`
+    :`<div class="dc-ban no"><span class="ic">○</span><div><b>這天沒有日結紀錄</b><span>要補日結請到收支總覽的「每日結帳」</span></div></div>`;
+  return `<section class="panel dayclose dc-${x&&x.closed?'ok':'no'}"><div class="ph"><h2>日結</h2></div>${ban}</section>`; }
 function todayHTML(){
-  subDayDoc();
-  const os=dayOrders(), live=os.filter(o=>!o.void), tot=sum(live.map(o=>o.total));
+  const isT=!T.hday||T.hday>=todayStr(), d=isT?todayStr():T.hday;
+  if(isT) subDayDoc(); else { subHist(d); subHistDoc(); }
+  const os=isT?dayOrders():Object.values(HD.orders).filter(o=>o.branch===BR).sort((a,b)=>a.seq-b.seq||(a.at<b.at?-1:1)), live=os.filter(o=>!o.void), tot=sum(live.map(o=>o.total));
   const byPay=PAY.map(([k,n])=>[n,sum(live.map(o=>paysOf(o)[k]||0))]).filter(x=>x[1]);
-  const d=todayStr();
-  return `<div class="today">
+  return `<div class="today">${dayNavHTML(d,isT)}
     <section class="panel sum">
       <div class="big"><span>${+d.slice(5,7)} 月 ${+d.slice(8)} 日營收</span><b class="num">$${fmt(tot)}</b></div>
       <div><span>交易筆數</span><b class="num">${live.length}</b></div>
       <div><span>來客</span><b class="num">${sum(live.map(o=>o.people||0))} 人</b></div>
       ${byPay.map(([n,v])=>`<div><span>${n}</span><b class="num">$${fmt(v)}</b></div>`).join('')}
     </section>
-    ${dayCloseHTML()}
+    ${isT?dayCloseHTML():histCloseHTML()}
     <section class="panel orders">${os.length?os.slice().reverse().map(o=>`<div class="ord${o.void?' void':''}">
       <div><div class="no num">#${mno(o)}</div><div class="t num">${hm(o.at)}</div></div>
       <div class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}${i.note?`（${esc(i.note)}）`:''}`).join('、')}<span class="tag">${esc(payLabel(o))}</span>${o.odisc||o.items.some(i=>i.disc)?`<span class="tag">優惠 −$${fmt(sum(o.items.map(i=>i.disc||0))+(o.odisc?o.odisc.amt:0))}</span>`:''}${o.void?'<span class="tag">已作廢</span>':''}<div class="t">${esc(o.staff)}${o.cust?'・'+esc([o.cust.name,o.cust.phone].filter(Boolean).join(' ')):''}${o.note?'・'+esc(o.note):''}${o.void?`・${esc(o.void.by)} 作廢${o.void.reason?`：${esc(o.void.reason)}`:''}`:''}</div></div>
       <div class="am num">$${fmt(o.total)}</div>
-      <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn" data-rcimg="${o.id}">收據圖片</button><button class="btn danger" data-void="${o.id}">作廢</button>`}</div></div>`).join(''):'<p class="empty">今天還沒有交易</p>'}</section></div>`;
+      <div class="act">${o.void?'':`<button class="btn" data-reprint="${o.id}">補印</button><button class="btn" data-rcimg="${o.id}">收據圖片</button>${isT?`<button class="btn danger" data-void="${o.id}">作廢</button>`:''}`}</div></div>`).join(''):`<p class="empty">${isT?'今天還沒有交易':HD.loaded?'這天沒有交易':'讀取中…'}</p>`}</section></div>`;
 }
 
 function vendSetHTML(){
@@ -1357,6 +1378,7 @@ document.addEventListener('click',ev=>{
   const t=ev.target.closest('button'); if(!t) return; const d=t.dataset;
   if((d.add||d.pick!=null)&&Date.now()<DRAG.until) return;
   if(d.tab){ T.tab=d.tab; render(); scrollTo({top:0}); }
+  else if(d.hday!=null){ const n=+d.hday, cur=T.hday||todayStr(); T.hday=n?addDay(cur,n):null; if(T.hday&&T.hday>=todayStr()) T.hday=null; render(); }
   else if(d.memsel!=null){ MB.sel=d.memsel||null; MB.edit=null; if(MB.sel){ const m=(MB.list||[]).find(x=>x.key===MB.sel); memLoadHist(MB.sel,m&&m.phone); } memRender(); }
   else if(d.memsave){ memSave(d.memsave); }
   else if(d.ptsall){ const m=curMem(); C.pts=String(m?m.points||0:0); C.pts=String(ptsUse()); drawCart(); }
@@ -1413,10 +1435,10 @@ document.addEventListener('click',ev=>{
   else if(d.dt!=null){ const k=d.dt, cur=k==='_order'?C.odisc:(C.ldisc[k]||{t:'amt',v:''}), nv={t:d.t,v:cur.t===d.t?cur.v:''}; if(k==='_order') C.odisc=nv; else C.ldisc={...C.ldisc,[k]:nv}; drawCart(); const i=document.getElementById(k==='_order'?'od':'ld-'+k); if(i) i.focus(); }
   else if(d.dclear!=null){ const k=d.dclear; if(k==='_order') C.odisc={t:'amt',v:''}; else { const x={...C.ldisc}; delete x[k]; C.ldisc=x; } const o={...C.dopen}; delete o[k]; C.dopen=o; drawCart(); }
   else if(d.lopt){ const a=C.lopt[d.lopt]||[], o=d.o; C.lopt={...C.lopt,[d.lopt]:a.includes(o)?a.filter(x=>x!==o):[...a,o]}; drawCart(); }
-  else if(d.rcimg){ const o=T.orders[d.rcimg]; if(o){ RC.id=o.id; RC.url=receiptPNG(o); drawRc(); } }
+  else if(d.rcimg){ const o=findOrder(d.rcimg); if(o){ RC.id=o.id; RC.url=receiptPNG(o); drawRc(); } }
   else if(d.rcshare){ shareRc(); }
   else if(d.rcclose){ RC.id=null; drawRc(); }
-  else if(d.reprint){ const o=T.orders[d.reprint]; if(o) printReceipt(o); }
+  else if(d.reprint){ const o=findOrder(d.reprint); if(o) printReceipt(o); }
   else if(d.void) voidOrder(d.void);
   else if(d.cfg){ let v=d.v; if(v==='true'||v==='false') v=v==='true'; else if(/^\d+$/.test(v)) v=+v; CFG[d.cfg]=v; saveCfg(); render(); }
   else if(d.testprint){ printReceipt({branch:BR,date:todayStr(),seq:0,at:new Date().toISOString(),staff:W.name||'',items:[{name:'測試品項',price:100,qty:1,amt:100}],total:100,pay:'cash',paid:0},true); }
@@ -1460,6 +1482,7 @@ document.addEventListener('submit',async ev=>{
   try{ const em=emailOf(p.name,p.v); if(A.mode==='set') await FB.auth.createUserWithEmailAndPassword(em,p1); else await FB.auth.signInWithEmailAndPassword(em,p1); A.busy=false; A.name=null; applyAuth(); }
   catch(e){ const c=(e&&e.code)||''; fail(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'密碼不對':c==='auth/email-already-in-use'?'這個名字已經設定過密碼了，請直接登入':c==='auth/network-request-failed'?'網路連線失敗':'登入失敗（'+(c||'未知錯誤')+'）'); }
 });
+document.addEventListener('change',e=>{ const t=e.target; if(t.id!=='hdIn'||!t.value) return; T.hday=t.value>=todayStr()?null:t.value; render(); });
 document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.phup&&t.files&&t.files[0]){ phUpload(t.dataset.phup,t.files[0]); t.value=''; } });
 document.addEventListener('change',e=>{ const t=e.target, id=t.dataset&&(t.dataset.mwear||t.dataset.mnote); if(!id) return; const f=t.dataset.mwear?'wear':'mnote', v=t.value.trim(), o=(MB.hist||[]).find(x=>x.id===id);
   FB.fs.doc('posorders/'+id).update({[f]:v}).then(()=>{ if(o) o[f]=v; if(T.orders[id]) T.orders[id][f]=v; toast(f==='wear'?'穿著款式已儲存':'備註已儲存');
