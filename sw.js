@@ -1,12 +1,12 @@
 /* 旗跑帳本：讓手機可以「加入主畫面」、在網路不穩時先開啟畫面，並接收提醒通知 */
-const CACHE='qipao-ledger-v1798652019';
+const CACHE='qipao-ledger-v1798652570';
 const SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','ledger-icon-192.png','ledger-icon-512.png','ledger-apple-touch-icon.png','pos.html','pos.webmanifest','img/logo-qp.png','img/logo-yl.png','img/pos-icon-180.png','img/pos-icon-192.png','img/pos-icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin) return;
-  const fallback=()=>caches.match(e.request).then(r=>r||caches.match(/pos\.html$/.test(u.pathname)?'pos.html':'index.html'));
+  const fallback=()=>caches.match(e.request).then(r=>r||caches.match(/pos\.html$/.test(u.pathname)?'pos.html':/member\.html$/.test(u.pathname)?'member.html':'index.html'));
   const net=fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r;});
   /* 網路慢的時候：等 2.5 秒還沒回來，就先用上次存的畫面（新的版本會在背景存起來，下次打開就是新的） */
   const slow=new Promise(res=>setTimeout(res,2500)).then(fallback);
