@@ -182,6 +182,25 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
 .me-tabs .me-tadd{border-style:dashed}
 .cart-cust{padding:10px 16px;border-bottom:1px solid var(--rule);display:grid;gap:6px}
 .cart-cust .row2{display:flex;gap:6px}.cart-cust .tin{flex:1;min-width:0;padding:8px 10px;font-size:15px}
+.mem-chip{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px}.mem-chip:empty{display:none}
+.mem-c{color:var(--ink-2)}.mem-c b{display:inline-block;background:var(--bc,var(--wine));color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:12px}.mem-c.new{color:var(--ink-3,#8a7d72)}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.mem>p{grid-column:1/-1;margin:0}
+.mem-l,.mem-d{padding:16px;display:grid;gap:10px}.mem .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mem h2{margin:0;font-size:18px}
+.mem-hd,.mem-row{display:grid;grid-template-columns:minmax(0,1fr) 56px 84px 74px;gap:8px;align-items:center;text-align:left}
+.mem-hd{font-size:12.5px;color:var(--ink-2);padding:0 10px}.mem-list{display:grid;gap:4px;max-height:60vh;overflow:auto}
+.mem-row{background:none;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer}.mem-row.on{border-color:var(--bc,var(--wine));background:var(--soft)}
+.mr-n{display:grid;min-width:0}.mr-n small{color:var(--ink-2);font-size:12px}.mem-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.mem-st div{display:grid}.mem-st span{font-size:12.5px;color:var(--ink-2)}.mem-st b{font-size:17px}
+.mem-f{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.mem-f label{display:grid;gap:4px}.mem-f .wide{grid-column:1/-1}
+.mem-h3{margin:6px 0 0;font-size:15px}.mem-h3 small{font-weight:400;font-size:12.5px;color:var(--ink-2);margin-left:8px}.mem-o{display:grid;grid-template-columns:92px 36px minmax(0,1fr) auto;gap:6px 8px;font-size:14px;padding:8px 0;border-top:1px solid var(--rule)}
+.mo-x{grid-column:1/-1;display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}.mo-x span{font-size:13px;color:var(--ink-2)}.mo-x .tin{padding:6px 10px;font-size:14px}
+.ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ph-th{width:64px;height:64px;border-radius:8px;border:1px solid var(--rule);background:var(--soft) center/cover no-repeat;cursor:pointer;padding:0}
+.ph-add{display:grid;place-items:center;width:64px;height:64px;border-radius:8px;border:1.5px dashed var(--rule);font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.phv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:20px;gap:12px;grid-template-rows:1fr auto}.phv img{max-width:100%;max-height:80vh;border-radius:10px}.phv-b{display:flex;gap:10px}
+.co-line.pts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-start}.co-line.pts .lab{min-width:64px}.co-line.pts .hint{margin-left:auto}.mem-cfg{padding:16px;display:grid;gap:10px;grid-column:1/-1}
+.mem-wears{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}.mem-wears span{font-size:12.5px;color:var(--ink-2);margin-right:4px}.mem-wears b{font-weight:500;font-size:13.5px;background:var(--soft);border-radius:6px;padding:2px 8px}.mem-o .it{color:var(--ink-2)}.mem-o.void{opacity:.5}
+@media (max-width:820px){ .mem{grid-template-columns:1fr} .mem-st{grid-template-columns:1fr 1fr} }
+@media (max-width:560px){ .mem-hd,.mem-row{grid-template-columns:minmax(0,1fr) 48px 78px} .mem-hd>:nth-child(4),.mem-row>:nth-child(4){display:none} }
 .cart-cust .bk-btn{justify-self:start;padding:2px 6px;font-size:14px}
 .empty{color:var(--ink-3);text-align:center;padding:30px 0}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(76px,auto);column-gap:10px;row-gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
@@ -326,6 +345,7 @@ body.dragging .chip[data-cat]:not([data-cat=""]){border-style:dashed}
     <button data-tab="reg" aria-pressed="true">收銀</button>
     <button data-tab="today" aria-pressed="false">今日交易</button>
     <button data-tab="menu" aria-pressed="false" hidden>品項管理</button>
+    <button data-tab="mem" aria-pressed="false">會員中心</button>
     <button data-tab="set" aria-pressed="false">設定</button>
   </nav>
   <span class="net" id="net">連線中</span>
@@ -677,7 +697,7 @@ try{ const c=JSON.parse(localStorage.getItem('pos.staff')||'null'); if(c&&Array.
 const A={name:null,mode:'login',err:'',busy:false};
 const FB={auth:null,fs:null,unsub:null,day:null};
 const T={tab:'reg',orders:{},loaded:false};
-const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',noguest:false,note:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
+const newCart=()=>({lines:{},pay:'cash',auto:true,paid:'',split:false,sel:[],amt:{},people:'',foreign:'',returning:'',noguest:false,note:'',wear:'',pts:'',lnote:{},lopt:{},ldisc:{},dopen:{},odisc:{t:'amt',v:''},cust:{name:'',phone:'',bk:''},busy:false});
 let C=newCart();
 
 const hexOf=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -698,7 +718,17 @@ const cartLines=()=>Object.entries(C.lines).filter(([id,q])=>q>0&&ITEMS[id]).map
   return {...ITEMS[id],qty:q,gross,disc:off,dlabel:off?discLabel(d):'',amt:gross-off,note:lineNote(id),free:(C.lnote||{})[id]||''}; });
 const cartSub=()=>sum(cartLines().map(l=>l.amt));
 const orderOff=()=>discOff(cartSub(),C.odisc);
-const cartTotal=()=>cartSub()-orderOff();
+const PTS={per:100,val:1,on:true};  /* 點數規則：misc/posmember {per:每消費多少元得 1 點, val:1 點折多少元, on} */
+const curMem=()=>{ const k=memKey(C.cust.phone); return k&&MB.cache&&MB.cache[k]?MB.cache[k]:null; };
+const ptsUse=()=>{ const m=curMem(); if(!PTS.on||!m) return 0; const have=Math.max(0,m.points||0), u=Math.max(0,Math.floor(+C.pts||0)); return Math.min(u,have,Math.floor((cartSub()-orderOff())/PTS.val)); };
+const ptsOff=()=>ptsUse()*PTS.val;
+const cartTotal=()=>cartSub()-orderOff()-ptsOff();
+function ptsRowHTML(){ const m=curMem(); if(!PTS.on||!memKey(C.cust.phone)) return '';
+  const earn=ptsEarn(cartTotal());
+  if(!m) return `<div class="co-line pts"><span class="lab">點數</span><span class="hint">新會員，這筆可得 ${earn} 點</span></div>`;
+  const have=Math.max(0,m.points||0);
+  return `<div class="co-line pts"><span class="lab">點數</span><span>現有 <b class="num">${have}</b> 點</span>${have?`<input class="tin num" id="ptsIn" data-pts="1" type="text" inputmode="numeric" placeholder="用幾點" value="${esc(C.pts)}" style="width:86px"><button class="lopt" data-ptsall="1">全部折抵</button>`:''}<span class="hint">${ptsOff()?`折 $${fmt(ptsOff())}・`:''}這筆可得 ${earn} 點</span></div>`; }
+const ptsEarn=t=>PTS.on&&PTS.per>0?Math.floor(Math.max(0,t)/PTS.per):0;
 const cartQty=()=>sum(cartLines().map(l=>l.qty));
 const peopleOf=()=>C.noguest?0:Math.max(0,parseInt(C.people,10)||0);
 const GUESTS=['people'];  /* 只有人數必填；外國旅客、回流客選填，空白算 0 */
@@ -735,6 +765,7 @@ function render(){
   document.body.classList.toggle('tab-menu',T.tab==='menu'); document.body.dataset.br=BR;
   if(T.tab==='today') $('#main').innerHTML=todayHTML();
   else if(T.tab==='set') $('#main').innerHTML=setHTML();
+  else if(T.tab==='mem') $('#main').innerHTML=memHTML();
   else if(T.tab==='menu') $('#main').innerHTML=canEdit()?menuEditHTML()+(BR===VEND_BR?vendSetHTML():''):'<p class="empty">只有妃妃和郁雯可以改品項</p>';
   else { $('#main').innerHTML=`<div class="reg"><section class="panel menu">${menuHTML()}</section><aside class="panel cart" id="cart">${cartHTML()}</aside></div>`; }
 }
@@ -785,14 +816,14 @@ const qinW=v=>`width:${Math.max(44,String(v).length*10+22)}px`;  /* 數量格依
 function cartHTML(){  /* 右邊只放品項和合計；按「結帳」跳出結帳視窗 */
   const ls=cartLines(), tot=cartTotal();
   return `<div class="cart-h"><h2>今日第 ${nextSeq()} 筆</h2><span class="cart-clk"><span class="hint num" id="cartClock">${clockStr()}</span>${ls.length?'<button class="btn ghost" data-clear="1">清除</button>':''}</span></div>
-  <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>
+  <div class="cart-cust"><div class="row2"><input class="tin" id="cartName" data-cust="name" maxlength="40" placeholder="客人姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="cartPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>
     ${BKP.url?`<button class="btn ghost bk-btn" data-bkopen="1">${BKP.open&&!CO.open?'收起今日預約':'今日預約'}</button>`:''}${CO.open?'':bkPickHTML()}</div>
   <div class="cart-body">
     ${ls.length?ls.map(l=>`<div class="line"><div class="ln-main"><div class="n" title="${esc(l.name)}">${esc(l.name)}</div><div class="u num">$${fmt(l.price)}</div></div><div class="ln-x"><input class="tin lnote" id="ln-${esc(l.id)}" data-lnote="${esc(l.id)}" maxlength="60" placeholder="${optsOf(l.opts).length?'其他備註':'備註'}" autocomplete="off" value="${esc(l.free)}">${optsOf(l.opts).length?`<div class="lopts">${optsOf(l.opts).map(x=>`<button class="lopt" data-lopt="${esc(l.id)}" data-o="${esc(x)}" aria-pressed="${(C.lopt[l.id]||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>
       <div class="step"><button data-qty="${l.id}" data-d="-1" aria-label="減少">−</button><input class="num qin" type="text" inputmode="numeric" pattern="[0-9]*" data-qin="${l.id}" value="${l.qty}" style="${qinW(l.qty)}" aria-label="數量"><button data-qty="${l.id}" data-d="1" aria-label="增加">+</button></div>
       <div class="amt num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</div></div>`).join(''):'<p class="empty">點左邊的品項加入</p>'}
   </div>
-  <div class="cart-f">${orderOff()?`<div class="tot sub"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}<div class="tot"><span>合計 ${ls.length?cartQty()+' 件':''}</span><b class="num">$${fmt(tot)}</b></div>
+  <div class="cart-f">${orderOff()?`<div class="tot sub"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}${ptsOff()?`<div class="tot sub"><span>點數折抵 ${ptsUse()} 點</span><span class="num">−$${fmt(ptsOff())}</span></div>`:''}<div class="tot"><span>合計 ${ls.length?cartQty()+' 件':''}</span><b class="num">$${fmt(tot)}</b></div>
     <button class="btn primary go" data-coopen="1" ${ls.length?'':'disabled'}>結帳</button></div>`;
 }
 /* 今日預約：用收支總覽「資料管理」設定的預約日曆連結（misc/booking.url），帶入顧客姓名、電話 */
@@ -830,10 +861,12 @@ function coHTML(){
   <div class="pick-h"><div><span class="hint">${esc(B[BR].name)}・今日第 ${nextSeq()} 筆（單號 ${esc(B[BR].prefix)}${todayStr().replace(/-/g,"").slice(2,6)}-${pad(nextNo()).padStart(3,"0")}）</span><b>結帳</b></div><button class="btn" data-coclose="1">返回</button></div>
   <div class="co-body">
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">顧客</span>${BKP.url?`<button class="btn ghost" style="padding:2px 6px;font-size:14px" data-bkopen="1">${BKP.open?'收起今日預約':'今日預約'}</button>`:''}</div>
-      <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div>${bkPickHTML()}</div>
+      <div class="row2"><input class="tin" id="custName" data-cust="name" maxlength="40" placeholder="姓名" autocomplete="off" value="${esc(C.cust.name)}"><input class="tin num" id="custPhone" data-cust="phone" maxlength="20" inputmode="tel" placeholder="電話" autocomplete="off" value="${esc(C.cust.phone)}"></div><div class="mem-chip">${memChipHTML()}</div>${bkPickHTML()}
+      <div class="row2"><span class="lab" style="white-space:nowrap">穿著款式</span><input class="tin" id="wearIn" maxlength="60" placeholder="例：銅款旗袍・墨綠" autocomplete="off" value="${esc(C.wear)}"></div></div>
     <div class="sec co-lines">${ls.map(l=>`<div class="co-item"><span class="ci-n" title="${esc(l.name)}">${esc(l.name)}</span><span class="ci-q"><span class="hint">×</span><input class="num qin" type="text" inputmode="numeric" pattern="[0-9]*" data-qin="${l.id}" value="${l.qty}" style="${qinW(l.qty)}" aria-label="數量"></span><span class="ci-a num">${l.disc?`<s class="was">$${fmt(l.gross)}</s>`:''}$${fmt(l.amt)}</span>
       <div class="ci-x">${l.note?`<span class="hint ci-note">備註：${esc(l.note)}</span>`:''}${discUI('ld-'+l.id,l.id,C.ldisc[l.id],C.dopen[l.id]||l.disc)}${l.disc?`<span class="hint">−$${fmt(l.disc)}</span>`:''}</div></div>`).join('')}
       <div class="co-line"><span class="lab">整筆優惠</span>${discUI('od','_order',C.odisc,C.dopen._order||orderOff())}</div>
+      ${ptsRowHTML()}
       ${orderOff()?`<div class="co-line"><span>小計</span><span class="num">$${fmt(cartSub())}</span></div><div class="co-line"><span>整筆優惠 ${esc(discLabel(C.odisc))}</span><span class="num">−$${fmt(orderOff())}</span></div>`:''}
       <div class="co-line co-tot"><span>合計 ${cartQty()} 件</span><b class="num">$${fmt(tot)}</b></div></div>
     <div class="sec"><div class="row2" style="justify-content:space-between"><span class="lab">來客 <button class="ng-btn" data-noguest="1" aria-pressed="${!!C.noguest}">${C.noguest?'✓ ':''}非體驗不計算人數</button></span></div><div class="cnts"${C.noguest?' hidden':''}>
@@ -1078,7 +1111,7 @@ function receiptHTML(o,test){
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
     <table style="width:100%;border-collapse:collapse;font-size:1em">${items}</table>
     <hr style="border:0;border-top:2px dashed #000;margin:8px 0">
-    <table style="width:100%;border-collapse:collapse">${o.odisc?row('小計',`$${fmt(o.sub)}`)+row(`整筆優惠 ${esc(o.odisc.label||'')}`,`−$${fmt(o.odisc.amt)}`):''}${row('<b>合計</b>',`<b>$${fmt(o.total)}</b>`,'font-size:1.25em')}${o.pays&&Object.keys(o.pays).length>1?PAY.filter(([k])=>o.pays[k]).map(([k,n])=>row(n,`$${fmt(o.pays[k])}`)).join(''):row('付款方式',esc(payLabel(o)))}${cashRow}</table>
+    <table style="width:100%;border-collapse:collapse">${o.odisc?row('小計',`$${fmt(o.sub)}`)+row(`整筆優惠 ${esc(o.odisc.label||'')}`,`−$${fmt(o.odisc.amt)}`):''}${o.pts&&o.pts.off?row(`點數折抵 ${o.pts.used} 點`,`−$${fmt(o.pts.off)}`):''}${row('<b>合計</b>',`<b>$${fmt(o.total)}</b>`,'font-size:1.25em')}${o.pays&&Object.keys(o.pays).length>1?PAY.filter(([k])=>o.pays[k]).map(([k,n])=>row(n,`$${fmt(o.pays[k])}`)).join(''):row('付款方式',esc(payLabel(o)))}${cashRow}${o.pts&&o.pts.earn?row('本次獲得點數',`${o.pts.earn} 點`):''}</table>
     ${CFG.foot?`<div style="text-align:center;margin-top:12px">${esc(CFG.foot)}</div>`:''}
     <div style="text-align:center;font-size:.75em;margin-top:6px">此為收據，非統一發票</div></div>`;
 }
@@ -1100,9 +1133,11 @@ function receiptPNG(o){
   o.items.forEach(i=>row(i.name,`$${fmt(i.amt)}`,24,{sub:[`$${fmt(i.price)} × ${i.qty}`,...(i.disc?[`優惠 ${i.dlabel||''} −$${fmt(i.disc)}`]:[]),...(i.note?[i.note]:[])]}));
   hr();
   if(o.odisc){ row('小計',`$${fmt(o.sub)}`,22); row(`整筆優惠 ${o.odisc.label||''}`,`−$${fmt(o.odisc.amt)}`,22); }
+  if(o.pts&&o.pts.off) row(`點數折抵 ${o.pts.used} 點`,`−$${fmt(o.pts.off)}`,22);
   row('合計',`$${fmt(o.total)}`,30,{b:true});
   if(o.pays&&Object.keys(o.pays).length>1) PAY.filter(([k])=>o.pays[k]).forEach(([k,n])=>row(n,`$${fmt(o.pays[k])}`,22)); else row('付款方式',payLabel(o),22);
   if(o.pay==='cash'&&o.paid){ row('收現金',`$${fmt(o.paid)}`,22); row('找零',`$${fmt(o.paid-o.total)}`,22); }
+  if(o.pts&&o.pts.earn) row('本次獲得點數',`${o.pts.earn} 點`,22);
   if(o.void) text('（此筆已作廢）',22,{b:true,align:'center'});
   y+=10; if(CFG.foot) text(CFG.foot,22,{align:'center'});
   text('此為收據，非統一發票',16,{align:'center'}); y+=P-6;
@@ -1133,6 +1168,88 @@ function printHTML(html,drawer,test){
   location.href='starpassprnt://v1/print/nopreview?'+q.toString();
 }
 
+/* ---------- 會員：members/{電話數字}，結帳時用電話自動累計 ---------- */
+const MB={cache:{},list:null,err:'',q:'',sel:null,hist:null,edit:null,busy:false,unsub:null,t:null};
+const memKey=p=>{ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('886')) d='0'+d.slice(3); return d.length>=8?d:''; };
+const md2=iso=>{ if(!iso) return ''; const d=new Date(iso); return `${d.getMonth()+1}/${d.getDate()}`; };
+function memLook(){ clearTimeout(MB.t); const k=memKey(C.cust.phone); if(!k){ memDraw(); return; }
+  if(k in MB.cache){ memDraw(); return; }
+  MB.t=setTimeout(()=>{ FB.fs.doc('members/'+k).get().then(d=>{ MB.cache[k]=d.exists?d.data():null; memDraw(); },()=>{ MB.cache[k]=undefined; }); },350); }
+function memChipHTML(){ const k=memKey(C.cust.phone); if(!k||!(k in MB.cache)||MB.cache[k]===undefined) return '';
+  const m=MB.cache[k];
+  if(!m) return `<span class="mem-c new">新客人・結帳後自動加入會員</span>`;
+  const nm=(m.name||'').trim(), fill=nm&&!C.cust.name.trim()?`<button class="lopt" data-memfill="${esc(k)}">帶入 ${esc(nm)}</button>`:'';
+  return `<span class="mem-c"><b>會員</b>${nm?esc(nm)+'・':''}來店 ${m.visits||0} 次・累計 $${fmt(m.spent||0)}${PTS.on?`・${m.points||0} 點`:''}${m.lastAt?'・上次 '+md2(m.lastAt):''}${m.lastWear?'・上次穿 '+esc(m.lastWear):''}</span>${fill}`; }
+function memDraw(){ document.querySelectorAll('.mem-chip').forEach(e=>{ e.innerHTML=memChipHTML(); }); }
+function memAfterSale(o,sign){ const c=o.cust, k=c&&memKey(c.phone); if(!k) return;
+  const FV=firebase.firestore.FieldValue, old=MB.cache[k], inc=(f,n)=>FV&&FV.increment?FV.increment(n):((old&&old[f])||0)+n;
+  const pe=o.pts?(o.pts.earn||0)-(o.pts.used||0):0;
+  const d=sign>0?{phone:k,...(pe?{points:inc('points',pe)}:{}),lastAt:o.at,lastBranch:o.branch,visits:inc('visits',1),spent:inc('spent',o.total),updatedAt:new Date().toISOString(),...(c.name?{name:c.name}:{}),...(o.wear?{lastWear:o.wear}:{}),...(old?{}:{firstAt:o.at,firstBranch:o.branch})}
+    :{visits:inc('visits',-1),spent:inc('spent',-o.total),...(pe?{points:inc('points',-pe)}:{}),updatedAt:new Date().toISOString()};
+  FB.fs.doc('members/'+k).set(d,{merge:true}).then(()=>{ delete MB.cache[k]; },e=>{ if(e&&e.code==='permission-denied') toast('會員沒有存到：Firebase 規則需要開放 members',4000); }); }
+function subMembers(){ if(!MB.cfgUnsub&&FB.fs) MB.cfgUnsub=FB.fs.doc('misc/posmember').onSnapshot(d=>{ const v=d.exists?d.data():{}; PTS.per=+v.per>0?+v.per:100; PTS.val=+v.val>0?+v.val:1; PTS.on=v.on!==false; if(T.tab==='mem') memRender(); },()=>{});
+  if(MB.unsub||!FB.fs) return;
+  MB.unsub=FB.fs.collection('members').orderBy('lastAt','desc').limit(500).onSnapshot(sn=>{ MB.list=sn.docs.map(d=>({key:d.id,...d.data()})); MB.err=''; if(T.tab==='mem') memRender(); },
+    e=>{ MB.err=e&&e.code==='permission-denied'?'沒有讀取會員的權限：Firebase 規則需要開放 members':'讀取會員失敗'; MB.list=[]; if(T.tab==='mem') memRender(); }); }
+function memRender(){ const a=document.activeElement, f=a&&a.id, v=f==='memQ'; $('#main').innerHTML=memHTML(); if(v){ const i=$('#memQ'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }
+function memLoadHist(k,phone){ MB.hist=null;
+  const qs=[FB.fs.collection('posorders').where('cust.key','==',k).get()]; if(phone&&phone!==k) qs.push(FB.fs.collection('posorders').where('cust.phone','==',phone).get()); qs.push(FB.fs.collection('posorders').where('cust.phone','==',k).get());
+  Promise.all(qs.map(q=>q.catch(()=>({docs:[]})))).then(rs=>{ if(MB.sel!==k) return; const m={}; rs.forEach(r=>r.docs.forEach(d=>{ m[d.id]={id:d.id,...d.data()}; })); MB.hist=Object.values(m).sort((a,b)=>a.at<b.at?1:-1); if(T.tab==='mem') memRender(); }); }
+function memHTML(){ subMembers();
+  const q=MB.q.trim().toLowerCase(), qd=q.replace(/\D/g,''), list=(MB.list||[]).filter(m=>!q||(m.name||'').toLowerCase().includes(q)||(qd&&m.key.includes(qd)));
+  const sel=MB.sel&&(MB.list||[]).find(m=>m.key===MB.sel);
+  const row=m=>`<button class="mem-row${m.key===MB.sel?' on':''}" data-memsel="${esc(m.key)}"><span class="mr-n">${esc(m.name||'（沒有姓名）')}<small class="num">${esc(m.key)}</small></span><span class="num">${m.visits||0} 次</span><span class="num">$${fmt(m.spent||0)}</span><span class="hint">${m.lastAt?md2(m.lastAt):''}${m.lastBranch&&B[m.lastBranch]?' '+esc(B[m.lastBranch].short):''}</span></button>`;
+  const det=sel?`<section class="panel mem-d"><div class="ph"><h2>${esc(sel.name||'（沒有姓名）')}</h2><button class="btn" data-memsel="">關閉</button></div>
+    <div class="mem-st"><div><span>電話</span><b class="num">${esc(sel.key)}</b></div><div><span>來店</span><b class="num">${sel.visits||0} 次</b></div><div><span>累計消費</span><b class="num">$${fmt(sel.spent||0)}</b></div>${PTS.on?`<div><span>點數</span><b class="num">${sel.points||0} 點</b></div>`:''}<div><span>第一次</span><b class="num">${sel.firstAt?new Date(sel.firstAt).toLocaleDateString("sv"):"—"}</b></div></div>
+    <div class="mem-f"><label><span class="fl">姓名</span><input class="tin" id="memName" maxlength="40" value="${esc(MB.edit?MB.edit.name:sel.name||'')}"></label><label><span class="fl">生日</span><input class="tin" id="memBday" type="date" value="${esc(MB.edit?MB.edit.bday:sel.bday||'')}"></label><label class="wide"><span class="fl">備註</span><input class="tin" id="memNote" maxlength="120" placeholder="例：喜歡淺色旗袍、對花粉過敏" value="${esc(MB.edit?MB.edit.note:sel.note||'')}"></label>
+      ${PTS.on&&isBossPos()?`<div class="wide row2"><span class="fl" style="white-space:nowrap">調整點數</span><input class="tin num" id="ptsAdj" type="text" inputmode="numeric" placeholder="例：+20 或 -5" style="max-width:140px"><button class="btn" data-ptsadj="${esc(sel.key)}">調整</button></div>`:''}
+      <div class="wide row2" style="justify-content:flex-end"><button class="btn primary" data-memsave="${esc(sel.key)}" ${MB.busy?'disabled':''}>${MB.busy?'儲存中…':'儲存'}</button></div></div>
+    ${(()=>{ const w=[...new Set((MB.hist||[]).filter(o=>!o.void&&o.wear).map(o=>o.wear))]; return w.length?`<p class="mem-wears"><span>穿過的款式</span>${w.map(x=>`<b>${esc(x)}</b>`).join('')}</p>`:''; })()}<h3 class="mem-h3">消費紀錄<small>穿著款式和備註打完會自動儲存</small></h3>${MB.hist==null?'<p class="hint">讀取中…</p>':MB.hist.length?MB.hist.map(o=>`<div class="mem-o${o.void?' void':''}"><span class="num">${esc(o.date||'')}</span><span>${esc(B[o.branch]?B[o.branch].short:'')}</span><span class="it">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('、')}${o.void?'（已作廢）':''}</span><b class="num">$${fmt(o.total)}</b>
+      <div class="mo-x"><span>穿著照片</span><div class="ph-row">${(o.photos||[]).map(pid=>`<button class="ph-th" data-photo="${esc(pid)}" data-ord="${esc(o.id)}" style="background-image:url('${phURL(pid)}')" aria-label="看照片"></button>`).join('')}<label class="ph-add">＋ 照片<input type="file" accept="image/*" data-phup="${esc(o.id)}" hidden></label></div></div><label class="mo-x"><span>穿著款式</span><input class="tin" data-mwear="${esc(o.id)}" maxlength="60" placeholder="例：銅款旗袍・墨綠" value="${esc(o.wear||'')}"></label><label class="mo-x"><span>備註</span><input class="tin" data-mnote="${esc(o.id)}" maxlength="200" placeholder="例：拍照喜歡側臉、下次想試短版" value="${esc(o.mnote||'')}"></label></div>`).join(''):'<p class="hint">還沒有消費紀錄</p>'}</section>`:'';
+  return `<div class="mem">${MB.err?`<p class="panel" style="padding:14px 16px;color:var(--neg)">${esc(MB.err)}</p>`:''}
+    <section class="panel mem-l"><div class="ph"><h2>會員中心</h2><span class="hint">${MB.list?MB.list.length+' 位':'讀取中…'}</span></div>
+      <input class="tin" id="memQ" placeholder="搜尋姓名或電話" value="${esc(MB.q)}" autocomplete="off">
+      <p class="hint" style="margin:0">結帳時有填電話的客人會自動成為會員，來店次數和消費自動累計。</p>
+      <div class="mem-hd"><span>姓名／電話</span><span>來店</span><span>累計</span><span>上次</span></div>
+      <div class="mem-list">${list.length?list.map(row).join(''):`<p class="empty">${MB.list?(q?'找不到符合的會員':'還沒有會員'):'讀取中…'}</p>`}</div>
+      ${isBossPos()?`<button class="btn ghost" data-memrebuild="1" ${MB.busy?'disabled':''}>從過去的交易重新計算會員</button>`:''}</section>${det}
+    ${isBossPos()?`<section class="panel mem-cfg"><div class="ph"><h2>集點規則</h2></div><div class="row2" style="flex-wrap:wrap;gap:8px"><span>每消費 $</span><input class="tin num" id="ptsPer" type="text" inputmode="numeric" value="${PTS.per}" style="width:90px"><span>得 1 點，1 點折 $</span><input class="tin num" id="ptsVal" type="text" inputmode="numeric" value="${PTS.val}" style="width:70px"><label class="row2" style="gap:6px"><input type="checkbox" id="ptsOn" ${PTS.on?'checked':''}>開啟集點</label><button class="btn primary" data-ptscfg="1">儲存規則</button></div><p class="hint" style="margin:0">點數用折抵後實付金額計算。作廢會把得到和用掉的點數退回。</p></section>`:''}</div>`; }
+async function ptsSaveCfg(){ const per=Math.round(+$('#ptsPer').value), val=Math.round(+$('#ptsVal').value), on=$('#ptsOn').checked; if(!(per>0)||!(val>0)){ toast('請填大於 0 的數字'); return; }
+  try{ await FB.fs.doc('misc/posmember').set({per,val,on,by:W.name,at:new Date().toISOString()},{merge:true}); toast('集點規則已儲存'); }catch(e){ toast('儲存失敗',3000); } }
+async function memAdjPts(k){ const v=parseInt(($('#ptsAdj').value||'').replace(/[^0-9+-]/g,''),10); if(!v){ toast('請填要加或減的點數，例如 +20 或 -5'); return; }
+  const FV=firebase.firestore.FieldValue, m=(MB.list||[]).find(x=>x.key===k)||{};
+  try{ await FB.fs.doc('members/'+k).set({points:FV&&FV.increment?FV.increment(v):(m.points||0)+v,ptsAdj:FV&&FV.increment?FV.increment(v):(m.ptsAdj||0)+v,updatedAt:new Date().toISOString()},{merge:true}); delete MB.cache[k]; toast(`已${v>0?'加':'扣'} ${Math.abs(v)} 點`); }catch(e){ toast('調整失敗',3000); } }
+/* 穿著照片：壓縮成 JPEG 存在 wearphotos/{id}（跟收支總覽的收據照片一樣存 Firestore） */
+const PH={}, PHq=new Set(), PHV={id:null}, GIF1='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const phURL=id=>{ if(PH[id]) return PH[id]; if(FB.fs&&!PHq.has(id)){ PHq.add(id); FB.fs.doc('wearphotos/'+id).get().then(d=>{ if(d.exists){ PH[id]=d.data().data; if(T.tab==='mem') memRender(); } }).catch(()=>{}); } return GIF1; };
+async function phShrink(file,max,q){ const img=await createImageBitmap(file), k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); }
+async function phUpload(oid,file){ toast('照片上傳中…');
+  try{ let url=await phShrink(file,1280,.72); if(url.length>900000) url=await phShrink(file,900,.6); if(url.length>1000000){ toast('照片太大，請再拍一次'); return; }
+    const id='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), o=(MB.hist||[]).find(x=>x.id===oid);
+    await FB.fs.doc('wearphotos/'+id).set({data:url,order:oid,member:MB.sel||'',by:W.name||'',at:new Date().toISOString()});
+    await FB.fs.doc('posorders/'+oid).update({photos:firebase.firestore.FieldValue.arrayUnion(id)});
+    PH[id]=url; if(o) o.photos=[...(o.photos||[]),id]; toast('照片已儲存'); memRender(); }
+  catch(e){ toast(e&&e.code==='permission-denied'?'沒有權限：Firebase 規則需要開放 wearphotos':'照片上傳失敗，請再試一次',4000); } }
+async function phDelete(id,oid){ if(!confirm('刪除這張照片？')) return; const o=(MB.hist||[]).find(x=>x.id===oid);
+  try{ await FB.fs.doc('posorders/'+oid).update({photos:(o&&o.photos||[]).filter(x=>x!==id)}); FB.fs.doc('wearphotos/'+id).delete().catch(()=>{}); if(o) o.photos=o.photos.filter(x=>x!==id); PHV.id=null; drawPhv(); memRender(); toast('照片已刪除'); }catch(e){ toast('刪除失敗',3000); } }
+function drawPhv(){ let el=$('#phvBox'); if(!PHV.id){ if(el) el.remove(); return; } const oid=(MB.hist||[]).find(o=>(o.photos||[]).includes(PHV.id)); const h=`<div class="phv"><img src="${PH[PHV.id]||GIF1}" alt="穿著照片"><div class="phv-b"><button class="btn danger" data-phdel="${esc(PHV.id)}" data-ord="${esc(oid?oid.id:'')}">刪除照片</button><button class="btn" data-phclose="">關閉</button></div></div>`;
+  if(!el){ document.body.insertAdjacentHTML('beforeend',`<div id="phvBox">${h}</div>`); } else el.innerHTML=h; }
+const isBossPos=()=>['妃妃','郁雯'].includes(W.name);
+async function memRebuild(){ if(!confirm('用所有交易紀錄重新計算每位會員的來店次數和累計消費？（姓名、生日、備註不會被改）')) return; MB.busy=true; memRender();
+  try{ const sn=await FB.fs.collection('posorders').get(), agg={};
+    sn.docs.forEach(d=>{ const o=d.data(), k=o.cust&&memKey(o.cust.phone); if(!k||o.void) return; const a=agg[k]=agg[k]||{phone:k,visits:0,spent:0,points:0,firstAt:o.at,firstBranch:o.branch,lastAt:o.at,lastBranch:o.branch,name:''};
+      a.visits++; a.spent+=o.total||0; if(o.pts) a.points+=(o.pts.earn||0)-(o.pts.used||0); if(o.at<a.firstAt){ a.firstAt=o.at; a.firstBranch=o.branch; } if(o.at>=a.lastAt){ a.lastAt=o.at; a.lastBranch=o.branch; if(o.cust.name) a.name=o.cust.name; } else if(!a.name&&o.cust.name) a.name=o.cust.name; });
+    const lw={}; sn.docs.map(d=>d.data()).filter(o=>o.cust&&memKey(o.cust.phone)&&!o.void&&o.wear).sort((a,b)=>a.at<b.at?-1:1).forEach(o=>{ lw[memKey(o.cust.phone)]=o.wear; }); const o_lw=k=>lw[k];
+    const ks=Object.keys(agg), have=new Set((MB.list||[]).map(m=>m.key));
+    for(let i=0;i<ks.length;i+=400){ const b=FB.fs.batch(); ks.slice(i,i+400).forEach(k=>{ const a=agg[k], cur=(MB.list||[]).find(m=>m.key===k); if(cur&&cur.name) delete a.name; a.points=Math.max(0,a.points+((cur&&cur.ptsAdj)||0)); if(o_lw(k)) a.lastWear=o_lw(k); b.set(FB.fs.doc('members/'+k),{...a,updatedAt:new Date().toISOString()},{merge:true}); }); await b.commit(); }
+    toast(`已重新計算 ${ks.length} 位會員${ks.filter(k=>!have.has(k)).length?`（新增 ${ks.filter(k=>!have.has(k)).length} 位）`:''}`); }
+  catch(e){ toast(e&&e.code==='permission-denied'?'沒有權限：Firebase 規則需要開放 members':'重新計算失敗',4000); }
+  MB.busy=false; memRender(); }
+async function memSave(k){ const e={name:($('#memName').value||'').trim(),bday:$('#memBday').value||'',note:($('#memNote').value||'').trim()}; MB.busy=true; memRender();
+  try{ await FB.fs.doc('members/'+k).set({...e,updatedAt:new Date().toISOString()},{merge:true}); MB.edit=null; delete MB.cache[k]; toast('會員資料已儲存'); }
+  catch(x){ toast(x&&x.code==='permission-denied'?'沒有權限：Firebase 規則需要開放 members':'儲存失敗',4000); }
+  MB.busy=false; memRender(); }
+
 /* ---------- 結帳 ---------- */
 async function checkout(){
   const ls=cartLines(); if(!ls.length||C.busy) return;
@@ -1145,15 +1262,15 @@ async function checkout(){
   const o={id,branch:BR,date,month:date.slice(0,7),seq,mno:no,at:now.toISOString(),
     items:ls.map(l=>({id:l.id,name:l.name,cat:l.cat,price:l.price,qty:l.qty,amt:l.amt,...(l.note.trim()?{note:l.note.trim()}:{}),...(l.disc?{gross:l.gross,disc:l.disc,dlabel:l.dlabel}:{})})),
     ...(orderOff()?{sub:cartSub(),odisc:{amt:orderOff(),label:discLabel(C.odisc)}}:{}),
-    total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.noguest?0:Math.max(0,parseInt(C.foreign,10)||0),returning:C.noguest?0:Math.max(0,parseInt(C.returning,10)||0),...(C.noguest?{noguest:true}:{}),cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||''}:null,
-    note:C.note.trim(),staff:W.name,by:W.uid,void:null};
+    total:tot,pay:C.split?'split':C.pay,pays,paid,people:peopleOf(),foreign:C.noguest?0:Math.max(0,parseInt(C.foreign,10)||0),returning:C.noguest?0:Math.max(0,parseInt(C.returning,10)||0),...(C.noguest?{noguest:true}:{}),cust:(C.cust.name.trim()||C.cust.phone.trim())?{name:C.cust.name.trim(),phone:C.cust.phone.trim(),bk:C.cust.bk||'',...(memKey(C.cust.phone)?{key:memKey(C.cust.phone)}:{})}:null,
+    note:C.note.trim(),...(C.wear.trim()?{wear:C.wear.trim()}:{}),...(memKey(C.cust.phone)&&PTS.on?{pts:{used:ptsUse(),off:ptsOff(),earn:ptsEarn(tot)}}:{}),staff:W.name,by:W.uid,void:null};
   C.busy=true; drawCart();
   /* 沒有網路時 Firestore 會先存在這台 iPad，連線後自動上傳；不讓結帳卡住 */
   const w=FB.fs.doc('posorders/'+id).set(o);
   const r=await Promise.race([w.then(()=>'ok',e=>e),new Promise(res=>setTimeout(()=>res('later'),2500))]);
   if(r!=='ok'&&r!=='later'){ C.busy=false; drawCart(); toast(r&&r.code==='permission-denied'?'沒有寫入權限：Firebase 規則需要開放 posorders':'結帳失敗，請再試一次',4000); return; }
   T.orders[id]=o; MO.map=null; C=newCart(); CO.open=false; drawCo(); render();
-  ylRecordSale(o,ls); markDuty();
+  ylRecordSale(o,ls); markDuty(); memAfterSale(o,1);
   toast(`第 ${no} 號 $${fmt(tot)} 結帳完成${r==='later'?'（離線，連線後會自動上傳）':''}`);
   if(CFG.auto) printReceipt(o);
 }
@@ -1161,7 +1278,7 @@ async function voidOrder(id){
   const o=T.orders[id]; if(!o||o.void) return;
   let why=''; while(!why){ const r=prompt(`作廢第 ${mno(o)} 號 $${fmt(o.total)}\n請填寫作廢原因：`,''); if(r===null) return; why=r.trim(); if(!why) alert('一定要填作廢原因才能作廢'); }
   const v={by:W.name,at:new Date().toISOString(),reason:why.slice(0,100)};
-  try{ await FB.fs.doc('posorders/'+id).update({void:v}); o.void=v; render(); toast(`第 ${mno(o)} 號已作廢`); ylVoidSale(o); }
+  try{ await FB.fs.doc('posorders/'+id).update({void:v}); o.void=v; render(); toast(`第 ${mno(o)} 號已作廢`); ylVoidSale(o); memAfterSale(o,-1); }
   catch(e){ toast('作廢失敗'); }
 }
 
@@ -1232,13 +1349,24 @@ document.addEventListener('click',ev=>{
   if(ev.target.id==='coBox'){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(t0(ev,'coopen')){ CO.open=true; BKP.open=!!BKP.url&&!C.cust.name&&!C.cust.phone; drawCo(); if(BKP.open) bkLoadToday(); return; }  /* 還沒填顧客：自動列出今日預約 */
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
-  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; } BKP.open=false; drawCart(); return; } }
+  { const b=ev.target.closest('[data-bkpick]'); if(b){ const k=(BKP.list||[]).find(x=>x.id===b.dataset.bkpick); if(k){ C.cust={name:k.name,phone:k.phone,bk:k.id}; } BKP.open=false; drawCart(); memLook(); return; } }
   if(t0(ev,'coclose')){ if(!C.busy){ CO.open=false; BKP.open=false; drawCart(); } return; }
   if(ev.target.id==='rcBox'){ RC.id=null; drawRc(); return; }
   if(ev.target.id==='whoBox'){ WHO.open=false; drawWho(); return; }
+  if(ev.target.classList&&ev.target.classList.contains('phv')){ PHV.id=null; drawPhv(); return; }
   const t=ev.target.closest('button'); if(!t) return; const d=t.dataset;
   if((d.add||d.pick!=null)&&Date.now()<DRAG.until) return;
   if(d.tab){ T.tab=d.tab; render(); scrollTo({top:0}); }
+  else if(d.memsel!=null){ MB.sel=d.memsel||null; MB.edit=null; if(MB.sel){ const m=(MB.list||[]).find(x=>x.key===MB.sel); memLoadHist(MB.sel,m&&m.phone); } memRender(); }
+  else if(d.memsave){ memSave(d.memsave); }
+  else if(d.ptsall){ const m=curMem(); C.pts=String(m?m.points||0:0); C.pts=String(ptsUse()); drawCart(); }
+  else if(d.ptsadj){ memAdjPts(d.ptsadj); }
+  else if(d.ptscfg){ ptsSaveCfg(); }
+  else if(d.photo){ PHV.id=d.photo; drawPhv(); }
+  else if(d.phclose!=null){ PHV.id=null; drawPhv(); }
+  else if(d.phdel){ phDelete(d.phdel,d.ord); }
+  else if(d.memrebuild){ memRebuild(); }
+  else if(d.memfill){ const m=MB.cache[d.memfill]; if(m&&m.name){ C.cust={...C.cust,name:m.name}; ['#cartName','#custName'].forEach(s=>{ const i=$(s); if(i) i.value=m.name; }); memDraw(); } }
   else if(d.grp!=null){ if(T.grp===d.grp&&!T.cat){ T.grp=null; } else { T.grp=d.grp; T.cat=null; } render(); }
   else if(d.cat!=null){ T.cat=d.cat||null; if(!T.cat) T.grp=null; else { const c=menuOf().find(c=>c.cat===T.cat); T.grp=(c&&c.grp||'').trim()||null; } render(); }
   else if(d.pick!=null){ PICK=d.pick; drawPick(); }
@@ -1307,10 +1435,14 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!payOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.id==='wearIn') C.wear=t.value;
+  else if(t.dataset.pts){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.pts=v; drawCart(); }
   else if(t.dataset.cin){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C[t.dataset.cin]=v; t.parentElement.classList.toggle('miss',GUESTS.includes(t.dataset.cin)&&v===''); t.style.cssText=qinW(v||'000'); const g=$('[data-checkout]'); if(g) g.disabled=!(cartLines().length&&!C.busy&&payOK()&&guestOK()); const m=$('.miss-note'); if(m) m.hidden=guestOK(); }
   else if(t.dataset.dv!=null){ const k=t.dataset.dv; if(k==='_order') C.odisc={...C.odisc,v:t.value}; else C.ldisc={...C.ldisc,[k]:{...(C.ldisc[k]||{t:'amt'}),v:t.value}}; drawCart(); }
   else if(t.dataset.lnote){ C.lnote={...C.lnote,[t.dataset.lnote]:t.value}; }
-  else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; }
+  else if(t.dataset.cust){ C.cust={...C.cust,[t.dataset.cust]:t.value}; const o=t.dataset.cust==='name'?null:document.querySelector(t.id==='cartPhone'?'#custPhone':'#cartPhone'); if(o) o.value=t.value; if(t.dataset.cust==='phone') memLook(); else memDraw(); }
+  else if(t.id==='memQ'){ MB.q=t.value; memRender(); }
+  else if(['memName','memBday','memNote'].includes(t.id)){ MB.edit={name:$('#memName').value,bday:$('#memBday').value,note:$('#memNote').value}; }
   else if(t.dataset.dcf){ DC[t.dataset.dcf]=t.value; DC.ed[t.dataset.dcf]=1; const el=$('.dc-diff'); if(el) el.innerHTML=dcDiffHTML(); const sec=$('.dayclose'), bn=$('.dc-ban'); if(sec&&bn){ const [st,h]=dcBan(); sec.className='panel dayclose dc-'+st; bn.outerHTML=h; } }
   else if(t.id==='dcCash'){ DC.cash=t.value; const el=$('.dc-diff'); if(el) el.innerHTML=dcDiffHTML(); }
   else if(t.dataset.meg!=null){ meDraft()[+t.dataset.meg].grp=t.value; meDirty(); }
@@ -1328,6 +1460,10 @@ document.addEventListener('submit',async ev=>{
   try{ const em=emailOf(p.name,p.v); if(A.mode==='set') await FB.auth.createUserWithEmailAndPassword(em,p1); else await FB.auth.signInWithEmailAndPassword(em,p1); A.busy=false; A.name=null; applyAuth(); }
   catch(e){ const c=(e&&e.code)||''; fail(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'密碼不對':c==='auth/email-already-in-use'?'這個名字已經設定過密碼了，請直接登入':c==='auth/network-request-failed'?'網路連線失敗':'登入失敗（'+(c||'未知錯誤')+'）'); }
 });
+document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.phup&&t.files&&t.files[0]){ phUpload(t.dataset.phup,t.files[0]); t.value=''; } });
+document.addEventListener('change',e=>{ const t=e.target, id=t.dataset&&(t.dataset.mwear||t.dataset.mnote); if(!id) return; const f=t.dataset.mwear?'wear':'mnote', v=t.value.trim(), o=(MB.hist||[]).find(x=>x.id===id);
+  FB.fs.doc('posorders/'+id).update({[f]:v}).then(()=>{ if(o) o[f]=v; if(T.orders[id]) T.orders[id][f]=v; toast(f==='wear'?'穿著款式已儲存':'備註已儲存');
+    if(f==='wear'&&o&&MB.sel&&MB.hist[0]&&MB.hist.filter(x=>!x.void)[0]===o) FB.fs.doc('members/'+MB.sel).set({lastWear:v},{merge:true}).catch(()=>{}); memRender(); },()=>toast('儲存失敗，請再試一次')); });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.qin) return;
   const id=t.dataset.qin, n=Math.max(0,parseInt(String(t.value).replace(/[^0-9]/g,''),10)||0);  /* 數量不限位數 */ C.lines[id]=n; if(!n) delete C.lines[id]; drawCart(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.qin) e.target.blur(); });
