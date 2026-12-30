@@ -1089,6 +1089,7 @@ function subShare(){ if(SH.unsub||!FB.fs) return;
   SH.unsub=FB.fs.collection('share').where('pickNew','==',true).onSnapshot(sn=>{ SH.list=sn.docs.map(d=>({tok:d.id,...d.data()})); SH.list.forEach(shApply); shBan(); },()=>{}); }
 async function shApply(s){ for(const [oid,x] of Object.entries(s.tries||{})){ if(x.by!=='客人'||!x.pick) continue; const key=s.tok+oid+x.pick; if(SH.seen[key]) continue; SH.seen[key]=1;
   try{ const r=FB.fs.doc('posorders/'+oid), d=await r.get(); if(!d.exists) continue; const o=d.data(), st=o.tryon&&o.tryon.style||{}; if(!o.tryon||(st.photo===x.pick&&st.by==='客人')) continue;
+    /* 只接受這位客人自己的試裝訂單、而且是那筆訂單原本就有的照片 */ if(!(o.photos||[]).includes(x.pick)) continue; const k=o.cust&&o.cust.key; if(!k) continue; const md=await FB.fs.doc('members/'+k).get(); if(!md.exists||md.data().tok!==s.tok) continue;
     await r.update({tryon:{...o.tryon,style:{...st,photo:x.pick,ok:true,by:'客人',at:s.pickAt||new Date().toISOString()}}}); }catch(e){} } }
 function shBan(){ let el=$('#shBan'); if(!W.name||!SH.list.length){ if(el) el.remove(); return; } if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="shBan" role="alert"></div>'); el=$('#shBan'); }
   el.innerHTML=SH.list.map(s=>`<div class="sh-n"><span class="ic">🔔</span><span><b>${esc(s.name||'客人')}</b> 在會員頁選好款式了</span><button class="btn" data-shsee="${esc(s.pickOid||'')}" data-tok="${esc(s.tok)}">看一下</button><button class="btn primary" data-shok="${esc(s.tok)}">知道了</button></div>`).join(''); }
