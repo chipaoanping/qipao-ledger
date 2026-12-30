@@ -1030,7 +1030,7 @@ a.hcard,a.hcard *{text-decoration:none;color:inherit}a.hcard .hc-go{color:var(--
       <div class="eyebrow">旗跑 ｜ 經營管理</div>
       <h1>旗跑・旗時 收支總覽</h1>
     </div>
-    <div class="hright"><div class="seg mode" role="group" aria-label="頁面" id="modeSeg"><button data-mode="home">首頁</button><button data-mode="daily">每日結帳</button><button data-mode="spend">當日支出</button><button data-mode="ledger">營業分析</button><button data-mode="cash" class="boss-only">現金結算</button><button data-mode="booking">預約</button><button data-mode="todo">交辦</button><button data-mode="leave">休假</button><a class="photo-link" href="https://claude.ai/artifact/WuTAXLD6g38WY4SFL6jn8R" target="_blank" rel="noopener" title="在新視窗打開寫真進度板">寫真進度 ↗</a><button data-mode="crew" hidden>造型・攝影</button><button data-mode="payroll" hidden>薪資</button></div><span class="who" id="who" hidden></span><button class="reload-btn" id="reloadBtn" type="button" aria-label="重新整理" title="重新整理（載入最新版本）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><span class="status" id="status"><i></i><span>連線中…</span></span></div>
+    <div class="hright"><div class="seg mode" role="group" aria-label="頁面" id="modeSeg"><button data-mode="home">首頁</button><button data-mode="daily">每日結帳</button><button data-mode="spend">當日支出</button><button data-mode="ledger">營業分析</button><button data-mode="cash" class="boss-only">現金結算</button><button data-mode="booking">預約</button><button data-mode="todo">交辦</button><button data-mode="leave">休假</button><button data-mode="photo">寫真進度</button><button data-mode="crew" hidden>造型・攝影</button><button data-mode="payroll" hidden>薪資</button></div><span class="who" id="who" hidden></span><button class="reload-btn" id="reloadBtn" type="button" aria-label="重新整理" title="重新整理（載入最新版本）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><span class="status" id="status"><i></i><span>連線中…</span></span></div>
   </header>
 
   <div class="controls">
@@ -1082,7 +1082,7 @@ a.hcard,a.hcard *{text-decoration:none;color:inherit}a.hcard .hc-go{color:var(--
   <button data-mode="spend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>當日支出</span></button>
   <button data-mode="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 13l3-3 2 2 3-4"/></svg><span>營業分析</span></button>
   <button data-mode="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15.5l2 2 4-4"/></svg><span>休假</span></button>
-  <a class="photo-link" href="https://claude.ai/artifact/WuTAXLD6g38WY4SFL6jn8R" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>寫真進度</span></a>
+  <button data-mode="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>寫真進度</span></button>
 </nav>
 <div class="modal" id="pickModal" hidden role="dialog" aria-modal="true" aria-labelledby="pickTitle"><div class="modal-box" id="pickBox"></div></div>
 <script>
@@ -3241,6 +3241,7 @@ function renderHome(){
     <div class="home-h"><div class="home-date">${+today.slice(5,7)} 月 ${+today.slice(8)} 日・星期${wk(today)}</div></div>
     ${dutyPanelHTML()}
     ${todoHomeHTML()}
+    ${window.photoHomeHTML?photoHomeHTML():''}
     ${homeStatsHTML(today)}
     ${bookingsHTML()}
     <div class="hcards">
@@ -3427,7 +3428,7 @@ function bindSpend(){
     const t=ev.target.closest('button'); if(!t) return;
     if(t.dataset.sgopay){ S.mode='payroll'; PR.ym=t.dataset.sgopay; PR.draft=null; PR.dirty=false; saveUI(); render(); scrollTo({top:0}); return; }
     if(t.dataset.sgocrew){ S.mode='crew'; if(t.dataset.sgocrew) CR.ym=t.dataset.sgocrew; CR.branch=SP.branch||CR.branch; saveUI(); render(); scrollTo({top:0}); return; }
-    if(S.mode==='home'&&t.dataset.home){ const k=t.dataset.home; if(k==='ledger'||k==='cash'||k==='crew'||k==='payroll'||k==='booking'||k==='todo'||k==='leave'){S.mode=k;saveUI();render();scrollTo({top:0});} else openPick(k); return; }
+    if(S.mode==='home'&&t.dataset.home){ const k=t.dataset.home; if(k==='ledger'||k==='cash'||k==='crew'||k==='payroll'||k==='booking'||k==='todo'||k==='leave'||k==='photo'){S.mode=k;saveUI();render();scrollTo({top:0});} else openPick(k); return; }
     if(S.mode!=='spend') return;
     if(t.dataset.sback) openPick('spend');
     else if(t.dataset.sshift) setSpendDay(addDays(SP.day,+t.dataset.sshift));
@@ -3584,6 +3585,7 @@ function render(){
   if(S.mode==='payroll'){ drawPay(); return; }
   if(S.mode==='booking'){ drawBooking(); return; }
   if(S.mode==='todo'){ drawTodo(); return; }
+  if(S.mode==='photo'){ if(window.drawPhoto){ drawPhoto(); photoEnter(); } return; }
   if(S.mode==='leave'){ drawLeave(); return; }
   if(S.mode==='cash'){ if(!S.loaded){ $('#main').innerHTML=`<div class="panel emptyb">正在讀取…</div>`; return; } drawCash(); return; }
   if(S.mode==='spend'){ if(!SP.branch){ S.mode='home'; return render(); } if(!S.loaded){ $('#main').innerHTML=`<div class="panel emptyb">正在讀取…</div>`; return; } drawSpend(); return; }
@@ -3703,7 +3705,7 @@ document.addEventListener('click',ev=>{
 /* ---------- start ---------- */
 function showLoadErr(){ let el=$('#loadErr'); if(!el){ el=document.createElement('div'); el.id='loadErr'; el.className='load-err'; document.querySelector('.wrap')?.insertBefore(el,$('#main')); }
   el.innerHTML=S.loadErr?`⚠️ 讀取資料失敗（${esc(S.loadErr)}）。${S.loadErr==='permission-denied'?'這個帳號目前沒有讀取權限，請找妃妃確認人員名單，或登出後重新登入。':'請檢查網路後重新整理頁面。'} <button class="btn" onclick="location.reload()">重新整理</button>`:''; el.hidden=!S.loadErr; }
-function stopData(){ subYongle(''); FB.unsubs.forEach(u=>{try{u()}catch(e){}}); FB.unsubs=[]; if(D.unsub){try{D.unsub()}catch(e){}} D.unsub=null; D.subMonth=null; if(C.unsub){try{C.unsub()}catch(e){}} C.unsub=null; C.subB=null;
+function stopData(){ if(window.photoStop) photoStop(); subYongle(''); FB.unsubs.forEach(u=>{try{u()}catch(e){}}); FB.unsubs=[]; if(D.unsub){try{D.unsub()}catch(e){}} D.unsub=null; D.subMonth=null; if(C.unsub){try{C.unsub()}catch(e){}} C.unsub=null; C.subB=null;
   S.db=null; S.docs={}; S.allDaily={}; S.loadErr=null; showLoadErr(); S.misc={}; S.settle={}; S.crewlog={}; S.crewpay={}; S.payroll={}; S.todos={}; S.duty={}; S.leave={}; D.docs={}; C.daily={}; S.loaded=false; FB.dataOn=false; }
 function startData(){
   if(FB.dataOn) return; FB.dataOn=true; const db=FB.fs; S.db=db; S.canWrite=true;
@@ -3719,6 +3721,7 @@ function startData(){
   FB.unsubs.push(db.collection('settle').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.settle=o; if(S.mode==='cash') drawCash(); else if(S.mode==='spend') drawSpend(); else if(S.mode==='home') renderHome(); },()=>{}));
   FB.unsubs.push(db.collection('crewlog').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.crewlog=o; if((S.mode==='crew'||S.mode==='daily')&&!CR.editing) crewRedraw(); else if(S.mode==='home') renderHome(); },()=>{}));
   FB.unsubs.push(db.collection('leave').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.leave=o; if(!snap.metadata||!snap.metadata.fromCache) lvSeed(); if(S.mode==='leave'&&!document.querySelector('.lv-ov')&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.lvcfg)) drawLeave(); },()=>{}));
+  if(window.photoStart) photoStart(db);
   FB.unsubs.push(db.collection('todos').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.todos=o; tdRedraw(); },()=>{}));
   FB.unsubs.push(db.collection('duty').where('date','in',[todayStr(),addDays(todayStr(),1)]).onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.duty=o; if(S.mode==='home'&&!document.querySelector('.du-ov')) document.querySelectorAll('[data-duty]').forEach(el=>el.outerHTML=dutyLineHTML(el.dataset.duty,todayStr())); },()=>{}));
   FB.unsubs.push(db.collection('crewpay').onSnapshot(snap=>{ const o={}; snap.docs.forEach(d=>{o[d.id]=d.data();}); S.crewpay=o; if(S.mode==='crew'&&!CR.editing) drawCrew(); },()=>{}));
@@ -3743,7 +3746,7 @@ function applyAuth(){
   renderWho(); startData();
   { const pp=personOf(n); if(pp&&P.pwset&&P.pwset[n]!==(pp.v||1)) FB.fs.doc('public/pwset').set({[n]:pp.v||1},{merge:true}).catch(()=>{}); }
   if(!was) setTimeout(()=>{ if(typeof mailMaybeAsk==='function') mailMaybeAsk(); },1500);
-  if(!was){ S.mode='home'; const go=new URLSearchParams(location.search).get('go'); if(go==='booking'||go==='todo'||go==='leave') S.mode=go; if(go) history.replaceState(null,'',location.pathname); saveUI(); render(); if(go==='daily') setTimeout(()=>openPick('daily'),300); toast(`${n}，歡迎回來`); } else if(S.mode==='home') renderHome(); else if(S.mode==='cash') drawCash();
+  if(!was){ S.mode='home'; const go=new URLSearchParams(location.search).get('go'); if(go==='booking'||go==='todo'||go==='leave'||go==='photo') S.mode=go; if(go) history.replaceState(null,'',location.pathname); saveUI(); render(); if(go==='daily') setTimeout(()=>openPick('daily'),300); toast(`${n}，歡迎回來`); } else if(S.mode==='home') renderHome(); else if(S.mode==='cash') drawCash();
 }
 render();
 (function(){
@@ -3757,6 +3760,7 @@ render();
 })();
 </script>
 
+<script src="photo.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
