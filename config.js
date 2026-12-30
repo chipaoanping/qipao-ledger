@@ -6,3 +6,6 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "235171336527",
   appId: "1:235171336527:web:17fbeb15aa427263c6f53a"
 };
+
+/* 官方 LINE 加入會員：LINE Developers 建好 LIFF 後把 LIFF ID 填在這裡（可以公開），空白就是還沒開 */
+window.LIFF_ID = window.LIFF_ID || "";
