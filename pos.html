@@ -776,7 +776,7 @@ const ptsEarn=t=>PTS.on&&PTS.per>0?Math.floor(Math.max(0,t)/PTS.per):0;
 const PROPCATS=['道具配件','配件'], RENTCATS=['日租旗袍','旗袍租借','日租體驗','平台費用'];
 const isProp=id=>!!ITEMS[id]&&PROPCATS.includes(ITEMS[id].cat);
 const propItems=()=>Object.values(ITEMS).filter(i=>PROPCATS.includes(i.cat));
-const needProps=()=>propItems().length>0&&cartLines().some(l=>RENTCATS.includes(l.cat)&&!isTry(l));  /* 試裝不用選道具、押金 */
+const needProps=()=>propItems().length>0&&cartLines().some(l=>RENTCATS.includes(l.cat)&&!isTry(l))&&!tryAsk();  /* 試裝、預約租借不用選道具、押金（預約租借在取衣時收） */
 /* 押金自動算：品項管理裡每個品項可設「押金」，依數量加總；手動改過就用手動的 */
 const yjLines=()=>cartLines().filter(l=>+l.yj>0);
 const yjAuto=()=>sum(yjLines().map(l=>Math.round(+l.yj)*l.qty));
@@ -964,11 +964,32 @@ function chgHTML(){ const tot=cartTotal(), paid=+C.paid||0; if(!C.paid) return `
 const GT={open:false,sel:null,amt:'',busy:false};
 const RM={map:{},key:'',unsub:null};  /* 取衣提醒：租借日期在今天到兩天後的訂單 */
 function subRent(){ const t=todayStr(), e=addDay(t,2), k=t; if(RM.key===k||!FB.fs) return; if(RM.unsub) RM.unsub(); RM.key=k;
-  RM.unsub=FB.fs.collection('posorders').where('rent.from','>=',t).where('rent.from','<=',e).onSnapshot(sn=>{ const m={}; sn.docs.forEach(d=>{ const o=d.data(); if(!o.void) m[d.id]=o; }); RM.map=m; if(T.tab==='reg') drawCart(); },()=>{}); }
+  RM.unsub=FB.fs.collection('posorders').where('rent.from','>=',t).where('rent.from','<=',e).onSnapshot(sn=>{ const m={}; sn.docs.forEach(d=>{ const o=d.data(); if(!o.void) m[d.id]=o; }); RM.map=m; if(T.tab==='reg') drawCart(); puPop(); },()=>{}); }
 function rentBanHTML(){ const t=todayStr(), ls=Object.values(RM.map).filter(o=>o.branch===BR&&o.rent&&o.rent.from>=t).sort((a,b)=>a.rent.from<b.rent.from?-1:1); if(!ls.length) return '';
   const wh=d=>d===t?'今天':d===addDay(t,1)?'明天':'後天';
-  return `<div class="rent-ban"><b>取衣提醒</b>${ls.map(o=>`<button data-rmsel="${esc(o.id)}"><span class="when">${wh(o.rent.from)} ${esc(mdw(o.rent.from))}</span><span>${esc(gtWho(o))}・${esc(o.items.filter(i=>RENTCATS.includes(i.cat)&&!isTry(i)).map(i=>i.name).join('、'))}・${esc(mdw(o.rent.to))} 歸還</span></button>`).join('')}</div>`; }
+  return `<div class="rent-ban"><b>取衣提醒</b>${ls.map(o=>`<button data-rmsel="${esc(o.id)}"><span class="when">${wh(o.rent.from)} ${esc(mdw(o.rent.from))}</span><span>${esc(gtWho(o))}・${esc(o.items.filter(i=>RENTCATS.includes(i.cat)&&!isTry(i)).map(i=>i.name).join('、'))}・${esc(mdw(o.rent.to))} 歸還${o.pickup?'・<b style="color:#2f6b45">已取衣</b>':''}</span></button>`).join('')}</div>`; }
 const gtFind=id=>T.orders[id]||RM.map[id];
+/* 取衣：租借日期當天自動跳出訂單，選道具配件、收押金後按「已取衣」 */
+const PU={props:{},amt:'',ed:false,popped:new Set()};
+const puNeed=o=>o&&o.rent&&!o.pickup&&!o.void;
+const puAuto=o=>sum(o.items.filter(i=>!PROPCATS.includes(i.cat)).map(i=>Math.round(+((ITEMS[i.id]||{}).yj)||0)*i.qty))+sum(Object.entries(PU.props).map(([id,q])=>Math.round(+((ITEMS[id]||{}).yj)||0)*q));
+const puAmt=o=>PU.ed?Math.max(0,Math.round(+PU.amt||0)):puAuto(o);
+function puHTML(o){ const ps=propItems();
+  return `<div class="gt-yjbox due"><b>今天取衣</b>${ps.length?`<span class="lab">道具配件</span><div class="props">${ps.map(i=>{ const q=PU.props[i.id]||0; return `<div class="prop${q?' on':''}"><span class="pn">${esc(i.name)}${i.price?`<small>$${fmt(i.price)}</small>`:''}</span><div class="step"><button data-puprop="${esc(i.id)}" data-d="-1" aria-label="減少"${q?'':' disabled'}>−</button><span class="num">${q}</span><button data-puprop="${esc(i.id)}" data-d="1" aria-label="增加">+</button></div></div>`; }).join('')}</div>`:''}
+    <div class="row2"><span class="lab" style="white-space:nowrap">收押金</span><input class="tin num" id="puAmt" type="text" inputmode="numeric" value="${esc(PU.ed?PU.amt:String(puAuto(o)||''))}" placeholder="金額" style="width:110px" onfocus="this.select()">${puAuto(o)?`<span class="hint">自動算 $${fmt(puAuto(o))}</span>`:''}</div>
+    ${ps.some(i=>i.price&&PU.props[i.id])?'<p class="hint" style="margin:0">有價格的配件（例如耳環）請另外在收銀結帳收費</p>':''}
+    <div class="gt-btns"><button class="btn primary" data-pickup="yes" ${GT.busy?'disabled':''}>已取衣並收押金</button><button class="btn" data-pickup="no" ${GT.busy?'disabled':''}>已取衣（沒收押金）</button></div></div>`; }
+async function puDone(withYj){ const o=gtFind(GT.sel); if(!puNeed(o)||GT.busy) return; const a=withYj?puAmt(o):0;
+  if(withYj&&!a){ toast('請填押金金額'); return; }
+  const props=Object.entries(PU.props).filter(([,q])=>q>0).map(([id,q])=>({id,name:(ITEMS[id]||{}).name||id,qty:q}));
+  const pk={at:new Date().toISOString(),date:todayStr(),by:W.name||'',yajin:a,...(props.length?{props}:{})};
+  GT.busy=true; drawGt();
+  try{ await FB.fs.doc('posorders/'+o.id).update({pickup:pk,...(a?{yajin:a}:{})}); o.pickup=pk; if(a) o.yajin=a; toast(a?`已取衣，收押金 $${fmt(a)}`:'已取衣'); PU.props={}; PU.amt=''; PU.ed=false; }
+  catch(e){ toast('儲存失敗，請再試一次'); }
+  GT.busy=false; drawGt(); drawCart(); if(T.tab==='today') render(); }
+function puPop(){ if(T.tab!=='reg'||GT.sel||CO.open||!W.name) return; const t=todayStr();
+  const o=Object.values(RM.map).find(o=>o.branch===BR&&o.rent&&o.rent.from===t&&puNeed(o)&&!PU.popped.has(o.id)); if(!o) return;
+  PU.popped.add(o.id); PU.props={}; PU.amt=''; PU.ed=false; GT.sel=o.id; drawGt(); }
 const gtList=()=>dayOrders().filter(o=>!o.void&&((o.cust&&(o.cust.name||o.cust.phone))||+o.yajin>0)).reverse();
 const gtDue=()=>gtList().filter(o=>+o.yajin>0&&!o.yjBack).length;
 const gtWho=o=>o.cust&&(o.cust.name||o.cust.phone)?[o.cust.name,o.cust.phone].filter(Boolean).join(' '):`第 ${mno(o)} 號`;
@@ -985,7 +1006,8 @@ function gtHTML(o){
     <div class="sec"><span class="lab">道具配件</span>${props.map(it).join('')||'<p class="hint" style="margin:0">沒有借道具配件</p>'}</div>
     ${o.rent?`<div class="sec"><span class="lab">租借日期</span><div><b>${esc(mdw(o.rent.from))}</b> 取衣 ～ <b>${esc(mdw(o.rent.to))}</b> 歸還</div></div>`:''}${o.tryon?`<div class="sec"><span class="lab">試裝</span><div>試裝費 $${fmt(o.tryon.amt)}・${o.tryon.used?'已折抵':'還沒折抵'}${(o.photos||[]).length?`・照片 ${o.photos.length} 張（會員中心可看）`:''}</div></div>`:''}${o.tryUse?`<div class="sec"><span class="lab">試裝折抵</span><div>折抵上次試裝費 $${fmt(o.tryUse.amt)}</div></div>`:''}
     ${o.wear?`<div class="sec"><span class="lab">穿著款式</span><div>${esc(o.wear)}</div></div>`:''}${o.note?`<div class="sec"><span class="lab">備註</span><div>${esc(o.note)}</div></div>`:''}
-    <div class="sec"><span class="lab">押金</span>${!yj?'<p class="hint" style="margin:0">這筆沒有收押金</p>'
+    ${puNeed(o)&&o.rent.from<=todayStr()?`<div class="sec">${puHTML(o)}</div>`:o.pickup?`<div class="sec"><span class="lab">取衣</span><div>已取衣 ${esc(md2(o.pickup.at))} ${hm(o.pickup.at)}・${esc(o.pickup.by||'')}${(o.pickup.props||[]).length?`<br>道具配件：${esc(o.pickup.props.map(x=>x.name+'×'+x.qty).join('、'))}`:''}</div></div>`:''}
+    <div class="sec"><span class="lab">押金</span>${puNeed(o)?'<p class="hint" style="margin:0">取衣時收</p>':!yj?'<p class="hint" style="margin:0">這筆沒有收押金</p>'
       :bk?`<div class="gt-yjbox back"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div><div class="co-line"><span>已退 ${hm(bk.at)}・${esc(bk.by||"")}</span><b class="num">$${fmt(bk.amt)}</b></div>${bk.amt<yj?`<div class="co-line"><span>扣留</span><b class="num">$${fmt(yj-bk.amt)}</b></div>`:''}${bk.note?`<div class="hint">${esc(bk.note)}</div>`:''}<button class="btn ghost" data-gtundo="1" style="justify-self:start">復原（改回未退）</button></div>`
       :`<div class="gt-yjbox due"><div class="co-line"><span>收押金</span><b class="num">$${fmt(yj)}</b></div>
         <div class="row2"><span class="lab" style="white-space:nowrap">退還金額</span><input class="tin num" id="gtAmt" type="text" inputmode="numeric" value="${esc(GT.amt===''?String(yj):GT.amt)}" style="width:110px" onfocus="this.select()"></div>
@@ -1005,7 +1027,7 @@ async function gtBack(undo){ const o=gtFind(GT.sel); if(!o||GT.busy) return;
 /* ---------- 日結：把今天 POS 的營收、收款、來客寫進收支總覽的「每日結帳」（daily/{店}-{日期}） ---------- */
 const DC={cash:'',note:'',deposit:'',yajin:'',yajinBack:'',ed:{},busy:false,doc:null,key:null,unsub:null};
 const DCF=['deposit','yajin','yajinBack','note'];
-const posYj=()=>sum(dayOrders().filter(o=>!o.void).map(o=>+o.yajin||0));
+const posYj=()=>{ const t=todayStr(), all={...RM.map,...T.orders}; return sum(Object.values(all).filter(o=>o.branch===BR&&!o.void).map(o=>o.pickup?(o.pickup.date===t?+o.pickup.yajin||0:0):(o.date===t?+o.yajin||0:0))); };
 const posYjBack=()=>sum(Object.values(T.orders).filter(o=>o.branch===BR&&!o.void&&o.yjBack&&o.yjBack.date===todayStr()).map(o=>+o.yjBack.amt||0));
 function dcFill(){ const d=DC.doc||{}; DCF.forEach(k=>{ if(DC.ed[k]) return; DC[k]=k==='note'?(d.note||''):(+d[k]?String(+d[k]):k==='yajin'&&posYj()?String(posYj()):k==='yajinBack'&&posYjBack()?String(posYjBack()):''); }); }
 function dcNum(k){ return DC[k]===''?0:Math.round(+DC[k])||0; }
@@ -1490,7 +1512,9 @@ document.addEventListener('click',ev=>{
   if(t0(ev,'gtclose')){ GT.sel=null; drawGt(); return; }
   { const b=ev.target.closest('[data-tryuse]'); if(b){ C.tryUse=b.dataset.tryuse; drawCart(); return; } }
   { const b=ev.target.closest('[data-tphdel]'); if(b){ C.tph.splice(+b.dataset.tphdel,1); drawCart(); return; } }
-  { const b=ev.target.closest('[data-rmsel]'); if(b){ GT.sel=b.dataset.rmsel; GT.amt=''; drawGt(); return; } }
+  { const b=ev.target.closest('[data-rmsel]'); if(b){ GT.sel=b.dataset.rmsel; GT.amt=''; PU.props={}; PU.amt=''; PU.ed=false; drawGt(); return; } }
+  { const b=ev.target.closest('[data-puprop]'); if(b){ const id=b.dataset.puprop; PU.props[id]=Math.max(0,(PU.props[id]||0)+(+b.dataset.d||0)); drawGt(); return; } }
+  { const b=ev.target.closest('[data-pickup]'); if(b){ puDone(b.dataset.pickup==='yes'); return; } }
   if(t0(ev,'gtback')){ gtBack(false); return; }
   if(t0(ev,'gtundo')){ gtBack(true); return; }
   if(t0(ev,'bkopen')){ BKP.open=!BKP.open; drawBk(); if(BKP.open) bkLoadToday(); return; }
@@ -1584,6 +1608,7 @@ document.addEventListener('input',ev=>{
   if(t.id==='paidIn'){ C.paid=t.value; const c=$('#chg'); if(c) c.innerHTML=chgHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.dataset.amt){ C.amt[t.dataset.amt]=t.value; const r=$('#splitRem'); if(r) r.innerHTML=remHTML(); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='noteIn') C.note=t.value;
+  else if(t.id==='puAmt'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; PU.amt=v; PU.ed=true; }
   else if(t.id==='gtAmt'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; GT.amt=v; }
   else if(t.id==='yjIn'){ const v=t.value.replace(/[^0-9]/g,''); if(v!==t.value) t.value=v; C.yjAmt=v; C.yjEd=true; const y=t.closest('.yj'); if(y) y.classList.toggle('miss',!yjAmt()); const ts=$('.co-f .tot span'); if(ts) ts.innerHTML='應收'+(yjAmt()?'<small class="yj-plus">＋ 押金 $'+fmt(yjAmt())+' 另收</small>':''); const g=$('[data-checkout]'); if(g) g.disabled=!coOK(); }
   else if(t.id==='wearIn') C.wear=t.value;
