@@ -1457,10 +1457,10 @@ function printReceipt(o,test){ printHTML(receiptHTML(o,test),CFG.drawer&&paysOf(
 function printHTML(html,drawer,test){
   if(CFG.printer==='off'){ if(test) toast('列印方式設為「不印收據」'); return; }
   if(CFG.printer==='browser'){ $('#printArea').innerHTML=html; setTimeout(()=>window.print(),50); return; }
-  /* Star PassPRNT：把收據 HTML 交給 App 列印，印完用 back 自動跳回收銀頁（使用者要自動跳回；iOS 會用新分頁打開，舊分頁可以關掉） */
+  /* Star PassPRNT：把收據 HTML 交給 App 列印。不帶 back 參數：帶了的話印完 Safari 會開一個新分頁回來（主畫面 App 也一樣），
+     不帶就停在 PassPRNT，點左上角「◀ 返回」回到原本這一頁，不會多開分頁 */
   const q=new URLSearchParams({html:`<html><body style="margin:0">${html}</body></html>`,size:CFG.paper==58?'2':'3',cut:'partial',popup:'disable'});
   if(drawer) q.set('drawer','on');
-  q.set('back',location.href.split('#')[0]);
   location.href='starpassprnt://v1/print/nopreview?'+q.toString();
 }
 
