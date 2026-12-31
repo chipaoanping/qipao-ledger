@@ -1298,7 +1298,7 @@ function setHTML(){
   return `<section class="panel set">
     <div><b>出單機</b><p class="hint" style="margin:4px 0 0">只存在這台 iPad 上。</p></div>
     <label><span class="fl">列印方式</span>${seg('printer',[['passprnt','Star PassPRNT App'],['browser','瀏覽器列印'],['off','不印收據']])}</label>
-    <label><span class="fl">列印寬度</span><select class="tin" id="cfgPaper"><option value="80" ${CFG.paper==58?'':'selected'}>80mm 紙（576 點）</option><option value="58" ${CFG.paper==58?'selected':''}>58mm 紙（406 點）</option></select></label>
+    <label><span class="fl">列印寬度</span><select class="tin" id="cfgPaper"><option value="80" ${CFG.paper==58?'':'selected'}>80mm 紙（576 點）</option><option value="58" ${CFG.paper==58?'selected':''}>58mm 紙（384 點）</option></select></label>
     ${ck('pause',!CFG.auto,'暫停出單','出單機暫時不能用時打開。結帳照常存檔、不叫出單機，之後可以到「今日交易」補印。')}
     ${ck('drawer',CFG.drawer,'現金結帳後彈開錢櫃','出單機有接錢櫃才勾。')}
     <div class="row2"><button class="btn primary" data-testprint="1">測試列印</button></div>
@@ -1400,32 +1400,51 @@ const maskName=n=>{ n=String(n||''); return n.length>1?'o'.repeat(n.length-1)+n.
 const rcTitle=b=>((CFG.titles||{})[b]||'').trim()||B[b].name;
 function receiptHTML(o,test){
   /* 版面：店名 → 小字 → 單號/時間 → 收銀 → 品項 ×數量 → 合計 → 結尾的話（照使用者給的參考收據） */
-  const w=CFG.paper==58?406:576, fs=CFG.paper==58?22:26;
+  const w=CFG.paper==58?384:576, fs=CFG.paper==58?25:30;
   const hr='<div style="border-top:2px dashed #000;margin:10px 0"></div>';
   const row=(l,r,st)=>`<tr${st?` style="${st}"`:''}><td style="padding:2px 0;vertical-align:top">${l}</td><td style="padding:2px 0 2px 10px;text-align:right;white-space:nowrap;vertical-align:top">${r}</td></tr>`;
+  const lr=(l,r)=>`<tr><td style="padding:2px 0;white-space:nowrap">${l}</td><td style="padding:2px 0 2px 10px;text-align:right">${r}</td></tr>`;
   const sm=t=>`<br><span style="font-size:.8em">${t}</span>`;
   const items=o.items.map(i=>row(`${esc(i.name)} ×${i.qty}${i.disc?sm(`優惠 ${esc(i.dlabel||'')} −$${fmt(i.disc)}`):''}${i.note?sm(esc(i.note)):''}`,`$${fmt(i.amt)}`)).join('');
   const pre=(o.odisc?row('小計',`$${fmt(o.sub)}`)+row(`整筆優惠 ${esc(o.odisc.label||'')}`,`−$${fmt(o.odisc.amt)}`):'')+(o.pts&&o.pts.off?row(`點數折抵 ${o.pts.used} 點`,`−$${fmt(o.pts.off)}`):'')+(o.tryUse?row('試裝費折抵',`−$${fmt(o.tryUse.amt)}`):'');
-  const post=(o.pays&&Object.keys(o.pays).length>1?PAY.filter(([k])=>o.pays[k]).map(([k,n])=>row(n,`$${fmt(o.pays[k])}`)).join(''):row('付款方式',esc(payLabel(o))))
-    +(o.pay==='cash'&&o.paid?row('收現金',`$${fmt(o.paid)}`)+row('找零',`$${fmt(o.paid-o.total)}`):'')+(o.yajin?row('押金（另收，歸還時退）',`$${fmt(o.yajin)}`):'')
-    +(o.rent?row('租借日期',`${esc(o.rent.from)} ～ ${esc(o.rent.to)}`):'')+(o.pts&&o.pts.earn?row('本次獲得點數',`${o.pts.earn} 點`):'');
-  return `<div style="width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 4px">
+  const post=(o.pays&&Object.keys(o.pays).length>1?PAY.filter(([k])=>o.pays[k]).map(([k,n])=>row(n,`$${fmt(o.pays[k])}`)).join(''):lr('付款方式',esc(payLabel(o))))
+    +(o.pay==='cash'&&o.paid?lr('收現金',`$${fmt(o.paid)}`)+lr('找零',`$${fmt(o.paid-o.total)}`):'')+(o.yajin?lr('押金（歸還時退）',`$${fmt(o.yajin)}`):'')
+    +(o.rent?lr('租借',`${esc(o.rent.from.slice(5).replace('-','/'))} ～ ${esc(o.rent.to.slice(5).replace('-','/'))}`):'')+(o.pts&&o.pts.earn?lr('本次獲得點數',`${o.pts.earn} 點`):'');
+  return `<div style="box-sizing:border-box;width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:8px 10px;overflow-wrap:anywhere">
     <div style="text-align:center;font-size:1.45em;font-weight:700">${esc(rcTitle(o.branch))}</div>
     ${CFG.head?`<div style="text-align:center;font-size:.8em;white-space:pre-line;margin-top:2px">${esc(CFG.head)}</div>`:''}
     ${test?'<div style="text-align:center;margin-top:6px">*** 測試列印 ***</div>':''}
     ${hr}
-    <table style="width:100%;border-collapse:collapse;font-size:.85em">${row(`單號 ${esc(recNo(o))}`,`${esc(o.date)} ${hm(o.at)}`)}</table>
-    <div style="font-size:.85em">收銀 ${esc(maskName(o.staff))}</div>
+    <div style="font-size:.9em">單號 ${esc(recNo(o))}<br>${esc(o.date)} ${hm(o.at)}</div>
     ${hr}
     <table style="width:100%;border-collapse:collapse">${items}</table>
     ${hr}
-    ${pre?`<table style="width:100%;border-collapse:collapse;font-size:.85em">${pre}</table>`:''}
+    ${pre?`<table style="width:100%;border-collapse:collapse;font-size:.9em">${pre}</table>`:''}
     <table style="width:100%;border-collapse:collapse;font-size:1.3em;font-weight:700">${row('合計',`$${fmt(o.total)}`)}</table>
-    <table style="width:100%;border-collapse:collapse;font-size:.85em;margin-top:4px">${post}</table>
+    <table style="width:100%;border-collapse:collapse;font-size:.9em;margin-top:4px">${post}</table>
     ${hr}
     ${CFG.foot?`<div style="text-align:center;white-space:pre-line">${esc(CFG.foot)}</div>`:''}
-    <div style="text-align:center;font-size:.75em;margin-top:8px">本單為消費明細，非統一發票</div></div>`;
+    <div style="text-align:center;font-size:.75em;margin-top:8px">本單為消費明細，非統一發票</div></div>`+(test?'':rentSlipHTML(o,w,fs));
 }
+/* 有租借配件或押金：同一次列印多印一聯「租借聯」給客人歸還時核對（PassPRNT 沒辦法在中間自動裁紙，用剪刀線分開） */
+const rentProps=o=>[...o.items.filter(i=>PROPCATS.includes(i.cat)).map(i=>({name:i.name,qty:i.qty})),...((o.pickup&&o.pickup.props)||[])];
+function rentSlipHTML(o,w,fs){ const ps=rentProps(o); if(!ps.length&&!(+o.yajin>0)) return '';
+  const hr='<div style="border-top:2px dashed #000;margin:10px 0"></div>', c=o.cust||{};
+  const row=(l,r)=>`<tr><td style="padding:2px 0;vertical-align:top">${l}</td><td style="padding:2px 0 2px 10px;text-align:right;white-space:nowrap;vertical-align:top">${r}</td></tr>`;
+  const rent=o.items.filter(i=>RENTCATS.includes(i.cat)&&!isTry(i));
+  return `<div style="box-sizing:border-box;width:${w}px;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:${fs}px;line-height:1.35;color:#000;background:#fff;padding:0 10px;overflow-wrap:anywhere">
+    <div style="text-align:center;font-size:.8em;margin:28px 0 4px;letter-spacing:2px">✂ - - - - - 請沿此線撕下 - - - - -</div>
+    <div style="height:40px"></div>
+    <div style="text-align:center;font-size:1.3em;font-weight:700">${esc(rcTitle(o.branch))}</div>
+    <div style="text-align:center;font-size:1.1em;font-weight:700;margin-top:4px">租借聯</div>
+    ${hr}
+    <table style="width:100%;border-collapse:collapse;font-size:.9em">${row('單號',esc(recNo(o)))}${row('日期',esc(o.date))}${c.name||c.phone?row('客人',esc([c.name,c.phone].filter(Boolean).join(' '))):''}${o.rent?row('租借日期',esc(o.rent.from))+row('歸還日期',esc(o.rent.to)):''}</table>
+    ${hr}
+    ${rent.length?`<div style="font-size:.85em">租借</div><table style="width:100%;border-collapse:collapse">${rent.map(i=>row(esc(i.name),'×'+i.qty)).join('')}</table>`:''}
+    ${ps.length?`<div style="font-size:.85em;margin-top:6px">配件</div><table style="width:100%;border-collapse:collapse">${ps.map(i=>row(esc(i.name),'×'+i.qty)).join('')}</table>`:''}
+    ${+o.yajin>0?`${hr}<table style="width:100%;border-collapse:collapse;font-size:1.2em;font-weight:700">${row('押金',`$${fmt(o.yajin)}`)}</table>`:''}
+    ${hr}
+    <div style="text-align:center;font-size:.85em">歸還時請出示此聯，核對配件後退還押金</div></div>`; }
 /* 收據圖片：直接畫在 canvas 上（不靠列印），可以下載或分享給客人 */
 function receiptPNG(o){
   const W=560, P=28, S=2, F="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
@@ -1437,7 +1456,7 @@ function receiptPNG(o){
   const hr=()=>{ ops.push({hr:true,y:y+6}); y+=18; };
   text(rcTitle(o.branch),34,{b:true,align:'center',gap:8});
   if(CFG.head) CFG.head.split('\n').forEach(l=>text(l,18,{align:'center'}));
-  hr(); row(`單號 ${recNo(o)}`,`${o.date} ${hm(o.at)}`,20); text(`收銀 ${maskName(o.staff)}`,20);
+  hr(); row(`單號 ${recNo(o)}`,`${o.date} ${hm(o.at)}`,20);
   if(o.cust&&(o.cust.name||o.cust.phone)) text(`顧客 ${[o.cust.name,o.cust.phone].filter(Boolean).join(' ')}`,20);
   hr();
   o.items.forEach(i=>row(`${i.name} ×${i.qty}`,`$${fmt(i.amt)}`,24,{sub:[...(i.disc?[`優惠 ${i.dlabel||''} −$${fmt(i.disc)}`]:[]),...(i.note?[i.note]:[])]}));
