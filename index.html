@@ -3469,7 +3469,15 @@ const settles=(b,type)=>Object.values(S.settle).filter(x=>x.branch===b&&x.type==
 const lastSettle=(b,type)=>settles(b,type)[0]||null;
 const covered=(b,type)=>{const s=new Set();settles(b,type).forEach(x=>(x.covered||[]).forEach(i=>s.add(i)));return s;};
 const monthStart=()=>todayStr().slice(0,8)+'01';
-function allExp(b){const out=[];for(const d of Object.values(S.docs)){if(d.branch!==b||!Array.isArray(d.exp))continue;for(const e of d.exp) if(e.date) out.push(e);}return out;}
+/* 舊帳表匯入時年份被寫成隔年（例如 2025-12 的支出日期變成 2026-12），自動改回 */
+let fixYearDone=false;
+async function fixYearDates(docs){ if(fixYearDone) return; fixYearDone=true;
+  for(const [id,d] of Object.entries(docs)){ if(!d.year||!d.month||!Array.isArray(d.exp)) continue;
+    const bad=`${d.year+1}-${pad(d.month)}`, good=`${d.year}-${pad(d.month)}`;
+    if(!d.exp.some(e=>e.date&&e.date.startsWith(bad)&&/^h\d/.test(e.id||''))) continue;
+    const exp=d.exp.map(e=>e.date&&e.date.startsWith(bad)&&/^h\d/.test(e.id||'')?{...e,date:good+e.date.slice(7)}:e);
+    try{ await S.db.collection('months').doc(id).update({exp}); }catch(err){ console.warn('fixYearDates',id,err); } } }
+function allExp(b){const out=[];for(const d of Object.values(S.docs)){if(d.branch!==b||!Array.isArray(d.exp))continue;const lim=d.year&&d.month?ymShift(`${d.year}-${pad(d.month)}`,1):'9999-99';for(const e of d.exp) if(e.date&&e.date.slice(0,7)<=lim) out.push(e);}return out;}
 const csUntil=(type,b)=>{const u=((C.draft[type]||{})[b]||{}).until; return u&&u<=todayStr()?u:todayStr();};
 function pettyPending(b){const l=lastSettle(b,'petty'), base=l?l.date:pettyBase(b), cv=covered(b,'petty'), t=csUntil('petty',b);
   return allExp(b).filter(e=>/零用金/.test(e.note||'')&&e.date>=base&&e.date<=t&&!cv.has(e.id)).sort((a,c)=>a.date<c.date?-1:1);}
@@ -3713,6 +3721,7 @@ function startData(){
   setTimeout(()=>{ if(FB.dataOn&&!S.loaded){ S.loadErr='讀取超過 15 秒'; showLoadErr(); } },15000);
   FB.unsubs.push(db.collection('months').onSnapshot(snap=>{
     const docs={}; snap.docs.forEach(d=>{docs[d.id]=d.data();}); S.docs=docs;
+    if(!snap.metadata.fromCache&&W.name) fixYearDates(docs);
     const first=!S.loaded; S.loaded=true; if(S.loadErr){ S.loadErr=null; showLoadErr(); }
     if(first&&S.month!==0&&!anyData(S.month)&&S.month!==latestMonth()) S.month=latestMonth();
     setStatus('ok','已同步');
@@ -3766,7 +3775,7 @@ render();
 <script>
 /* 自動更新：打開 App 或切回 App 時檢查新版本 */
 (function(){
-  var BUILD='1798776322', last=0, shown=false;
+  var BUILD='1798795929', last=0, shown=false;
   function busy(){
     var a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
