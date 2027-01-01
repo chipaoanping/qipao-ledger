@@ -107,7 +107,7 @@ const dueText=n=>n<0?`逾期 ${-n} 天`:n===0?'今天到期':`剩 ${n} 天`;
 /* ---------- data ---------- */
 window.photoStart=function(db){
   FB.unsubs.push(db.collection('photos').onSnapshot(snap=>{
-    const o={}; snap.docs.forEach(d=>{ if(d.id==='_holidays'){ const v=d.data(); PH.holidays=new Set(Array.isArray(v.dates)?v.dates:[]); return; } o[d.id]={id:d.id,...d.data()}; });
+    const o={}; snap.docs.forEach(d=>{ if(d.id==='_holidays'){ const v=d.data(); PH.holidays=new Set(Array.isArray(v.dates)?v.dates:[]); return; } if(d.id==='_deleted'){ PH.deleted=d.data()||{}; return; } if(d.id.charAt(0)==='_') return; o[d.id]={id:d.id,...d.data()}; });
     const first=!PH.loaded; PH.rows=o; PH.loaded=true; PH.err='';
     photoRedraw(); if(first&&S.mode==='photo') maybeSync();
   },e=>{ PH.loaded=true; PH.err=(e&&e.code)||'error'; photoRedraw(); }));
@@ -160,7 +160,9 @@ async function sync(manual){
     for(const [f,d] of wins) (await feed(f,d)).forEach(e=>{ const r=fromFeed(e); if(r) found.set(r.eventId||r.branch+r.shootDate+r.name,r); });
     const ex=rows(), byEv=new Map(ex.filter(r=>r.eventId).map(r=>[r.eventId,r]));
     let added=0, updated=0; const batch=FB.fs.batch(); let ops=0;
+    const gone=PH.deleted||{}, delKey=r=>'k:'+(r.branch||'')+'|'+(r.shootDate||'')+'|'+String(r.name||'').replace(/\s+/g,'').toLowerCase();
     for(const r of found.values()){
+      if((r.eventId&&gone['ev:'+r.eventId])||gone[delKey(r)]) continue;
       let cur=byEv.get(r.eventId)||ex.find(x=>x.branch===r.branch&&x.shootDate===r.shootDate&&normName(x.name)&&normName(x.name)===normName(r.name));
       if(!cur){
         const id=('ev-'+r.eventId).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,190);

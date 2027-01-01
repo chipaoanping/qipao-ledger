@@ -965,7 +965,12 @@ function rowParts(r) {
     del.onclick = async () => {
       if (!del.dataset.armed) { del.dataset.armed = "1"; del.textContent = "確定刪除？"; del.className = "danger";
         setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "刪除"; del.className = ""; } }, 4000); return; }
-      try { await state.db.doc("bookings/" + r.id).delete(); } catch (e) { showNotice("刪除失敗：" + (e.message || e), true); }
+      try {
+        const tomb = { ["id:" + r.id]: Date.now(), ["k:" + (r.branch || "") + "|" + (r.shootDate || "") + "|" + String(r.name || "").replace(/\s+/g, "").toLowerCase()]: Date.now() };
+        if (r.eventId) tomb["ev:" + r.eventId] = Date.now();
+        await state.db.doc("bookings/_deleted").set(tomb, { merge: true });
+        await state.db.doc("bookings/" + r.id).delete();
+      } catch (e) { showNotice("刪除失敗：" + (e.message || e), true); }
     };
     acts.appendChild(del);
   }
