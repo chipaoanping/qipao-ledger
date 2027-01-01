@@ -672,7 +672,6 @@ const PIPES = [
   { key: "待影印", group: "輸出品", label: "待影印", test: (r) => shotYet(r) && r.retouchDone && curStage(r) === "待影印" },
   { key: "待寄出", group: "輸出品", label: "待寄出", test: (r) => curStage(r) === "待寄出" },
   { key: "upcoming", group: "拍攝", label: "即將拍攝", test: (r) => r.shootDate && r.shootDate > today() },
-  { key: "all", group: "年度", label: "全部拍攝", all: true, test: () => true },
 ];
 function curStage(r) { const st = stagesOf(r); return st ? (r.outputStatus || st[0]) : ""; }
 
@@ -698,7 +697,7 @@ function filtered(ignorePipe, allClosed) {
     if (y && (r.shootDate || "").slice(0, 4) !== y) return false;
     if (m && (r.shootDate || "").slice(5, 7) !== m) return false;
     if (!ignorePipe && pipe && !pipe.test(r)) return false;
-    if (!allClosed && !showClosed && !(pipe && pipe.all && !ignorePipe) && (r.closed === true || (!pipe && isClosed(r)))) return false;
+    if (!allClosed && !showClosed && !(y && (ignorePipe || !pipe)) && (r.closed === true || (!pipe && isClosed(r)))) return false;
     if (q) {
       const hay = [r.name, r.plan, r.type, r.phone, r.photographer, r.stylist, r.space, r.note].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
@@ -734,11 +733,11 @@ function renderPipe() {
     const b = document.createElement("button");
     b.type = "button";
     b.setAttribute("aria-pressed", String(state.pipe === p.key));
-    const cnt = p.all ? filtered(true, true).length : base.filter(p.test).length;
+    const cnt = base.filter(p.test).length;
     if (p.alert && cnt) b.classList.add(p.key === "late" ? "hot" : "warm");
     if (!cnt) b.classList.add("zero");
     const n = document.createElement("span"); n.className = "n"; n.textContent = cnt;
-    const l = document.createElement("span"); l.className = "l"; l.textContent = p.all ? (($("#fYear").value ? (Number($("#fYear").value) - 1911) + " 年" : "歷年") + "全部拍攝") : p.label;
+    const l = document.createElement("span"); l.className = "l"; l.textContent = p.label;
     b.append(n, l);
     b.onclick = () => { state.pipe = state.pipe === p.key ? "" : p.key; renderAll(); };
     groups.get(p.group).appendChild(b);
